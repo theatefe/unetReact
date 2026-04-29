@@ -5,22 +5,23 @@ import { RootState } from '../../redux/reducers';
 import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 // API **************************************************
 import RoleListApi from '../../api/Role/GetAll';
-import RoleChangeStatusApi from '../../api/Role/ChangeStatus';
 // MUI **************************************************
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
-import Switch from '@mui/material/Switch';
+import { IconButton } from "@mui/material";
 // MUi Icon **************************************************
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import LockPersonIcon from '@mui/icons-material/LockPerson';
 import IconEdit from '../../ui/icon/IconEdit';
+import IconTrash from '../../ui/icon/IconTrash';
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
 import RoleModal from '../../ui/modals/role/RoleModal';
 import PermissionModal from '../../ui/modals/role/PermissionModal';
+import DeleteRoleModal from '../../ui/modals/role/DeleteRoleModal';
 // OTHER *******************************************************
 import {
   jalaliDate,
@@ -46,22 +47,17 @@ let columns = [
   {
     accessorKey: 'description',
     header: 'توضیحات',
-    size: 420,
+    size: 200,
   },
   {
     accessorKey: 'date',
     header: 'تاریخ ثبت',
-    size: 60,
-  },
-  {
-    accessorKey: 'active',
-    header: 'وضعیت',
-    size: 60,
+    size: 120,
   },
   {
     accessorKey: 'option',
     header: 'عملیات',
-    size: 50,
+    size: 120,
   },
 ];
 
@@ -71,19 +67,22 @@ const RoleList = () => {
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const token = auth.token;
-  const permissions = auth.userInfo.Role.Permissions;
-  if (!permissions.find((p) => p.operationId === 'tenantUpdateRoleStatus')) {
-    columns = columns.filter(i => i.accessorKey !== 'active')
-  }
+  //const permissions = auth.userInfo.Role.Permissions;
   // STATE *********************************************************
   const [selectedRoleId, setSelectedRoleId] = React.useState(null);
   const [data, setData] = React.useState([]);
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
   const [modal, setModal] = React.useState(false);
+  const [deleteModal, setDeleteModal] = React.useState(false);
   const [permissionModal, setPermissionModal] = React.useState(false);
   // QUERY *********************************************************
   // ***************************************************************
+  // open delete modal ***********************************************
+  const openDeleteModal = (id: string) => {
+    setSelectedRoleId(id);
+    setDeleteModal(true);
+  };
   // open edit modal **********************************************
   const openEditModal = (id: number) => {
     setSelectedRoleId(id);
@@ -104,23 +103,32 @@ const RoleList = () => {
     setSelectedRoleId(null);
     setPermissionModal(false);
   };
-  // Handle Change Status ******************************************
-  const handleStatusChange = async (id: number) => {
-    const response = await RoleChangeStatusApi(token, id);
-    if (response.status === 403) {
-      setTimeout(() => {
-        window.location.href = '/';
-      }, 3400);
-      toast.ErrorNotify('خطای دسترسی ! شما مجوز ورود به این بخش را ندارید');
-
-      return;
-    }
-    if (response.data && response.status == 200) {
-      toast.SuccessNotify('وضعیت نقش بروزرسانی شد')
-    } else {
-      toast.ErrorNotify(response.data.error);
-    }
-  }
+  // close delete modal **************************************
+  const closeDeleteModal = () => {
+    setSelectedRoleId(null);
+    setDeleteModal(false);
+  };
+  // BUtton list Option ********************************
+    const actions = [
+      {
+        title: "مدیریت دسترسی ها",
+        icon: <LockPersonIcon />,
+        color: "#4533b1",
+        action: (item) => openEditPermissionModal(item.id),
+      },
+      {
+        title: "ویرایش",
+        icon: <IconEdit />,
+        color: "#ff9800",
+        action: (item) => openEditModal(item.id),
+      },
+      {
+        title: "حذف",
+        icon: <IconTrash />,
+        color: "#d32f2f",
+        action: (item) => openDeleteModal(item.id),
+      },
+    ];
   // Get Role List *************************************************
   const getRoleList = async () => {
     const list = await RoleListApi(token);
@@ -129,57 +137,58 @@ const RoleList = () => {
         window.location.href = '/';
       }, 3400);
       toast.ErrorNotify('خطای دسترسی ! شما مجوز ورود به این بخش را ندارید');
-
       return;
     }
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
-        name: item?.name,
-        description: item?.description,
+        name: <Tooltip title={item.description} arrow>
+                  <span style={{ backgroundColor: '#15418de6' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
+                    {item.name}
+                  </span>
+                </Tooltip>,
+        description: item?.description || '-',
         date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
           <span>
-            {jalaliDate(item.createdAt)}
+            {jalaliDate(item.createdAt) || '-'}
           </span>
         </Tooltip>,
-        active: (
-          <Tooltip
-            title={item.Users.length > 0 ? "این نقش به دلیل وجود کابران فعال، نمی تواند غیرفعال شود" : "تغییر وضعیت نقش"}
-            arrow
-          >
-            <span>
-              <Switch
-                defaultChecked={item.isActive}
-                onChange={() => handleStatusChange(item.id)}
-                inputProps={{ 'aria-label': 'controlled' }}
-                disabled={item.Users.length > 0}
-              />
-            </span>
-          </Tooltip>
-        ),
         option: (
-          <>
-            {permissions.find((p) => p.operationId === 'tenantUpdateRole') ?
-              <Tooltip title="ویرایش" arrow>
-                <span
-                  className="svg-container cursor-pointer m-1"
-                  onClick={() => openEditModal(item.id)}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1,
+              width: "100%",
+            }}
+          >
+            {actions.map((act, index) => (
+              <Tooltip key={index} title={act.title} arrow>
+                <IconButton
+                  size="small"
+                  onClick={() => act.action(item)}
+                  sx={{
+                    width: 29,
+                    height: 29,
+                    borderRadius: 2.5,
+                    color: act.color,
+                    border: `1px solid ${act.color}33`,
+                    bgcolor: `${act.color}11`,
+                    transition: "0.2s",
+                    "&:hover": {
+                      bgcolor: act.color,
+                      color: "#fff",
+                      transform: "translateY(-2px)",
+                      boxShadow: `0 6px 16px ${act.color}55`,
+                    },
+                  }}
                 >
-                  <IconEdit className="svg-menu-icon" />
-                </span>
-              </Tooltip> : null
-            }
-            {permissions.find((p) => p.operationId === 'tenantCreateNewPermission') ?
-              <Tooltip title="مدیریت دسترسی ها" arrow>
-                <span
-                  className="svg-container cursor-pointer m-1"
-                  onClick={() => openEditPermissionModal(item.id)}
-                >
-                  <LockPersonIcon className="svg-menu-icon" />
-                </span>
-              </Tooltip> : null
-            }
-          </>
+                  {act.icon}
+                </IconButton>
+              </Tooltip>
+            ))}
+          </Box>
         ),
       }));
       setData(arr);
@@ -191,7 +200,7 @@ const RoleList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'نارون - نقش ها و دسترسی ها',
+        title: 'مدار - نقش ها و دسترسی ها',
         description: ' مدیریت نقش ها و دسترسی ها',
       }),
     );
@@ -208,22 +217,22 @@ const RoleList = () => {
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت نقش ها و دسترسی ها</h3></div>
                 <div className="col-6 text-left">
-                  {
-                    permissions.find((p) => p.operationId === 'tenantCreatRole') ?
-                      <Button
-                        onClick={() => {
-                          setModal(true);
-                        }}
-                        sx={{ m: 1, mb: 0, backgroundColor: '#2eb360' }}
-                        color="success"
-                        variant="contained"
-                        disableElevation
-                        endIcon={<AddCircleOutlineIcon />}
-                      >
-                        نقش جدید
-                      </Button>
-                      : null
-                  }
+                  {/* {
+                    permissions.find((p) => p.operationId === 'tenantCreatRole') ? */}
+                  <Button
+                    onClick={() => {
+                      setModal(true);
+                    }}
+                    sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
+                    color="info"
+                    variant="contained"
+                    disableElevation
+                    endIcon={<AddCircleOutlineIcon />}
+                  >
+                    نقش جدید
+                  </Button>
+                  {/* : null
+                  } */}
                 </div>
                 <RoleModal
                   token={token}
@@ -237,6 +246,13 @@ const RoleList = () => {
                   id={selectedRoleId}
                   openModal={permissionModal}
                   setOpenModal={closePermissionModal}
+                />
+                <DeleteRoleModal
+                  token={token}
+                  id={selectedRoleId}
+                  openModal={deleteModal}
+                  list={getRoleList}
+                  setOpenModal={closeDeleteModal}
                 />
               </div>
 

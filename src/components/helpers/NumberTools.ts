@@ -12,6 +12,7 @@ export function FromInt(str) {
   return str;
 }
 export function ToInt(str) {
+  if (!str) return str;
   str = str.replace(/٠/g, '0');
   str = str.replace(/١/g, '1');
   str = str.replace(/٢/g, '2');

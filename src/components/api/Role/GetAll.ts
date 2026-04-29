@@ -3,12 +3,12 @@ import axios from 'axios';
 const GetAllRoles = async (token: string) => {
   const config = {
     headers: {
-      jtoken: token,
+      Authorization: 'Bearer ' + token,
     },
   };
   try {
     const { data, status } = await axios.get(
-      `${process.env.REACT_APP_HOST}user/role`,
+      `${process.env.REACT_APP_HOST}api/Roles`,
       config,
     );
     return { data, status };

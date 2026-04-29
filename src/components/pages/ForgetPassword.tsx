@@ -131,7 +131,7 @@ const ForgetPassword = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'حمل و نقل اکسیر پویان :: بازیابی رمز ورود',
+        title: 'مدار :: بازیابی رمز ورود',
         description: 'بازیابی رمز ورود',
       }),
     );

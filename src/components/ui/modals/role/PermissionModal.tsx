@@ -1,9 +1,10 @@
 import React from 'react';
 
 // API *************************************************
-import AddPermissionApi from '../../../api/Role/Permission/Add';
-import DeletePermissionApi from '../../../api/Role/Permission/Delete';
-import AllRoutesApi from '../../../api/Role/Permission/GetAll';
+import AllRoutesApi from '../../../api/Permission/GetAll';
+import AllRolePermissionApi from '../../../api/RolePermission/GetAll';
+import AddPermissionApi from '../../../api/RolePermission/Add';
+import DeletePermissionApi from '../../../api/Permission/Delete';
 import GetRoleApi from '../../../api/Role/GetOne';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
@@ -27,7 +28,7 @@ const style = {
   width: {
     xs: '90%',
     sm: '70%',
-    md: 900,
+    md: 700,
   },
   maxHeight: '90vh',
   overflowY: 'auto',
@@ -42,6 +43,7 @@ const PermissionModal = (props) => {
   // HOOKS FORM **************************************************
   const [role, setRole] = React.useState(null);
   const [allRoutes, setAllRoutes] = React.useState([]);
+  const [roleRoutes, setRoleRoutes] = React.useState([]);
   // Get Role *****************************************************
   const getRole = async () => {
     if (!id) return
@@ -52,10 +54,24 @@ const PermissionModal = (props) => {
         setRole(role.data);
         setAllRoutes(routes.data)
       } else {
-        toast.ErrorNotify(role.data.error);
+        toast.ErrorNotify(role.data);
       }
     } catch (error) {
       console.error("Error loading Role:", error);
+    }
+  }
+  // Get Role Routes ********************************************
+  const getRoleRoutes = async () => {
+    if (!id) return
+    try {
+      const roleRoutes = await AllRolePermissionApi(token, id);
+      if (roleRoutes.status === 200) {
+        setRoleRoutes(roleRoutes.data)
+      } else {
+        toast.ErrorNotify(roleRoutes.data);
+      }
+    } catch (error) {
+      console.error("Error loading Role Rotes:", error);
     }
   }
   // HANDLE CLOSE *****************************************
@@ -64,10 +80,15 @@ const PermissionModal = (props) => {
     setRole(null);
   };
   // handle change status *****************************************
-  const handleStatusChange = async (status: boolean, operationId: string) => {
+  const handleStatusChange = async (status: boolean, permissionId: string) => {
     // Call your API to change the status
     if (status) {
-      const response = await AddPermissionApi(token, { operationId, roleId: id });
+      const body = {
+        "roleId": id,
+        "permissionId": permissionId,
+        "assignedBy":"admin",
+      }
+      const response = await AddPermissionApi(token, body);
       if (response.data && response.status === 200) {
         // Update the state with the new status
         toast.SuccessNotify(' دسترسی برای نقش باز شد')
@@ -77,7 +98,7 @@ const PermissionModal = (props) => {
 
     }
     else {
-      const response = await DeletePermissionApi(token, { operationId, roleId: id });
+      const response = await DeletePermissionApi(token, id, permissionId);
       if (response.data && response.status === 200) {
         // Update the state with the new status
         toast.WarnNotify(' دسترسی برای نقش حذف شد')
@@ -85,11 +106,11 @@ const PermissionModal = (props) => {
         toast.ErrorNotify('خطا! مجدد تلاش کنید');
       }
     }
-
   };
   // USE EFFECT **********************************************
   React.useEffect(() => {
     getRole();
+    getRoleRoutes();
   }, [id]);
   // RETURN **************************************************
   return (
@@ -102,7 +123,7 @@ const PermissionModal = (props) => {
       <Box sx={style} justifyContent="center" alignItems="center">
         {role ? <>
           <Grid item xs={12} md={12} alignItems="center">
-            <Typography variant="h5" gutterBottom>
+            <Typography variant="h6" gutterBottom>
               ویرایش دسترسی های نقش : {role.name}
             </Typography>
           </Grid>
@@ -119,22 +140,23 @@ const PermissionModal = (props) => {
                       alignItems: "center",
                       textAlign: "center",
                     }} className='p-3 bg-success text-white' >
-                    {item.group}
+                    {'دسترسی ها'}
                   </Grid>
                   <Grid item xs={11} md={11} className='mt-2' >
                     {
-                      item.routes.map((route, index) =>
+                      allRoutes.map((route, index) =>
                         <Grid container className='border-top' columns={{ xs: 12, sm: 12, md: 12 }} key={index}>
                           <Grid item xs={1} md={1} className='mt-2' >
                             {index + 1}
                           </Grid>
                           <Grid item xs={9} md={9} className='mt-2' >
-                            - {route.title}
+                            - {route.code}
                           </Grid>
                           <Grid item xs={2} md={2} className='mb-3' >
                             <Switch
-                              defaultChecked={!!role.Permissions.find(e => e.operationId === route.operationId)}
-                              onChange={(e) => handleStatusChange(e.target.checked, route.operationId)}
+                              defaultChecked={!!roleRoutes.find(e => e.code == route.code)}
+                              //defaultChecked={false}
+                              onChange={(e) => handleStatusChange(e.target.checked, route.id)}
                               inputProps={{ 'aria-label': 'controlled' }}
                             />
                           </Grid>

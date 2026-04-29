@@ -18,7 +18,7 @@ import AppRoutes from './components/routes';
 import 'bootstrap';
 
 // Api
-import GetUserInf from './components/api/GetUserInf';
+import GetAuthRefresh from './components/api/GetAuthRefresh';
 
 // external AP
 // redux setters
@@ -38,22 +38,27 @@ function App() {
   const inisializeLanding = async () => {
     // کنترل توکن کاربر
     const userToken = Cookies.get('user');
+    const refreshToken = Cookies.get('refreshToken');
+    const userInfo = Cookies.get('userInfo');
     if (userToken && userToken !== 'undefined') {
-      const result = await GetUserInf(userToken);
+      const result = await GetAuthRefresh(userToken, refreshToken);
       if (result.status === 200) {
-        Cookies.set('user', result.data.token, { expires: 7 });
-        dispatch(
-          setAuth({
-            token: result.data.token,
-            userInfo: result.data,
-            isAuthenticated: true,
-          }),
-        );
+      Cookies.set('user', userToken, { expires: 7 });
+      Cookies.set('refreshToken', result.data.refreshToken, { expires: 7 });
+      dispatch(
+        setAuth({
+          token: userToken,
+          refreshToken: result.data.refreshToken,
+          userInfo: userInfo,
+          isAuthenticated: true,
+        }),
+      );
       } else {
         Cookies.remove('user');
         dispatch(
           setAuth({
             token: null,
+            refreshToken: null,
             userInfo: null,
             isAuthenticated: false,
           }),

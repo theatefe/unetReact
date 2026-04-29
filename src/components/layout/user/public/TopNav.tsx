@@ -12,16 +12,14 @@ import Collapse from '@mui/material/Collapse';
 
 //**************************************************************************/
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import CategoryIcon from '@mui/icons-material/Category';
-import PoolIcon from '@mui/icons-material/Pool';
-import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
-import RestaurantIcon from '@mui/icons-material/Restaurant';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import SchoolIcon from '@mui/icons-material/School';
+import LocationIcon from '@mui/icons-material/PlaceOutlined';
+import EquipmentIcon from '@mui/icons-material/SettingsOutlined';
+import TimeLineIcon from '@mui/icons-material//BuildCircleOutlined';
+import WorkOrderIcon from '@mui/icons-material/CallMade';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
-import PaidIcon from '@mui/icons-material/Paid';
-
+import PeopleAltIcon from '@mui/icons-material/PeopleAltOutlined';
+import TaskIcon from '@mui/icons-material/TaskAlt';
+import CodeIcon from '@mui/icons-material/CodeOutlined';
 
 // import Modals
 import ChangePasswordModal from '../../../ui/modals/ChangePasswordModal';
@@ -37,20 +35,20 @@ function TopNav(props) {
 
   // redux hooks
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  const permissions = auth.userInfo.Role.Permissions;
-  const isPoolTenant = auth?.userInfo?.tenant?.type === "POOL";
+  //const permissions = auth.userInfo.permissions;
   const token = auth.token;
   const location = useLocation();
   const [openModal, setOpenModal] = React.useState(false);
   const [openUser, setOpenUser] = React.useState(false);
   const [openCompany, setOpenCompany] = React.useState(false);
-  const [openPoolRecord, setOpenPoolRecord] = React.useState(false);
+  const [openLocation, setOpenLocation] = React.useState(false);
+  const [openPart, setOpenPart] = React.useState(false);
   const [openMarket, setOpenMarket] = React.useState(false);
   const [openClass, setOpenClass] = React.useState(false);
   const [openPayment, setOpenPayment] = React.useState(false);
-  const [UsersManagmentSetMenu, setUserManagmentSetMenu] = React.useState('none');
-  const [PoolRecordsSetMenu, setPoolRecordsSetMenu] = React.useState('none');
-  const [MarketSetMenu, setMarketSetMenu] = React.useState('none');
+  const [openCode, setOpenCode] = React.useState(false);
+  const [openPm, setOpenPm] = React.useState(false);
+  const [UsersManagmentSetMenu, setUserManagmentSetMenu] = React.useState('');
   const dispatch = useDispatch();
   const openMenu = props.Open;
   const styleList = !openMenu
@@ -64,8 +62,11 @@ function TopNav(props) {
   const handleClickCompany = () => {
     setOpenCompany(!openCompany);
   }
-  const handleClickPoolRecord = () => {
-    setOpenPoolRecord(!openPoolRecord);
+  const handleClickLocation = () => {
+    setOpenLocation(!openLocation)
+  }
+  const handleClickPm = () => {
+    setOpenPm(!openPm);
   }
   const handleClickMarket = () => {
     setOpenMarket(!openMarket);
@@ -75,6 +76,9 @@ function TopNav(props) {
   }
   const handleClickPayment = () => {
     setOpenPayment(!openPayment);
+  }
+  const handleClickCode = () => {
+    setOpenCode(!openCode);
   }
   const handleClickUser = () => {
     setOpenUser(!openUser);
@@ -97,14 +101,14 @@ function TopNav(props) {
   // catch data **************************************************
 
   React.useEffect(() => {
-    if (permissions.find((p) => p.operationId === 'tenantListCoaches') ||
-      permissions.find((p) => p.operationId === 'tenantListStudents') ||
-      permissions.find((p) => p.operationId === 'tenantListRoles')) setUserManagmentSetMenu('');
-    if (permissions.find((p) => p.operationId === 'tenantListSkill') ||
-      permissions.find((p) => p.operationId === 'tenantListSkillRange') ||
-      permissions.find((p) => p.operationId === 'tenantListSkillRecord')) setPoolRecordsSetMenu('');
-    if (permissions.find((p) => p.operationId === 'tenantListProductCategory') ||
-      permissions.find((p) => p.operationId === 'tenantListOrder')) setMarketSetMenu('');
+    // if (permissions.find((p) => p.operationId === 'tenantListCoaches') ||
+    //   permissions.find((p) => p.operationId === 'tenantListStudents') ||
+    //   permissions.find((p) => p.operationId === 'tenantListRoles')) setUserManagmentSetMenu('');
+    // if (permissions.find((p) => p.operationId === 'tenantListSkill') ||
+    //   permissions.find((p) => p.operationId === 'tenantListSkillRange') ||
+    //   permissions.find((p) => p.operationId === 'tenantListSkillRecord')) setPoolRecordsSetMenu('');
+    // if (permissions.find((p) => p.operationId === 'tenantListProductCategory') ||
+    //   permissions.find((p) => p.operationId === 'tenantListOrder')) setMarketSetMenu('');
   }, []);
   return (
     <>
@@ -139,7 +143,7 @@ function TopNav(props) {
           ) : (
             ''
           )}
-          {openMenu ? <ListItemText primary="مدیریت کاربران" /> : ''}
+          {openMenu ? <ListItemText primary="مدیریت سازمانی" /> : ''}
 
           <ListItemIcon style={styleList}>
             <PeopleAltIcon className="ms-auto" />
@@ -149,281 +153,328 @@ function TopNav(props) {
         {openMenu && (
           <Collapse in={openUser} timeout="auto" unmountOnExit>
             <List component="div" disablePadding>
-              {/* مربیان */}
-              {permissions.find((p) => p.operationId === 'tenantListCoaches') ?
-                <Link to="/coaches" className="panel-link">
-                  <ListItemButton
-                    sx={{ pr: 4 }}
-                    className={selectedMenu('/coaches')}
-                  >
-                    <ListItemText>
-                      <div className="sub-menu">مربیان</div>
-                    </ListItemText>
-                  </ListItemButton>
-                </Link> : null}
-
-
-              {/*  دانش آموزان */}
-              {permissions.find((p) => p.operationId === 'tenantListStudents') ?
-                <Link to="/students" className="panel-link">
-                  <ListItemButton
-                    sx={{ pr: 4 }}
-                    className={selectedMenu('/students')}
-                  >
-                    <ListItemText>
-                      <div className="sub-menu">{isPoolTenant ? 'شناگران' : 'دانش آموزان'}</div>
-                    </ListItemText>
-                  </ListItemButton>
-                </Link> : null}
-
+              {/* کاربران */}
+              {/* {permissions.find((p) => p.operationId === 'tenantListCoaches') ? */}
+              <Link to="/users" className="panel-link">
+                <ListItemButton
+                  sx={{ pr: 4 }}
+                  className={selectedMenu('/users')}
+                >
+                  <ListItemText>
+                    <div className="sub-menu">کاربران</div>
+                  </ListItemText>
+                </ListItemButton>
+              </Link>
+              {/* : null} */}
+              {/* دپارتمان ها */}
+              {/* {permissions.find((p) => p.operationId === 'tenantListCoaches') ? */}
+              <Link to="/departments" className="panel-link">
+                <ListItemButton
+                  sx={{ pr: 4 }}
+                  className={selectedMenu('/departments')}
+                >
+                  <ListItemText>
+                    <div className="sub-menu"> دپارتمان‌ها</div>
+                  </ListItemText>
+                </ListItemButton>
+              </Link>
+              {/* : null} */}
+              {/* گروه ها */}
+              {/* {permissions.find((p) => p.operationId === 'tenantListCoaches') ? */}
+              <Link to="/groups" className="panel-link">
+                <ListItemButton
+                  sx={{ pr: 4 }}
+                  className={selectedMenu('/groups')}
+                >
+                  <ListItemText>
+                    <div className="sub-menu">گروه‌بندی افراد</div>
+                  </ListItemText>
+                </ListItemButton>
+              </Link>
+              {/* : null} */}
               {/* نقش ها و دسترسی ها */}
-              {permissions.find((p) => p.operationId === 'tenantListRoles') ?
-                <Link to="/roles" className="panel-link">
-                  <ListItemButton
-                    sx={{ pr: 4 }}
-                    className={selectedMenu('/roles')}
-                  >
-                    <ListItemText>
-                      <div className="sub-menu">نقش ها و دسترسی ها</div>
-                    </ListItemText>
-                  </ListItemButton>
-                </Link> : null}
+              {/* {permissions.find((p) => p.operationId === 'tenantListRoles') ? */}
+              <Link to="/roles" className="panel-link">
+                <ListItemButton
+                  sx={{ pr: 4 }}
+                  className={selectedMenu('/roles')}
+                >
+                  <ListItemText>
+                    <div className="sub-menu">نقش ها و دسترسی ها</div>
+                  </ListItemText>
+                </ListItemButton>
+              </Link>
+              {/* : null} */}
             </List>
           </Collapse>
         )}
-        {/* ************************* courseLevelCategory ************************** */}
-        {permissions.find((p) => p.operationId === 'tenantListCourseLevelCategory') ?
-          <>
-            <ListItemButton onClick={handleClickCompany}>
-              {openMenu ? (
-                openCompany ? <ExpandLessIcon /> : <ExpandMoreIcon />
-              ) : (
-                ''
-              )}
-              {openMenu ? <ListItemText primary="مدیریت مقاطع آموزشی" /> : ''}
-
-              <ListItemIcon style={styleList}>
-                <CategoryIcon className="ms-auto" />
-              </ListItemIcon>
-            </ListItemButton>
-
-            {openMenu && (
-              <Collapse in={openCompany} timeout="auto" unmountOnExit>
-                {/* سطوح آموزشی */}
-                <List component="div" disablePadding>
-                  <Link to="/levelCats" className="panel-link">
-                    <ListItemButton
-                      sx={{ pr: 4 }}
-                      className={selectedMenu('/levelCats')}
-                    >
-                      <ListItemText>
-                        <div className="sub-menu">دسته بندی مقاطع آموزشی</div>
-                      </ListItemText>
-                    </ListItemButton>
-                  </Link>
-                </List>
-              </Collapse>
+        {/* ************************* Locations ************************** */}
+        {/* {permissions.find((p) => p.operationId === 'tenantListCourseLevelCategory') ? */}
+        <>
+          <ListItemButton onClick={handleClickLocation}>
+            {openMenu ? (
+              openLocation ? <ExpandLessIcon /> : <ExpandMoreIcon />
+            ) : (
+              ''
             )}
-          </>
-          : null}
+            {openMenu ? <ListItemText primary="مکان و محل استقرار" /> : ''}
+
+            <ListItemIcon style={styleList}>
+              <LocationIcon className="ms-auto" />
+            </ListItemIcon>
+          </ListItemButton>
+
+          {openMenu && (
+            <Collapse in={openLocation} timeout="auto" unmountOnExit>
+              {/*  محل استقرار*/}
+              <List component="div" disablePadding>
+                {/* {permissions.find((p) => p.operationId === 'tenantListCoaches') ? */}
+                <Link to="/tenants" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/tenants')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu">مجموعه</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+                {/* : null} */}
+                <Link to="/sites" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/sites')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu">سایت ها</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+              </List>
+            </Collapse>
+          )}
+        </>
+        {/* : null} */}
+        {/* ************************* Equipment ************************** */}
+        {/* {permissions.find((p) => p.operationId === 'tenantListCourseLevelCategory') ? */}
+        <>
+          <ListItemButton onClick={handleClickCompany}>
+            {openMenu ? (
+              openCompany ? <ExpandLessIcon /> : <ExpandMoreIcon />
+            ) : (
+              ''
+            )}
+            {openMenu ? <ListItemText primary="مدیریت تجهیزات" /> : ''}
+
+            <ListItemIcon style={styleList}>
+              <EquipmentIcon className="ms-auto" />
+            </ListItemIcon>
+          </ListItemButton>
+
+          {openMenu && (
+            <Collapse in={openCompany} timeout="auto" unmountOnExit>
+              {/*  تجهیزات*/}
+              <List component="div" disablePadding>
+                <Link to="/assetCats" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 5 }}
+                    className={selectedMenu('/assetCats')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu">ثبت دسته بندی </div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+                <Link to="/assets" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 5 }}
+                    className={selectedMenu('/assets')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu"> ثبت تجهیز </div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+              </List>
+            </Collapse>
+          )}
+        </>
+        {/* : null} */}
+        {/* ********************************** TASK ************************************* */}
+        {/* {permissions.find((p) => p.operationId === 'tenantListtasks') ? */}
+        <>
+          <ListItemButton onClick={handleClickPayment}>
+            {openMenu ? (
+              openPayment ? <ExpandLessIcon /> : <ExpandMoreIcon />
+            ) : (
+              ''
+            )}
+            {openMenu ? <ListItemText primary=" الگوی وظایف " /> : ''}
+
+            <ListItemIcon style={styleList}>
+              <TaskIcon className="ms-auto" />
+            </ListItemIcon>
+          </ListItemButton>
+
+          {openMenu && (
+            <Collapse in={openPayment} timeout="auto" unmountOnExit>
+              {/* ایجاد وظیقه */}
+              <List component="div" disablePadding>
+                <Link to="/tasks" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/tasks')}>
+                    <ListItemText>
+                      <div className="sub-menu">الگوی وظیفه</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+                <Link to="/taskGroups" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/taskGroups')}>
+                    <ListItemText>
+                      <div className="sub-menu">گروه بندی وظایف</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+              </List>
+            </Collapse>
+          )}
+          {/* </> : null} */}
+        </>
+        {/* ********************************** CODES ************************************* */}
+        {/* {permissions.find((p) => p.operationId === 'tenantListtasks') ? */}
+        <>
+          <ListItemButton onClick={handleClickCode}>
+            {openMenu ? (
+              openCode ? <ExpandLessIcon /> : <ExpandMoreIcon />
+            ) : (
+              ''
+            )}
+            {openMenu ? <ListItemText primary="مدیریت کدها " /> : ''}
+
+            <ListItemIcon style={styleList}>
+              <CodeIcon className="ms-auto" />
+            </ListItemIcon>
+          </ListItemButton>
+
+          {openMenu && (
+            <Collapse in={openCode} timeout="auto" unmountOnExit>
+              {/* ایجاد وظیقه */}
+              <List component="div" disablePadding>
+                <Link to="/failureClasses" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/failureClasses')}>
+                    <ListItemText>
+                      <div className="sub-menu">کلاس اعلام خرابی</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+                <Link to="/causeCodes" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/causeCodes')}>
+                    <ListItemText>
+                      <div className="sub-menu">کدهای علت خرابی</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+                <Link to="/remedyCodes" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/remedyCodes')}>
+                    <ListItemText>
+                      <div className="sub-menu">کدهای اقدام اصلاحی</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+              </List>
+            </Collapse>
+          )}
+          {/* </> : null} */}
+        </>
         {/* ************************************** classes ********************************************** */}
-        {permissions.find((p) => p.operationId === 'tenantListClasses') ?
-          <>
-            <ListItemButton onClick={handleClickClass}>
-              {openMenu ? (
-                openClass ? <ExpandLessIcon /> : <ExpandMoreIcon />
-              ) : (
-                ''
-              )}
-              {openMenu ? <ListItemText primary="مدیریت کلاس ها" /> : ''}
-
-              <ListItemIcon style={styleList}>
-                <SchoolIcon className="ms-auto" />
-              </ListItemIcon>
-            </ListItemButton>
-
-            {openMenu && (
-              <Collapse in={openClass} timeout="auto" unmountOnExit>
-                {/* تعریف کلاس ها */}
-                <List component="div" disablePadding>
-                  <Link to="/classes" className="panel-link">
-                    <ListItemButton
-                      sx={{ pr: 4 }}
-                      className={selectedMenu('/classes')}
-                    >
-                      <ListItemText>
-                        <div className="sub-menu">کلاس های آموزشی</div>
-                      </ListItemText>
-                    </ListItemButton>
-                  </Link>
-                </List>
-              </Collapse>
-            )}
-          </>
-          : null}
-        {/* ********************************** payments ************************************* */}
-        {permissions.find((p) => p.operationId === 'tenantListPayments') ?
-          <>
-            <ListItemButton onClick={handleClickPayment}>
-              {openMenu ? (
-                openPayment ? <ExpandLessIcon /> : <ExpandMoreIcon />
-              ) : (
-                ''
-              )}
-              {openMenu ? <ListItemText primary="مدیریت پرداخت ها" /> : ''}
-
-              <ListItemIcon style={styleList}>
-                <PaidIcon className="ms-auto" />
-              </ListItemIcon>
-            </ListItemButton>
-
-            {openMenu && (
-              <Collapse in={openPayment} timeout="auto" unmountOnExit>
-                {/* پرداخت شهریه ها */}
-                <List component="div" disablePadding>
-                  <Link to="/payments" className="panel-link">
-                    <ListItemButton
-                      sx={{ pr: 4 }}
-                      className={selectedMenu('/payments')}>
-                      <ListItemText>
-                        <div className="sub-menu">پرداخت شهریه‌ها</div>
-                      </ListItemText>
-                    </ListItemButton>
-                  </Link>
-                </List>
-              </Collapse>
-            )}
-          </> : null}
-        {/* ************************* SkillRecord ************************** */}
-        {isPoolTenant ? (
-          <>
-            <ListItemButton onClick={handleClickPoolRecord} style={{ display: PoolRecordsSetMenu }}>
-              {openMenu ? (
-                openPoolRecord ? <ExpandLessIcon /> : <ExpandMoreIcon />
-              ) : (
-                ''
-              )}
-              {openMenu ? <ListItemText primary='رکوردگیری و نتایج تست' /> : ''}
-
-              <ListItemIcon style={styleList}>
-                <PoolIcon className="ms-auto" />
-              </ListItemIcon>
-            </ListItemButton>
-
-            {openMenu && (
-              <Collapse in={openPoolRecord} timeout="auto" unmountOnExit>
-                {/* تعریف مهارت ها */}
-                {permissions.find((p) => p.operationId === 'tenantListSkill') ?
-                  <List component="div" disablePadding>
-                    <Link to="/skills" className="panel-link">
-                      <ListItemButton
-                        sx={{ pr: 4 }}
-                        className={selectedMenu('/skills')}
-                      >
-                        <ListItemText>
-                          <div className="sub-menu"> {'ماده'}</div>
-                        </ListItemText>
-                      </ListItemButton>
-                    </Link>
-                  </List>
-                  : null}
-                {permissions.find((p) => p.operationId === 'tenantListSkillRecord') ?
-                  <List component="div" disablePadding>
-                    <Link to="/skillRecords" className="panel-link">
-                      <ListItemButton
-                        sx={{ pr: 4 }}
-                        className={selectedMenu('/skillRecords')}
-                      >
-                        <ListItemText>
-                          <div className="sub-menu">مدیریت رکوردها </div>
-                        </ListItemText>
-                      </ListItemButton>
-                    </Link>
-                  </List>
-                  : null}
-              </Collapse>
-            )}
-          </>
-        ) : (<></>)}
-        {/* ************************* Products and orders ************************** */}
-        {permissions.find((p) => p.operationId === 'tenantListProductCategory') ?
-          <>
-            <ListItemButton onClick={handleClickMarket} style={{ display: MarketSetMenu }}>
-              {openMenu ? (
-                openMarket ? <ExpandLessIcon /> : <ExpandMoreIcon />
-              ) : (
-                ''
-              )}
-              {openMenu ? <ListItemText primary="مدیریت فروشگاه" /> : ''}
-
-              <ListItemIcon style={styleList}>
-                <ShoppingBasketIcon className="ms-auto" />
-              </ListItemIcon>
-            </ListItemButton>
-
-            {openMenu && (
-              <Collapse in={openMarket} timeout="auto" unmountOnExit>
-                {/* تعریف دسته بندی محصولات */}
-                {permissions.find((p) => p.operationId === 'tenantListProductCategory') ?
-                  <List component="div" disablePadding>
-                    <Link to="/productCats" className="panel-link">
-                      <ListItemButton
-                        sx={{ pr: 4 }}
-                        className={selectedMenu('/productCats')}
-                      >
-                        <ListItemText>
-                          <div className="sub-menu"> دسته بندی محصولات</div>
-                        </ListItemText>
-                      </ListItemButton>
-                    </Link>
-                  </List>
-                  : null}
-                {permissions.find((p) => p.operationId === 'tenantListOrder') ?
-                  <List component="div" disablePadding>
-                    <Link to="/orders" className="panel-link">
-                      <ListItemButton
-                        sx={{ pr: 4 }}
-                        className={selectedMenu('/orders')}
-                      >
-                        <ListItemText>
-                          <div className="sub-menu"> سفارشات </div>
-                        </ListItemText>
-                      </ListItemButton>
-                    </Link>
-                  </List>
-                  : null}
-              </Collapse>
-            )}
-          </>
-          : null}
-        {/* ************************* Food Plans ************************** */}
+        {/* {permissions.find((p) => p.operationId === 'tenantListClasses') ? */}
         <>
-          {permissions.find((p) => p.operationId === 'tenantListPlans') ?
-            <Link to="/plans" className="panel-link">
-              <ListItemButton>
-                {openMenu ? <ListItemText primary="رژیم و برنامه غذایی" /> : ''}
+          <ListItemButton onClick={handleClickClass}>
+            {openMenu ? (
+              openClass ? <ExpandLessIcon /> : <ExpandMoreIcon />
+            ) : (
+              ''
+            )}
+            {openMenu ? <ListItemText primary=" مدیریت درخواست ها" /> : ''}
 
-                <ListItemIcon style={styleList}>
-                  <RestaurantIcon className="ms-auto" />
-                </ListItemIcon>
-              </ListItemButton>
-            </Link>
-            : null}
+            <ListItemIcon style={styleList}>
+              <WorkOrderIcon className="ms-auto" />
+            </ListItemIcon>
+          </ListItemButton>
+
+          {openMenu && (
+            <Collapse in={openClass} timeout="auto" unmountOnExit>
+              {/* تعریف PM ها */}
+              <List component="div" disablePadding>
+                <Link to="/workOrderAssignments" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/workOrderAssignments')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu"> صندوق ورودی </div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+                <Link to="/workOrders" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/workOrders')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu"> ثبت درخواست </div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+              </List>
+            </Collapse>
+          )}
         </>
-        {/* ************************* Notifications ************************** */}
+        {/* : null} */}
+        {/* ************************************** pm ********************************************** */}
+        {/* {permissions.find((p) => p.operationId === 'tenantListClasses') ? */}
         <>
-          {permissions.find((p) => p.operationId === 'tenantListNotification') ?
-          <Link to="/notifications" className="panel-link">
-            <ListItemButton>
-              {openMenu ? <ListItemText primary="مدیریت اعلانات" /> : ''}
+          <ListItemButton onClick={handleClickPm}>
+            {openMenu ? (
+              openPm ? <ExpandLessIcon /> : <ExpandMoreIcon />
+            ) : (
+              ''
+            )}
+            {openMenu ? <ListItemText primary=" مدیریت برنامه پیشگیرانه" /> : ''}
 
-              <ListItemIcon style={styleList}>
-                <NotificationsIcon className="ms-auto" />
-              </ListItemIcon>
-            </ListItemButton>
-          </Link>
-            : null}
+            <ListItemIcon style={styleList}>
+              <TimeLineIcon className="ms-auto" />
+            </ListItemIcon>
+          </ListItemButton>
+
+          {openMenu && (
+            <Collapse in={openPm} timeout="auto" unmountOnExit>
+              {/* تعریف PM ها */}
+              <List component="div" disablePadding>
+                <Link to="/pmSchedules" className="panel-link">
+                  <ListItemButton
+                    sx={{ pr: 4 }}
+                    className={selectedMenu('/pmSchedules')}
+                  >
+                    <ListItemText>
+                      <div className="sub-menu"> PM ثبت</div>
+                    </ListItemText>
+                  </ListItemButton>
+                </Link>
+              </List>
+            </Collapse>
+          )}
         </>
+        {/* : null} */}
       </List>
       <ChangePasswordModal token={token} openModal={openModal} setOpenModal={setOpenModal} />
     </>

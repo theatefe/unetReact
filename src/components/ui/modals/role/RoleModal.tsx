@@ -31,9 +31,9 @@ const style = {
   width: {
     xs: '90%',
     sm: '70%',
-    md: 900,
+    md: 700,
   },
-  maxHeight: '90vh',
+  maxHeight: '60vh',
   overflowY: 'auto',
   bgcolor: 'background.paper',
   boxShadow: 24,
@@ -72,7 +72,7 @@ const CreateRoleModal = (props) => {
     if (id) {
       //updated Role
       const values = { ...body, id }
-      const updated = await RoleUpdateApi(token, values);
+      const updated = await RoleUpdateApi(token,id, values);
       if (updated.status === 200) {
         toast.SuccessNotify('نقش با موفقیت بروزرسانی شد');
         setOpenModal(false);
@@ -137,17 +137,17 @@ const CreateRoleModal = (props) => {
     >
       <Box sx={style} justifyContent="center" alignItems="center">
         <Grid item xs={12} md={12} alignItems="center">
-          <Typography variant="h5" gutterBottom>
+          <Typography variant="h6" gutterBottom>
             {id ? `ویرایش نقش ${formik.values.name}` : 'ثبت نقش جدید'}
           </Typography>
         </Grid>
         <hr />
         <form onSubmit={formik.handleSubmit}>
           <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
-            <Grid item xs={12} md={12} sx={{ mx: 'auto' }}>
+            <Grid item xs={12} md={6} sx={{ mx: 'auto' }}>
               <TextField
                 fullWidth
-                label="عنوان نقش "
+                label="عنوان نقش *"
                 variant="outlined"
                 name="name"
                 value={formik.values.name}
@@ -159,7 +159,7 @@ const CreateRoleModal = (props) => {
               />
             </Grid>
 
-            <Grid item xs={12} sx={{ mx: 'auto' }}>
+            <Grid item xs={6} sx={{ mx: 'auto' }}>
               <TextField
                 fullWidth
                 label="توضیحات"
@@ -170,8 +170,7 @@ const CreateRoleModal = (props) => {
                 onBlur={formik.handleBlur}
                 error={formik.touched.description && Boolean(formik.errors.description)}
                 helperText={formik.touched.description && formik.errors.description}
-                multiline
-                rows={4}
+                size="small"
               />
             </Grid>
           </Grid>

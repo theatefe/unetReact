@@ -40,6 +40,17 @@ const Example = (props) => {
     const table = useMantineReactTable({
         columns,
         data,
+        mantineTableHeadCellProps: {
+            sx: {
+                '& .mantine-TableHeadCell-Content': {
+                    justifyContent: 'center',
+                },
+                '& .mantine-TableHeadCell-Content-Labels': {
+                    justifyContent: 'center',
+                },
+            },
+        },
+        mantineTableBodyCellProps: { style: { textAlign: 'center' } },
         enableRowSelection: true,
         localization: MRT_Localization_FA,
         enableSelectAll: true,

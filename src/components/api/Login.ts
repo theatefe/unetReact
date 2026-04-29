@@ -1,16 +1,15 @@
 import axios from 'axios';
 
 const Login = async (
-  mobile: string,
-  nationalCode: string,
+  username: string,
+  password: string,
 ) => {
   try {
     const { data, status } = await axios.post(
-      `${process.env.REACT_APP_HOST}user`,
+      `${process.env.REACT_APP_HOST}api/auth/login`,
       {
-        mobile,
-        nationalCode,
-        fireBaseToken: 'string',
+        username,
+        password,
       },
     );
 

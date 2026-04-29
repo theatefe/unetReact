@@ -1,16 +1,16 @@
 import axios from 'axios';
 
-const DeletCoach = async (token: string, body) => {  const config = {
-  headers: {
-    jtoken: token,
-  },
-};
+const DeletCoach = async (token: string, id: string) => {
+  const config = {
+    headers: {
+      Authorization: 'Bearer ' + token,
+    },
+  };
   try {
     const { data, status } = await axios.delete(
-      `${process.env.REACT_APP_HOST}user/coach`,
+      `${process.env.REACT_APP_HOST}api/Roles/${id}`,
       {
         ...config,
-        data: body,
       },
     );
 

@@ -1,14 +1,14 @@
 import axios from 'axios';
 
-const AddRole = async (token, body) => {
+const AddRole = async (token: string , body: any) => {
   const config = {
     headers: {
-      jtoken: token,
+      Authorization: 'Bearer ' + token,
     },
   };
   try {
     const { data, status } = await axios.post(
-      `${process.env.REACT_APP_HOST}user/role`,
+      `${process.env.REACT_APP_HOST}api/Roles`,
       body,
       config,
     );

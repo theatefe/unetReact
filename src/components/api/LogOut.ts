@@ -1,15 +1,15 @@
 import axios from 'axios';
 
-const LogOut = async (token) => {
-  const config = {
-    headers: {
-      jtoken: token,
-    },
-  };
+const LogoutUser = async (token: string) => {
   try {
-    const { data, status } = await axios.get(
-      `${process.env.REACT_APP_HOST}user/logOut`,
-      config,
+    const { data, status } = await axios.post(
+      `${process.env.REACT_APP_HOST}api/auth/logout`,
+      {},
+      {
+        headers: {
+          Authorization: 'Bearer ' + token,
+        },
+      },
     );
     return { data, status };
   } catch (error) {
@@ -17,4 +17,4 @@ const LogOut = async (token) => {
   }
 };
 
-export default LogOut;
+export default LogoutUser;

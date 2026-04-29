@@ -1,71 +1,77 @@
 import React, { lazy } from 'react';
-import Loadable from '../helpers/Loadable';
+import path from 'path';
 
 // project layouts
-
+import Loadable from '../helpers/Loadable';
 import ProtectUserRoute from '../permissions/ProtectUserRoute';
 
 // render - pages
 import Landing from '../pages/Landing';
-import path from 'path';
 
-const CourseLevelCat = Loadable(
-  lazy(() => import('../pages/CourseLevelCat'))
+const User = Loadable(
+  lazy(() => import('../pages/User'))
 )
-const CourseLevel = Loadable(
-  lazy(() => import('../pages/CourseLevel'))
-)
-const Coach = Loadable(
-  lazy(() => import('../pages/Coach'))
-)
-const Student = Loadable(
-  lazy(() => import('../pages/Student'))
-)
-const Class = Loadable(
-  lazy(() => import('../pages/Class'))
-)
-const ClassEnrollment = Loadable(
-  lazy(() => import('../pages/ClassEnrollment'))
-)
-const Attendance = Loadable(
-  lazy(() => import('../pages/Attendance'))
-)
-const Payment = Loadable(
-  lazy(() => import('../pages/Payment'))
+const Group = Loadable(
+  lazy(() => import('../pages/Group'))
 )
 const Role = Loadable(
   lazy(() => import('../pages/Role'))
 )
-const Skill = Loadable(
-  lazy(() => import('../pages/Skill'))
+const Tenant = Loadable(
+  lazy(() => import('../pages/Tenant'))
 )
-const SkillRecord = Loadable(
-  lazy(() => import('../pages/SkillRecord'))
+const Site = Loadable(
+  lazy(() => import('../pages/Site'))
 )
-const ProductCat = Loadable(
-  lazy(() => import('../pages/ProductCat'))
+const Location = Loadable(
+  lazy(() => import('../pages/Location'))
 )
-const Product = Loadable(
-  lazy(() => import('../pages/Product'))
+const AssetCategories = Loadable(
+  lazy(() => import('../pages/AssetCategory'))
 )
-const Order = Loadable(
-  lazy(() => import('../pages/Order'))
+const Asset = Loadable(
+  lazy(() => import('../pages/Asset'))
 )
-const ClassEnrollmentPay = Loadable(
-  lazy(() => import('../pages/ClassEnrollmentPay'))
+const AssetChild = Loadable(
+  lazy(() => import('../pages/AssetChild'))
 )
-const Plan = Loadable(
-  lazy(() => import('../pages/Plan'))
+const Department = Loadable(
+  lazy(() => import('../pages/Department'))
 )
-const Notification = Loadable(
-  lazy(() => import('../pages/Notification'))
+const TaskTemplate = Loadable(
+  lazy(() => import('../pages/Task'))
 )
-const NotificationRecipient = Loadable(
-  lazy(() => import ('../pages/NotificationRecipients'))
+const TaskChildGroup = Loadable(
+  lazy(() => import('../pages/TaskChild'))
 )
-const ChartRecord = Loadable(
-  lazy(() => import ('../pages/RecordChart'))
+const TaskTemplateGroup = Loadable(
+  lazy(() => import('../pages/TaskGroup'))
 )
+const WorkOrder = Loadable(
+  lazy(() => import('../pages/WorkOrder'))
+)
+const WorkOrderAssignment = Loadable(
+  lazy(() => import('../pages/WorkOrderAssignment'))
+)
+const AssetMeter = Loadable(
+  lazy(() => import('../pages/AssetMeter'))
+)
+const CauseCode = Loadable(
+  lazy(() => import('../pages/CauseCode'))
+)
+const FailureClass = Loadable(
+  lazy(() => import('../pages/FailureClass'))
+)
+const ProblemCode = Loadable(
+  lazy(() => import('../pages/ProblemCode'))
+)
+const RemedyCode = Loadable(
+  lazy(() => import('../pages/RemedyCode'))
+)
+const PmSchedule = Loadable(
+  lazy(() => import('../pages/PmSchedule'))
+)
+
 // ==============================|| MAIN ROUTING ||============================== //
 
 const MainRoutes = {
@@ -80,81 +86,89 @@ const MainRoutes = {
           element: <Landing />,
         },
         {
-          path: '/levelCats',
-          element: <CourseLevelCat />,
+          path: '/users',
+          element: <User />,
         },
         {
-          path: '/levels/:catId',
-          element: <CourseLevel />,
-        },
-        {
-          path: '/coaches',
-          element: <Coach />,
+          path: '/groups',
+          element: <Group />
         },
         {
           path: '/roles',
           element: <Role />,
         },
         {
-          path: '/students',
-          element: <Student />,
+          path: '/tenants',
+          element: <Tenant />,
         },
         {
-          path: '/classes',
-          element: <Class />,
+          path: '/sites',
+          element: <Site />,
         },
         {
-          path: '/classEnrollments/:classId',
-          element: <ClassEnrollment />,
+          path: '/locations/:siteId',
+          element: <Location />,
         },
         {
-          path: '/attendances/:classId',
-          element: <Attendance />,
+          path: '/departments',
+          element: <Department />,
         },
         {
-          path: '/payments',
-          element: <Payment />,
+          path: '/assetCats',
+          element: <AssetCategories />,
         },
         {
-          path: '/skills',
-          element: <Skill />,
+          path: '/assets',
+          element: <Asset />,
         },
         {
-          path: '/skillRecords',
-          element: <SkillRecord />,
+          path: '/assetMeter/:assetId',
+          element: <AssetMeter />,
         },
         {
-          path: '/productCats',
-          element: <ProductCat />,
+          path: '/assets/:catId',
+          element: <AssetChild />,
         },
         {
-          path: '/products/:catId',
-          element: <Product />,
+          path: '/taskGroups',
+          element: <TaskTemplateGroup />,
         },
         {
-          path: '/orders',
-          element: <Order />,
+          path: '/tasks/:groupId',
+          element: <TaskChildGroup />,
         },
         {
-          path: '/classEnrollmentPays/:id',
-          element: <ClassEnrollmentPay/>
+          path: '/tasks',
+          element: <TaskTemplate />,
         },
         {
-          path: '/plans',
-          element: <Plan />
+          path: '/workOrders',
+          element: <WorkOrder />,
         },
         {
-          path: '/notifications',
-          element: <Notification />,
+          path: '/pmSchedules',
+          element: <PmSchedule />,
         },
         {
-          path: '/recipients/:notifId',
-          element: <NotificationRecipient />,
+          path: '/workOrderAssignments',
+          element: <WorkOrderAssignment />,
         },
         {
-          path: '/recordChart/:id',
-          element: <ChartRecord />,
-        }
+          path: '/failureClasses',
+          element: <FailureClass />,
+        },
+        {
+          path: '/problemCodes/:classId',
+          element: <ProblemCode />,
+        },
+        {
+          path: '/causeCodes',
+          element: <CauseCode />,
+        },
+        {
+          path: '/remedyCodes',
+          element: <RemedyCode />,
+        },
       ],
     },
   ],

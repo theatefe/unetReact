@@ -53,7 +53,7 @@ import PageSize from '../../../helpers/PageSize';
 import LogOutApi from '../../../api/LogOut';
 import UpdatePasswordApi from '../../../api/UpdatePassword';
 // images
-import logo from '../../../../assets/image/narvan_logoWithText_small_login.svg';
+import logo from '../../../../assets/image/logo.png';
 
 const drawerWidth = 240;
 
@@ -141,6 +141,7 @@ function PublicLayout() {
   const { width } = PageSize();
   // redux hooks
   const { auth } = useSelector((state: RootState) => state.userAuth);
+  const token = auth.token;
   const { userInfo } = auth;
   const dispatch = useDispatch();
   const [open, setOpen] = React.useState(true);
@@ -161,13 +162,14 @@ function PublicLayout() {
   };
   // logout ****************************************
   const logOut = async () => {
-    const result = await LogOutApi(auth.token);
-    if (result.status === 200) {
+    const result = await LogOutApi(token);
+    if (result.status === 204) {
       Cookies.remove('user');
       dispatch(
         setAuth({
           token: null,
           userInfo: null,
+          refreshToken: null,
           isAuthenticated: false,
         }),
       );
@@ -178,7 +180,6 @@ function PublicLayout() {
   React.useEffect(() => {
     width < 768 ? setMobileView(true) : setMobileView(false);
   }, [width]);
-
   return (
     <>
       {mobileView ? (
@@ -220,58 +221,92 @@ function PublicLayout() {
                 >
                   <CssBaseline />
                   {/* نوار بالایی  بروزرسانی*/}
-                    <AppBar className="fixed fixed-top" open={open} sx={{ backgroundColor: "#25c761da" }}>
-                    <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
-                      {/* اطلاعات کاربر راست‌چین شده */}
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1, textAlign: "left" }}>
-                        <IconButton onClick={toggleDrawer} color='inherit'>
-                          {open ? <ChevronRightIcon /> : <MenuIcon />}
+                    <AppBar
+                      className="fixed fixed-top"
+                      open={open}
+                      sx={{
+                        background:
+                          "linear-gradient(140deg,#1e3c72 0%,#2a5298 50%,#4facfe 100%)",
+                      }}
+                    >
+                      <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+
+                        {/* سمت چپ */}
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                          <IconButton onClick={toggleDrawer} color="inherit">
+                            {open ? <ChevronRightIcon /> : <MenuIcon />}
                           </IconButton>
-                          <Typography variant="body1"  sx={{ direction: "rtl", fontSize: "16px" }}>
-                            {userInfo?.tenant?.tenantType + " " + userInfo?.tenant?.name}
-                          </Typography>
-                      </Box>
 
-                      {/* لیست کشویی برای نام و سمت کاربر */}
-                      <Box sx={{ position: 'relative' }}>
-                        <IconButton
-                          color="inherit"
-                          onClick={handleMenuOpen}
-                          sx={{ display: "flex", alignItems: "center" }}
-                          title="تنظیمات کاربر"
-                        >
-                          <Typography variant="body1" fontWeight="bold" sx={{ direction: "rtl", fontSize: "16px" }}>
-                              {userInfo?.name + " " + userInfo?.lastName}
+                          <Typography variant="body1" sx={{ fontSize: "16px", fontWeight: "bold" }}>
+                            {/* {userInfo?.tenant?.name} */}
+                            اکسیرپویان
                           </Typography>
-                          <ArrowDropDownIcon />
-                        </IconButton>
+                        </Box>
 
-                        {/* منو برای دکمه‌های خروج و تغییر رمز عبور */}
-                        <Menu
-                          anchorEl={anchorEl}
-                          open={Boolean(anchorEl)}
-                          onClose={handleMenuClose}
-                          anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'center',
-                          }}
-                          transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'center',
-                          }}
-                        >
-                          {/* <MenuItem onClick={handleOpenModal}>
-                            <VpnKeyIcon sx={{ marginRight: 1 }} />
-                            تغییر رمز عبور
-                          </MenuItem> */}
-                          <MenuItem onClick={logOut} sx={{ color: "red" }}>
-                            <ExitToAppIcon sx={{ marginRight: 1 }} />
+
+                        {/* سمت راست */}
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                              px: 1,
+                              py: 0.5,
+                              borderRadius: "20px",
+                              transition: "0.2s",
+                              backgroundColor: "rgba(255, 255, 255, 0.082)",
+                            }}
+                          >
+                            <Avatar
+                              sx={{
+                                width: 34,
+                                height: 34,
+                                bgcolor: "#ffffff33",
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                              }}
+                            >
+                            </Avatar>
+
+                            <Typography
+                              variant="body1"
+                              sx={{
+                                fontSize: "15px",
+                                fontWeight: "bold",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {userInfo ? userInfo.fullName: 'کاربر سیستم'}
+                            </Typography>
+                          </Box>
+
+                          {/* دکمه خروج */}
+                          <Button
+                            variant="outlined"
+                            color="inherit"
+                            startIcon={<ExitToAppIcon />}
+                            onClick={logOut}
+                            sx={{
+                              fontSize: "14px",
+                              fontWeight: "bold",
+                              borderRadius: "20px",
+                              transition: "0.2s",
+                              backgroundColor: "rgba(255, 255, 255, 0.082)",
+                              color: "#fff",
+                              "&:hover": {
+                                backgroundColor: "rgba(199, 199, 199, 0.226)",
+                              },
+                            }}
+                          >
                             خروج
-                          </MenuItem>
-                        </Menu>
-                      </Box>
-                    </Toolbar>
-                  </AppBar>
+                          </Button>
+
+                        </Box>
+
+                      </Toolbar>
+                    </AppBar>
 
                   {/* منو سمت چپ */}
                   <Drawer
@@ -290,8 +325,8 @@ function PublicLayout() {
                   >
                     {/* نام شرکت */}
                     {open && (
-                      <div className=" text-center my-3">
-                        <img src={logo}  alt="logo" />
+                      <div className=" text-center my-1">
+                        <img src={logo} width={123} alt="logo" />
                       </div>
                     )}
 
@@ -315,7 +350,7 @@ function PublicLayout() {
                     </ContainerMain>
                   </Box>
                 </Box>
-                  <ChangePasswordModal token={auth.token} openModal={openModal} setOpenModal={setOpenModal} />
+                <ChangePasswordModal token={auth.token} openModal={openModal} setOpenModal={setOpenModal} />
               </div>
             </ThemeProvider>
           </CacheProvider>

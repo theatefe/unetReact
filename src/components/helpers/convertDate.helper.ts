@@ -83,14 +83,21 @@ export function jTime(date) {
   return `${hour}:${minute}:${second}`;
 }
 export function georgianDate(date) {
-  const georgianDate = jalali.from(date, 'fa', 'YYYY-MM-DD  HH:mm:ss');
+  const georgianDate = jalali.from(date, 'fa', 'YYYY-MM-DD');
+  const month = georgianDate.format('MM');
+  const day = georgianDate.format('DD');
+  const year = georgianDate.format('YYYY');
+  return `${year}-${month}-${day}`;
+}
+export function georgianDateWithTime(date) {
+  const georgianDate = jalali.from(date, 'fa', 'YYYY-MM-DD');
   const month = georgianDate.format('MM');
   const day = georgianDate.format('DD');
   const year = georgianDate.format('YYYY');
   const hour = georgianDate.format('HH');
   const minute = georgianDate.format('mm');
   const second = georgianDate.format('ss');
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}.867Z`;
 }
 export function georgianDateFromDate(date) {
   const georgianDate = jalali(date).locale('en');
