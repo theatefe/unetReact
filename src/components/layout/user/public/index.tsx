@@ -142,7 +142,6 @@ function PublicLayout() {
   // redux hooks
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const token = auth.token;
-  const { userInfo } = auth;
   const dispatch = useDispatch();
   const [open, setOpen] = React.useState(true);
   const [mobileView, setMobileView] = React.useState(false);
@@ -221,92 +220,92 @@ function PublicLayout() {
                 >
                   <CssBaseline />
                   {/* نوار بالایی  بروزرسانی*/}
-                    <AppBar
-                      className="fixed fixed-top"
-                      open={open}
-                      sx={{
-                        background:
-                          "linear-gradient(140deg,#1e3c72 0%,#2a5298 50%,#4facfe 100%)",
-                      }}
-                    >
-                      <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+                  <AppBar
+                    className="fixed fixed-top"
+                    open={open}
+                    sx={{
+                      background:
+                        "linear-gradient(140deg,#1e3c72 0%,#2a5298 50%,#4facfe 100%)",
+                    }}
+                  >
+                    <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
 
-                        {/* سمت چپ */}
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                          <IconButton onClick={toggleDrawer} color="inherit">
-                            {open ? <ChevronRightIcon /> : <MenuIcon />}
-                          </IconButton>
+                      {/* سمت چپ */}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <IconButton onClick={toggleDrawer} color="inherit">
+                          {open ? <ChevronRightIcon /> : <MenuIcon />}
+                        </IconButton>
 
-                          <Typography variant="body1" sx={{ fontSize: "16px", fontWeight: "bold" }}>
-                            {/* {userInfo?.tenant?.name} */}
-                            اکسیرپویان
+                        <Typography variant="body1" sx={{ fontSize: "16px", fontWeight: "bold" }}>
+                          {/* {userInfo?.tenant?.name} */}
+                          اکسیرپویان
+                        </Typography>
+                      </Box>
+
+
+                      {/* سمت راست */}
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            px: 1,
+                            py: 0.5,
+                            borderRadius: "20px",
+                            transition: "0.2s",
+                            backgroundColor: "rgba(255, 255, 255, 0.082)",
+                          }}
+                        >
+                          <Avatar
+                            sx={{
+                              width: 34,
+                              height: 34,
+                              bgcolor: "#ffffff33",
+                              fontSize: "14px",
+                              fontWeight: "bold",
+                            }}
+                          >
+                          </Avatar>
+
+                          <Typography
+                            variant="body1"
+                            sx={{
+                              fontSize: "15px",
+                              fontWeight: "bold",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {auth?.userInfo ? auth?.userInfo?.name + ' ' + auth?.userInfo?.family : 'کاربر سیستم'}
                           </Typography>
                         </Box>
 
+                        {/* دکمه خروج */}
+                        <Button
+                          variant="outlined"
+                          color="inherit"
+                          startIcon={<ExitToAppIcon />}
+                          onClick={logOut}
+                          sx={{
+                            fontSize: "14px",
+                            fontWeight: "bold",
+                            borderRadius: "20px",
+                            transition: "0.2s",
+                            backgroundColor: "rgba(255, 255, 255, 0.082)",
+                            color: "#fff",
+                            "&:hover": {
+                              backgroundColor: "rgba(199, 199, 199, 0.226)",
+                            },
+                          }}
+                        >
+                          خروج
+                        </Button>
 
-                        {/* سمت راست */}
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      </Box>
 
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 1,
-                              px: 1,
-                              py: 0.5,
-                              borderRadius: "20px",
-                              transition: "0.2s",
-                              backgroundColor: "rgba(255, 255, 255, 0.082)",
-                            }}
-                          >
-                            <Avatar
-                              sx={{
-                                width: 34,
-                                height: 34,
-                                bgcolor: "#ffffff33",
-                                fontSize: "14px",
-                                fontWeight: "bold",
-                              }}
-                            >
-                            </Avatar>
-
-                            <Typography
-                              variant="body1"
-                              sx={{
-                                fontSize: "15px",
-                                fontWeight: "bold",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {userInfo ? userInfo.fullName: 'کاربر سیستم'}
-                            </Typography>
-                          </Box>
-
-                          {/* دکمه خروج */}
-                          <Button
-                            variant="outlined"
-                            color="inherit"
-                            startIcon={<ExitToAppIcon />}
-                            onClick={logOut}
-                            sx={{
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              borderRadius: "20px",
-                              transition: "0.2s",
-                              backgroundColor: "rgba(255, 255, 255, 0.082)",
-                              color: "#fff",
-                              "&:hover": {
-                                backgroundColor: "rgba(199, 199, 199, 0.226)",
-                              },
-                            }}
-                          >
-                            خروج
-                          </Button>
-
-                        </Box>
-
-                      </Toolbar>
-                    </AppBar>
+                    </Toolbar>
+                  </AppBar>
 
                   {/* منو سمت چپ */}
                   <Drawer
@@ -325,8 +324,8 @@ function PublicLayout() {
                   >
                     {/* نام شرکت */}
                     {open && (
-                      <div className=" text-center my-1">
-                        <img src={logo} width={123} alt="logo" />
+                      <div className=" text-center" style={{ "backgroundColor": "#1e3b72" }}>
+                        <img src={logo} width={132} alt="logo" />
                       </div>
                     )}
 

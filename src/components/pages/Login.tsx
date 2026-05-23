@@ -16,11 +16,13 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import CircularProgress from '@mui/material/CircularProgress';
 // image *************************************************************
-import logoPng from '../../assets/image/logo.png';
+import logo from '../../assets/image/logo-login.png';
 // Api***************************************************************
 import LoginApi from './../api/Login';
+import GetWorkOrderInbox from './../api/WorkOrderAssignment/Inbox';
 // redux seters *****************************************************
 import { setAuth } from '../redux/reducers/user';
+import { setSignal } from "../redux/reducers/signal";
 import { setMetaData, setIsLoading } from '../redux/reducers/page';
 
 const Wating = () => (
@@ -44,6 +46,14 @@ const Login = () => {
   const handleChangePassword = (e) => {
     setPassword(e.target.value);
   };
+  // get inbox count
+  const getInboxCount = async (token) => {
+    if (token) {
+      const result = await GetWorkOrderInbox(token);
+      const newCount = (result.data.filter((item) => item.workOrderStatusName === 'New'));
+      dispatch(setSignal(newCount.length))
+    }
+  }
   //login function
   const loginHandler = async (event) => {
     event.preventDefault();
@@ -64,9 +74,11 @@ const Login = () => {
           token: result.data.token,
           refreshToken: result.data.refreshToken,
           userInfo: result.data.userInfo,
+          permissions: result.data.permissions,
           isAuthenticated: true,
         }),
       );
+      getInboxCount(result.data.token);
     } else {
       setLoginBtnText(result.data.error);
       setTimeout(() => setLoginBtnText('ورود'), 1500);
@@ -143,8 +155,8 @@ const Login = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار :: ورود کاربر',
-        description: 'ورود کاربر',
+        title: 'مدار – ورود به حساب کاربری',
+        description: 'ورود به حساب کاربری',
       }),
     );
     setTimeout(() => dispatch(setIsLoading(false)), 300);
@@ -183,10 +195,10 @@ const Login = () => {
               }}
             >
               <Typography variant="h5" fontWeight="bold" textAlign="center" mb={1} color="#2d3748">
-                فرم ورود
+                ورود به حساب کاربری
               </Typography>
               <Typography variant="body2" textAlign="center" mb={3} color="#718096">
-                اطلاعات حساب خود را وارد کنید
+                اطلاعات حساب کاربری خود را وارد کنید
               </Typography>
               <Box component="form" onSubmit={loginHandler}>
                 <TextField
@@ -199,7 +211,7 @@ const Login = () => {
                   onChange={handleChangeUsername}
                   dir="rtl"
                   inputProps={{
-                    style: { textAlign: "right" },
+                    style: { textAlign: "left" },
                   }}
                   InputLabelProps={{
                     sx: {
@@ -220,7 +232,7 @@ const Login = () => {
                   onChange={handleChangePassword}
                   dir="rtl"
                   inputProps={{
-                    style: { textAlign: "right" },
+                    style: { textAlign: "left" },
                   }}
                   InputLabelProps={{
                     sx: {
@@ -272,7 +284,7 @@ const Login = () => {
                       textDecoration: "none",
                     }}
                   >
-                    بازیابی
+                    بازیابی رمزعبور
                   </Link>
                 </Typography>
               </Box>
@@ -289,7 +301,7 @@ const Login = () => {
               position: "relative",
               overflow: "hidden",
               background:
-                "linear-gradient(140deg,#1e3c72 0%,#2a5298 50%,#4facfe 100%)",
+                "linear-gradient(140deg,#1e3b72 0%,#2a5298 50%,#4facfe 100%)",
             }}
           >
             {/* Canvas برای افکت */}
@@ -305,10 +317,11 @@ const Login = () => {
               }}
             />
             <Box textAlign="center">
-              <Typography variant="h2" fontWeight="bold" className="text-white">
+              <img src={logo} width={250} />
+              {/* <Typography variant="h2" fontWeight="bold" className="text-white">
                 مدار
-              </Typography>
-              <Typography variant="h5" fontWeight="bold" className="text-white" mt={1}>
+              </Typography> */}
+              <Typography variant="h5" fontWeight="bold" className="text-white">
                 نرم افزار تعمیر و نگهداری تجهیزات شرکت اورانوس
               </Typography>
             </Box>

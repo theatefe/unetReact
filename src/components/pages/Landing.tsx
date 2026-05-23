@@ -10,16 +10,13 @@ import {
   Typography,
   Divider,
   Button,
-  Modal,
   Select,
   MenuItem,
   FormControl,
   InputAdornment,
-  IconButton
 } from "@mui/material";
 // MUI ICONS *************************************************
 import FilterListIcon from "@mui/icons-material/FilterList";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 // API *******************************************************
 import GetReportDepartmentsApi from '../api/Report/ReportSummary';
@@ -31,7 +28,6 @@ import { setIsLoading, setMetaData } from '../redux/reducers/page';
 // UI ********************************************************
 import { georgianDate, jalaliDate } from './../helpers/convertDate.helper';
 import { ToInt } from './../helpers/NumberTools';
-
 
 const Landing = () => {
   // REDUX *********************************************************

@@ -35,7 +35,7 @@ import {
 // GENERATE TABLE ****************************************************
 const header = ['ردیف', 'نام و نام خانوادگی', 'شماره پرسنلی', 'وضعیت', 'تاریخ ثبت '];
 // Generate fake data (e.g., 100 people)
-const columns = [
+let columns = [
   {
     accessorKey: 'id',
     header: 'ردیف',
@@ -78,7 +78,10 @@ const UserList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //  const permissions = auth.userInfo.permissions;
+  const permissions = auth?.permissions?.global;
+  if (!permissions.includes('Users.userUserChangeStatus')) {
+    columns = columns.filter(i => i.accessorKey !== 'isActive')
+  }
   const token = auth.token;
   // STATE *********************************************************
   const [selectedUserId, setSelectedUserId] = React.useState(null);
@@ -112,32 +115,31 @@ const UserList = () => {
     setDetailModal(false);
     setModal(false);
   };
-  // handle change active *********************************************
+  // handle change active *******************************************
   const handleStatusChange = async (id: string, isActive: boolean) => {
     // Call your API to change the status
     const response = await UpdateUserStatusApi(token, id, !isActive);
     if (response.data && response.status === 200) {
-      // Update the state with the new status
       toast.SuccessNotify('وضعیت کاربر بروزرسانی شد')
     } else {
       toast.ErrorNotify(response.data.error);
     }
   };
-  // BUtton list Option ********************************
+  // BUtton list Option *********************************************
   const actions = [
-    {
+    permissions.includes('Users.userUserChangePassword') && {
       title: "تغییر رمز عبور ",
       icon: <IconChangePassword />,
       color: "#4533b1",
       action: (item) => openInfoModal(item.userId),
     },
-    {
+    permissions.includes('Users.userUserUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9800",
       action: (item) => openEditModal(item.userId),
     },
-    {
+    permissions.includes('Users.userUserDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -230,14 +232,13 @@ const UserList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت کاربران</h3></div>
                 <div className="col-6 text-left">
-                  {
-                    // permissions.find((p) => p.operationId === 'tenantCreateCoach') ?
+                  { permissions.includes('Users.userUserCreate') &&
                     <Button
                       onClick={() => {
                         setModal(true);
@@ -250,7 +251,6 @@ const UserList = () => {
                     >
                       ثبت نام کاربر جدید
                     </Button>
-                    // : null
                   }
 
                 </div>

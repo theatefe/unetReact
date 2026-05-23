@@ -77,7 +77,7 @@ const AssetCategoriesList = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //const permissions = auth.userInfo.Role.Permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selectedCatId, setSelectedCatId] = React.useState(null);
@@ -107,7 +107,7 @@ const AssetCategoriesList = () => {
   };
   // BUtton list Option ********************************
   const actions = [
-    {
+    permissions.includes('AssetCategories.userAssetListByCategoryId') && {
       title: "لیست تجهیزات",
       icon: <IconListCheck />,
       color: "#4533b1",
@@ -115,13 +115,13 @@ const AssetCategoriesList = () => {
         navigate(`/assets/${item.categoryId}`);
       },
     },
-    {
+    permissions.includes('AssetCategories.userAssetCategoryUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9800",
       action: (item) => openEditModal(item.categoryId),
     },
-    {
+    permissions.includes('AssetCategories.userAssetCategoryDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -214,14 +214,13 @@ const AssetCategoriesList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت دسته بندی تجهیزات</h3></div>
                 <div className="col-6 text-left">
-                  {/* {
-                    permissions.find((p) => p.operationId === 'tenantCreateCourseLevelCategory') ? */}
+                  {permissions.includes('AssetCategories.userAssetCategoryCreate') &&
                   <Button
                     onClick={() => {
                       setModal(true);
@@ -233,9 +232,8 @@ const AssetCategoriesList = () => {
                     endIcon={<AddCircleOutlineIcon />}
                   >
                     ثبت دسته‌بندی جدید
-                  </Button>
-                  {/* : null
-                  } */}
+                    </Button>
+                  }
                 </div>
                 <CreateLocationModal
                   list={getAssetCategoriesList}

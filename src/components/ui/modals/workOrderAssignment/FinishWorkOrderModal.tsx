@@ -124,7 +124,7 @@ const FinishWorkOrderModal = (props) => {
         <Box sx={style} justifyContent="center" alignItems="center">
           <Grid item xs={12} md={12} alignItems="center">
             <Typography variant="h5" gutterBottom>
-              {`اتمام دستورکار ${workOrder?.description}`}
+              {`اتمام دستورکار`}
             </Typography>
           </Grid>
           <hr />

@@ -1,10 +1,11 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
 import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 // API **************************************************
-import GetWorkOrderInboxApi from '../../api/WorkOrder/Inbox';
+import GetWorkOrderInboxApi from '../../api/WorkOrderAssignment/Inbox';
 // MUI **************************************************
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
@@ -13,21 +14,12 @@ import { IconButton } from "@mui/material";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
-import IconForward from '../../ui/icon/IconUsersGroup';
-import IconAssign from '../../ui/icon/IconUserPlus';
-import IconStart from '../../ui/icon/IconPlayCircle';
-import IconFinish from '../../ui/icon/IconLogout';
 import IconReject from '../../ui/icon/IconArrowBackward';
 import IconInfo from '../../ui/icon/IconInfoCircle';
 import IconTasks from '../../ui/icon/IconListCheck';
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
-import DetailWOrkOrderModal from '../../ui/modals/workOrderAssignment/DetailWorkOrderModal';
-import ForwardWorkOrderModal from '../../ui/modals/workOrderAssignment/ForwardWorkOrderModal';
-import AssignWorkOrderModal from '../../ui/modals/workOrderAssignment/AssignWorkOrderModal';
-import StartWorkOrderModal from '../../ui/modals/workOrderAssignment/StartWorkOrderModal';
-import FinishWorkOrderModal from '../../ui/modals/workOrderAssignment/FinishWorkOrderModal';
 import RejectWorkOrderModal from '../../ui/modals/workOrderAssignment/RejectWorkOrderModal';
 import AssignTaskModal from '../../ui/modals/WorkOrderTask/AssignWorkOrderTaskModal';
 // OTHER *******************************************************
@@ -75,48 +67,21 @@ const columns = [
 const WorkOrderAssignmentList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const token = auth.token;
+  const permissions = auth?.permissions?.global;
+  const userId = auth?.userInfo?.id;
   // STATE *********************************************************
   const [selectedWorkOrderId, setSelectedWorkOrderId] = React.useState(null);
   const [data, setData] = React.useState([]);
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
-  const [forwardModal, setForwardModal] = React.useState(false);
-  const [assignModal, setAssignModal] = React.useState(false);
-  const [startModal, setStartModal] = React.useState(false);
-  const [finishModal, setFinishModal] = React.useState(false);
   const [rejectModal, setRejectModal] = React.useState(false);
-  const [infoModal, setInfoModal] = React.useState(false);
   const [tasksModal, setTasksModal] = React.useState(false);
   const [workOrderName, setWorkOrderName] = React.useState(null);
   // QUERY *********************************************************
   // ***************************************************************
-  // open info modal  *****************************************
-  const openInfoModal = (id: string) => {
-    setSelectedWorkOrderId(id);
-    setInfoModal(true);
-  };
-  // open forward modal  *****************************************
-  const openForwardModal = (id: string) => {
-    setSelectedWorkOrderId(id);
-    setForwardModal(true);
-  };
-  // open assign modal  *****************************************
-  const openAssignModal = (id: string) => {
-    setSelectedWorkOrderId(id);
-    setAssignModal(true);
-  };
-  // open start modal  *****************************************
-  const openStartModal = (id: string) => {
-    setSelectedWorkOrderId(id);
-    setStartModal(true);
-  };
-  // open finish modal  *****************************************
-  const openFinishModal = (id: string) => {
-    setSelectedWorkOrderId(id);
-    setFinishModal(true);
-  };
   // open reject modal  *****************************************
   const openRejectModal = (id: string) => {
     setSelectedWorkOrderId(id);
@@ -131,57 +96,33 @@ const WorkOrderAssignmentList = () => {
   // close modal ************************************************
   const closeModals = () => {
     setSelectedWorkOrderId(null);
-    setForwardModal(false);
-    setAssignModal(false);
-    setStartModal(false);
-    setFinishModal(false);
     setRejectModal(false);
-    setInfoModal(false);
     setTasksModal(false);
   };
   // BUtton list Option ********************************
   const actions = [
-    {
-      title: "جزئیات درخواست",
+    permissions.includes('WorkOrders.userWorkOrderGetById') && {
+      title: "مشاهده جزئیات",
       icon: <IconInfo />,
-      color: "#1976d2", // آبی
-      action: (item) => openInfoModal(item.workOrderId),
+      color: "#1976d2",
+      action: (item) => {
+        navigate(`/workOrders/${item.workOrderId}`);
+      },
+      visible: () => true,
     },
-    {
-      title: "تخصیص وظایف",
+    permissions.includes('WorkOrderTasks.userWorkOrderTaskCreate') && {
+      title: "انتخاب وظایف",
       icon: <IconTasks />,
-      color: "#ff9800", // نارنجی
+      color: "#ff9800",
       action: (item) => openTasksModal(item.workOrderId, item.description),
+      visible: (item) => ["New", "Pending"].includes(item?.workOrderStatusName),
     },
-    {
-      title: "هدایت به دپارتمان",
-      icon: <IconForward />,
-      color: "#9c27b0", // بنفش
-      action: (item) => openForwardModal(item.workOrderId),
-    },
-    {
-      title: "تخصیص کاربر",
-      icon: <IconAssign />,
-      color: "#26c6da", // آبی‌فیروزه‌ای
-      action: (item) => openAssignModal(item.workOrderId),
-    },
-    {
-      title: "اجرا",
-      icon: <IconStart />,
-      color: "#2e7d32", // سبز
-      action: (item) => openStartModal(item.workOrderId),
-    },
-    {
-      title: "خاتمه",
-      icon: <IconFinish />,
-      color: "#004d40", // سبز تیره / نفتی
-      action: (item) => openFinishModal(item.workOrderId),
-    },
-    {
-      title: "بازگردانی",
+    permissions.includes('WorkOrders.userWorkOrderReject') && {
+      title: "رد درخواست",
       icon: <IconReject />,
-      color: "#d32f2f", // قرمز
+      color: "#d32f2f",
       action: (item) => openRejectModal(item.workOrderId),
+      visible: (item) => ["New", "Pending"].includes(item?.workOrderStatusName),
     },
   ];
   // Status Style Map *********************************
@@ -205,6 +146,7 @@ const WorkOrderAssignmentList = () => {
       return;
     }
     if (list.status === 200) {
+      console.log(list.data);
       const arr = list.data.map((item, index: number) => {
         const style = statusStyles[item?.workOrderStatusName];
         return {
@@ -226,36 +168,40 @@ const WorkOrderAssignmentList = () => {
               sx={{
                 display: "flex",
                 alignItems: "center",
-                gap: 1.2,
+                justifyContent: "center",
+                gap: 1,
+                width: "100%",
               }}
             >
-              {actions.map((act, index) => (
-                <Tooltip key={index} title={act.title} arrow>
-                  <IconButton
-                    size="small"
-                    onClick={() => act.action(item)}
-                    sx={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 2.5,
-                      color: act.color,
-                      border: `1px solid ${act.color}33`,
-                      bgcolor: `${act.color}11`,
-                      transition: "0.2s",
-                      "&:hover": {
-                        bgcolor: act.color,
-                        color: "#fff",
-                        transform: "translateY(-2px)",
-                        boxShadow: `0 6px 16px ${act.color}55`,
-                      },
-                    }}
-                  >
-                    {act.icon}
-                  </IconButton>
-                </Tooltip>
-              ))}
+              {actions
+                .filter((act) => act.visible(item))
+                .map((act, index) => (
+                  <Tooltip key={index} title={act.title} arrow>
+                    <IconButton
+                      size="small"
+                      onClick={() => act.action(item)}
+                      sx={{
+                        width: 29,
+                        height: 29,
+                        borderRadius: 2.5,
+                        color: act.color,
+                        border: `1px solid ${act.color}33`,
+                        bgcolor: `${act.color}11`,
+                        transition: "0.2s",
+                        "&:hover": {
+                          bgcolor: act.color,
+                          color: "#fff",
+                          transform: "translateY(-2px)",
+                          boxShadow: `0 6px 16px ${act.color}55`,
+                        },
+                      }}
+                    >
+                      {act.icon}
+                    </IconButton>
+                  </Tooltip>
+                ))}
             </Box>
-          )
+          ),
         }
       });
       setData(arr);
@@ -278,51 +224,16 @@ const WorkOrderAssignmentList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت درخواست های دریافتی </h3></div>
-                <ForwardWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={forwardModal}
-                  setOpenModal={closeModals}
-                />
-                <AssignWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={assignModal}
-                  setOpenModal={closeModals}
-                />
-                <StartWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={startModal}
-                  setOpenModal={closeModals}
-                />
-                <FinishWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={finishModal}
-                  setOpenModal={closeModals}
-                />
                 <RejectWorkOrderModal
                   list={getWorkOrderList}
                   token={token}
                   id={selectedWorkOrderId}
                   openModal={rejectModal}
-                  setOpenModal={closeModals}
-                />
-                <DetailWOrkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={infoModal}
                   setOpenModal={closeModals}
                 />
                 <AssignTaskModal

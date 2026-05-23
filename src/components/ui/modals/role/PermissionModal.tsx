@@ -1,7 +1,7 @@
 import React from 'react';
 
 // API *************************************************
-import AllRoutesApi from '../../../api/Permission/GetAll';
+import AllPermissionApi from '../../../api/Permission/GetAll';
 import AllRolePermissionApi from '../../../api/RolePermission/GetAll';
 import AddPermissionApi from '../../../api/RolePermission/Add';
 import DeletePermissionApi from '../../../api/Permission/Delete';
@@ -49,12 +49,29 @@ const PermissionModal = (props) => {
     if (!id) return
     try {
       const role = await GetRoleApi(token, id);
-      const routes = await AllRoutesApi(token);
       if (role.status === 200) {
         setRole(role.data);
-        setAllRoutes(routes.data)
       } else {
         toast.ErrorNotify(role.data);
+      }
+    } catch (error) {
+      console.error("Error loading Role:", error);
+    }
+  }
+  // Get Permission *********************************************
+  const getPermissions = async () => {
+    try {
+      const permissions = await AllPermissionApi(token);
+      if (permissions.status === 200) {
+        const groupedRoutes = permissions.data.reduce((acc, route) => {
+          const category = route.code.split('.')[0];
+          if (!acc[category]) acc[category] = [];
+          acc[category].push(route);
+          return acc;
+        }, {});
+        setAllRoutes(groupedRoutes)
+      } else {
+        toast.ErrorNotify(permissions.data);
       }
     } catch (error) {
       console.error("Error loading Role:", error);
@@ -86,12 +103,11 @@ const PermissionModal = (props) => {
       const body = {
         "roleId": id,
         "permissionId": permissionId,
-        "assignedBy":"admin",
       }
       const response = await AddPermissionApi(token, body);
       if (response.data && response.status === 200) {
         // Update the state with the new status
-        toast.SuccessNotify(' دسترسی برای نقش باز شد')
+        toast.SuccessNotify(' دسترسی به نقش اضافه شد')
       } else {
         toast.ErrorNotify('خطا! مجدد تلاش کنید');
       }
@@ -101,7 +117,7 @@ const PermissionModal = (props) => {
       const response = await DeletePermissionApi(token, id, permissionId);
       if (response.data && response.status === 200) {
         // Update the state with the new status
-        toast.WarnNotify(' دسترسی برای نقش حذف شد')
+        toast.WarnNotify(' دسترسی از نقش حذف شد')
       } else {
         toast.ErrorNotify('خطا! مجدد تلاش کنید');
       }
@@ -110,6 +126,7 @@ const PermissionModal = (props) => {
   // USE EFFECT **********************************************
   React.useEffect(() => {
     getRole();
+    getPermissions();
     getRoleRoutes();
   }, [id]);
   // RETURN **************************************************
@@ -129,45 +146,45 @@ const PermissionModal = (props) => {
           </Grid>
           <hr />
           <Grid className='permission-list' item xs={12} md={12} alignItems="center">
-            {
-              allRoutes && allRoutes.map((item, index) =>
-                <Grid container sx={{
-                  justifyContent: "center",
-                }} columns={{ xs: 12, sm: 12, md: 12 }} key={index}>
-                  <Grid item xs={12} md={12}
-                    sx={{
-                      justifyContent: "center",
-                      alignItems: "center",
-                      textAlign: "center",
-                    }} className='p-3 bg-success text-white' >
-                    {'دسترسی ها'}
-                  </Grid>
-                  <Grid item xs={11} md={11} className='mt-2' >
-                    {
-                      allRoutes.map((route, index) =>
-                        <Grid container className='border-top' columns={{ xs: 12, sm: 12, md: 12 }} key={index}>
-                          <Grid item xs={1} md={1} className='mt-2' >
-                            {index + 1}
-                          </Grid>
-                          <Grid item xs={9} md={9} className='mt-2' >
-                            - {route.code}
-                          </Grid>
-                          <Grid item xs={2} md={2} className='mb-3' >
-                            <Switch
-                              defaultChecked={!!roleRoutes.find(e => e.code == route.code)}
-                              //defaultChecked={false}
-                              onChange={(e) => handleStatusChange(e.target.checked, route.id)}
-                              inputProps={{ 'aria-label': 'controlled' }}
-                            />
-                          </Grid>
-                        </Grid>
-                      )
-                    }
-                  </Grid>
+            {Object.entries(allRoutes).map(([category, routes], idx) => (
+              <Grid container sx={{ justifyContent: "center" }} columns={{ xs: 12, sm: 12, md: 12 }} key={idx}>
 
+                {/* نام دسته (سبز) */}
+                <Grid item xs={12} md={12}
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    textAlign: "center",
+                    borderRadius: 1,
+                  }}
+                  className="p-3 bg-success text-white"
+                >
+                  {category}
                 </Grid>
-              )
-            }
+
+                {/* لیست دسترسی‌ها */}
+                <Grid item xs={11} md={11} className="mt-2">
+                  {routes.map((route, index) => (
+                    <Grid container className="border-bottom" columns={{ xs: 12, sm: 12, md: 12 }} key={route.id}>
+                      <Grid item xs={1} md={1} className="mt-2">
+                        {index + 1}
+                      </Grid>
+                      <Grid item xs={9} md={9} className="mt-2">
+                        {route.description}
+                      </Grid>
+                      <Grid item xs={2} md={2} className="mb-3">
+                        <Switch
+                          defaultChecked={!!roleRoutes.find(e => e.code === route.code)}
+                          onChange={(e) => handleStatusChange(e.target.checked, route.id)}
+                          inputProps={{ 'aria-label': 'controlled' }}
+                        />
+                      </Grid>
+                    </Grid>
+                  ))}
+                </Grid>
+
+              </Grid>
+            ))}
           </Grid>
         </> : 'در حال دریافت اطلاعات'}
 

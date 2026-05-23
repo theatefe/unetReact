@@ -9,18 +9,6 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import ExitToApp from '@mui/icons-material/ExitToApp';
 import HomeIcon from '@mui/icons-material/Home';
-import NewspaperIcon from '@mui/icons-material/Newspaper';
-import GavelIcon from '@mui/icons-material/Gavel';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import BookmarkIcon from '@mui/icons-material/Bookmark';
-import LocalMallIcon from '@mui/icons-material/LocalMall';
-import ContactMailIcon from '@mui/icons-material/ContactMail';
-import SupportAgentIcon from '@mui/icons-material/SupportAgent';
-import FactoryIcon from '@mui/icons-material/Factory';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import ManageSearchIcon from '@mui/icons-material/ManageSearch';
-import LoginIcon from '@mui/icons-material/Login';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 
 //redux
 import { RootState } from '../../../redux/reducers';

@@ -1,40 +1,40 @@
 import React from 'react';
+import { ToastContainer } from 'react-toastify';
 import { useSelector, useDispatch } from 'react-redux';
 import Cookies from 'js-cookie';
-// import { PwaUpdater } from 'pwa-updater';
-
 import DocumentMeta from 'react-document-meta';
-// import RequestForToken, {
-//   onMessageListener,
-// } from "./components/notification/firebase";
-
-import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+// Component ****************************************************
 import ErrorBoundary from './components/helpers/ErrorHandler';
 import Loading from './components/layout/common/Loading';
 import ScrollTop from './components/helpers/ScrollTop';
-
+// Routes ********************************************************
 import AppRoutes from './components/routes';
 import 'bootstrap';
-
-// Api
+// Api ***********************************************************
 import GetAuthRefresh from './components/api/GetAuthRefresh';
-
-// external AP
-// redux setters
+import GetWorkOrderInbox from './components/api/WorkOrderAssignment/Inbox';
+// Redux *********************************************************
 import { setAuth } from './components/redux/reducers/user';
+import { setSignal } from './components/redux/reducers/signal';
 import { RootState } from './components/redux/reducers';
+// Signal-R *****************************************************
+import { startSignalRConnection, stopSignalRConnection } from "./components/helpers/signalR";
+// TOAST ************************************************
+import * as toast from './components/ui/Toast';
 
 function App() {
-  // redux hooks
+  // REDUX-HOOK ***************************************
   const { metaData } = useSelector((state: RootState) => state.page);
+  const { auth } = useSelector((state: RootState) => state.userAuth);
+  // STATE *************************************************
+  const userToken = Cookies.get('user');
+  const [token, setToken] = React.useState(userToken);
+  const userId = auth?.userInfo?.id;
   const dispatch = useDispatch();
-
-  // react state hooks
+  // react state hooks **********************************
   const [checked, setChecked] = React.useState(false);
-  // const [notifPermission, SendNotifPermission] = React.useState(false);
-
-  // ساختن اطلاعات اولیه صفحه
+  // SET INITIAL STATE ***********************************
   const inisializeLanding = async () => {
     // کنترل توکن کاربر
     const userToken = Cookies.get('user');
@@ -43,16 +43,18 @@ function App() {
     if (userToken && userToken !== 'undefined') {
       const result = await GetAuthRefresh(userToken, refreshToken);
       if (result.status === 200) {
-      Cookies.set('user', userToken, { expires: 7 });
-      Cookies.set('refreshToken', result.data.refreshToken, { expires: 7 });
-      dispatch(
-        setAuth({
-          token: userToken,
-          refreshToken: result.data.refreshToken,
-          userInfo: userInfo,
-          isAuthenticated: true,
-        }),
-      );
+        Cookies.set('user', userToken, { expires: 7 });
+        Cookies.set('refreshToken', result.data.refreshToken, { expires: 7 });
+        dispatch(
+          setAuth({
+            token: userToken,
+            refreshToken: result.data.refreshToken,
+            userInfo: userInfo,
+            permissions: result.data.permissions,
+            isAuthenticated: true,
+          }),
+        );
+        setToken(userToken);
       } else {
         Cookies.remove('user');
         dispatch(
@@ -67,38 +69,35 @@ function App() {
     }
     setChecked(true);
   };
+  // GET INBOX COUNT *************************************
+  const getInboxCount = async () => {
+    if (token) {
+      const result = await GetWorkOrderInbox(token);
+      const newCount = (result.data.filter((item) => item.workOrderStatusName === 'New'));
+      console.log(newCount.length);
+      dispatch(setSignal(newCount.length))
+    }
+  }
+  // UseEffect *******************************************
   React.useEffect(() => {
-    // دسترسی و گرفتن فایربیس توکن
-    // try {
-    //   Notification.requestPermission().then((permission) => {
-    //     if (permission === 'granted') {
-    //       // onMessageListener();
-    //       // SendNotifPermission(true);
-    //     } else console.log('no permission to send Notification');
-    //   });
-    // } catch (error) {
-    //   // Safari doesn't return a promise for requestPermissions and it
-    //   // throws a TypeError. It takes a callback as the first argument
-    //   // instead.
-    //   try {
-    //     Notification.requestPermission().then((permission) => {
-    //       if (permission === 'granted') {
-    //         // onMessageListener();
-    //         // SendNotifPermission(true);
-    //       } else console.log('no permission to send Notification');
-    //     });
-    //   } catch (error) {
-    //     console.log(error);
-    //   }
-    // } // گرفتن دسترسی و ست کردن موقعیت
-
-    // AddLibrary(
-    //   process.env.REACT_APP_STATIC_DIR + 'js/jquery-3.6.1.slim.min.js',
-    // );
-    // AddLibrary(process.env.REACT_APP_STATIC_DIR + 'js/popper.js');
-    // AddLibrary(process.env.REACT_APP_STATIC_DIR + 'js/bootstrap.js');
-
     inisializeLanding();
+    getInboxCount();
+  }, []);
+  React.useEffect(() => {
+    const connect = async () => {
+      await startSignalRConnection(userId, (workOrderId) => {
+        console.log("✅ New Inbox Update:", workOrderId);
+        if (workOrderId) {
+          toast.SuccessNotify('یک دستورکار جدید دریافت شد')
+          getInboxCount();
+        }
+      });
+    };
+    connect();
+
+    return () => {
+      stopSignalRConnection();
+    };
   }, []);
 
   return (

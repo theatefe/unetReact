@@ -115,7 +115,7 @@ const AssignWorkOrderModal = (props) => {
         const members = await GetGroupMembersApi(token, workOrder.departmentId);
         if (members.status === 200) {
           const userList = members.data.map((item) => ({
-            label: item.fullName,
+            label: item.name +''+ item.family,
             value: item.id,
           }))
           setMembersGroup(userList);
@@ -144,7 +144,7 @@ const AssignWorkOrderModal = (props) => {
       <Box sx={style} justifyContent="center" alignItems="center">
         <Grid item xs={12} md={12} alignItems="center">
           <Typography variant="h5" gutterBottom>
-            {`تخصیص دستورکار به کاربر`}
+            {`تعیین مسئول دستورکار`}
           </Typography>
         </Grid>
         <hr />

@@ -66,9 +66,9 @@ const columns = [
 const SiteList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //  const permissions = auth.userInfo.permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selectedUserId, setSelectedUserId] = React.useState(null);
@@ -99,7 +99,7 @@ const SiteList = () => {
   };
   // BUtton list Option ********************************
     const actions = [
-      {
+      permissions.includes('Locations.userLocationsBySiteId') && {
         title: "لوکیشن های سایت ",
         icon: <IconLocation />,
         color: "#4533b1",
@@ -107,13 +107,13 @@ const SiteList = () => {
           navigate(`/locations/${item.siteId}`);
         },
       },
-      {
+      permissions.includes('Sites.userSiteUpdate') && {
         title: "ویرایش",
         icon: <IconEdit />,
         color: "#ff9800",
         action: (item) => openEditModal(item.siteId),
       },
-      {
+      permissions.includes('Sites.userSiteDelete') && {
         title: "حذف",
         icon: <IconTrash />,
         color: "#d32f2f",
@@ -202,14 +202,13 @@ const SiteList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت سایت‌ها</h3></div>
                 <div className="col-6 text-left">
-                  {
-                    // permissions.find((p) => p.operationId === 'tenantCreateCoach') ?
+                  {permissions.includes('Sites.userSiteCreate') &&
                     <Button
                       onClick={() => {
                         setModal(true);
@@ -222,7 +221,6 @@ const SiteList = () => {
                     >
                       ثبت سایت جدید
                     </Button>
-                    // : null
                   }
 
                 </div>

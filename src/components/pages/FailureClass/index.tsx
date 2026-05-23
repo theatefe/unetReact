@@ -58,7 +58,7 @@ const FailureClassList = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //  const permissions = auth.userInfo.permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selectedClassId, setSelectedClassId] = React.useState(null);
@@ -87,7 +87,7 @@ const FailureClassList = () => {
   };
   // BUtton list Option ********************************
   const actions = [
-    {
+    permissions.includes('ProblemCodes.userProblemCodeByFailureClassId') && {
       title: "کدهای‌ خرابی کلاس ",
       icon: <IconProblem />,
       color: "#4533b1",
@@ -95,13 +95,13 @@ const FailureClassList = () => {
         navigate(`/problemCodes/${item.failureClassId}`);
       },
     },
-    {
+    permissions.includes('FailureClasses.userFailureClassUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#f17500",
       action: (item) => openEditModal(item.failureClassId),
     },
-    {
+    permissions.includes('FailureClasses.userFailureClassDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -185,14 +185,13 @@ const FailureClassList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت کلاس های خرابی</h3></div>
                 <div className="col-6 text-left">
-                  {
-                    // permissions.find((p) => p.operationId === 'tenantCreateCoach') ?
+                  {permissions.includes('FailureClasses.userFailureClassCreate') &&
                     <Button
                       onClick={() => {
                         setModal(true);

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const AddRolePoute = async (token: string, body:any) => {
+const AddRoleRoute = async (token: string, body:any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
@@ -22,4 +22,4 @@ const AddRolePoute = async (token: string, body:any) => {
   }
 };
 
-export default AddRolePoute;
+export default AddRoleRoute;

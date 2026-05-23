@@ -72,7 +72,7 @@ const PmScheduleList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  // const permissions = auth.userInfo.Role.Permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selectedWorkOrderId, setSelectedWorkOrderId] = React.useState(null);
@@ -94,7 +94,7 @@ const PmScheduleList = () => {
   };
   // BUtton list Option ********************************
   const actions = [
-    {
+    permissions.includes('PmSchedules.userPmScheduleUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9100",
@@ -181,14 +181,14 @@ const PmScheduleList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت زمان‌بندی برنامه نگهداری پیشگیرانه </h3></div>
                 <div className="col-6 text-left">
-                  {/* {
-                    permissions.find((p) => p.operationId === 'tenantCreatePlan') ? */}
+                  {
+                    permissions.includes('PmSchedules.userPmScheduleCreate') &&
                   <Button
                     onClick={() => {
                       setModal(true);
@@ -201,8 +201,7 @@ const PmScheduleList = () => {
                   >
                     ثبت برنامه پیشگیرانه جدید
                   </Button>
-                  {/* : null
-                  } */}
+                  }
                 </div>
                 <CreatePmScheduleModal
                   list={getPmSchedulesList}

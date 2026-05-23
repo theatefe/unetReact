@@ -67,7 +67,7 @@ const RoleList = () => {
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const token = auth.token;
-  //const permissions = auth.userInfo.Role.Permissions;
+  const permissions = auth?.permissions?.global;
   // STATE *********************************************************
   const [selectedRoleId, setSelectedRoleId] = React.useState(null);
   const [data, setData] = React.useState([]);
@@ -109,26 +109,26 @@ const RoleList = () => {
     setDeleteModal(false);
   };
   // BUtton list Option ********************************
-    const actions = [
-      {
-        title: "مدیریت دسترسی ها",
-        icon: <LockPersonIcon />,
-        color: "#4533b1",
-        action: (item) => openEditPermissionModal(item.id),
-      },
-      {
-        title: "ویرایش",
-        icon: <IconEdit />,
-        color: "#ff9800",
-        action: (item) => openEditModal(item.id),
-      },
-      {
-        title: "حذف",
-        icon: <IconTrash />,
-        color: "#d32f2f",
-        action: (item) => openDeleteModal(item.id),
-      },
-    ];
+  const actions = [
+    permissions.includes('RolePermissions.userRolePermissionAssign') && {
+      title: "مدیریت دسترسی ها",
+      icon: <LockPersonIcon />,
+      color: "#4533b1",
+      action: (item) => openEditPermissionModal(item.id),
+    },
+    permissions.includes('Roles.userRoleUpdate') && {
+      title: "ویرایش",
+      icon: <IconEdit />,
+      color: "#ff9800",
+      action: (item) => openEditModal(item.id),
+    },
+    permissions.includes('Roles.userRoleDelete') && {
+      title: "حذف",
+      icon: <IconTrash />,
+      color: "#d32f2f",
+      action: (item) => openDeleteModal(item.id),
+    },
+  ];
   // Get Role List *************************************************
   const getRoleList = async () => {
     const list = await RoleListApi(token);
@@ -143,10 +143,10 @@ const RoleList = () => {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
         name: <Tooltip title={item.description} arrow>
-                  <span style={{ backgroundColor: '#15418de6' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
-                    {item.name}
-                  </span>
-                </Tooltip>,
+          <span style={{ backgroundColor: '#15418de6' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
+            {item.name}
+          </span>
+        </Tooltip>,
         description: item?.description || '-',
         date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
           <span>
@@ -211,14 +211,13 @@ const RoleList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت نقش ها و دسترسی ها</h3></div>
                 <div className="col-6 text-left">
-                  {/* {
-                    permissions.find((p) => p.operationId === 'tenantCreatRole') ? */}
+                  {permissions.includes('Roles.userRoleCreate') &&
                   <Button
                     onClick={() => {
                       setModal(true);
@@ -231,8 +230,7 @@ const RoleList = () => {
                   >
                     نقش جدید
                   </Button>
-                  {/* : null
-                  } */}
+                  }
                 </div>
                 <RoleModal
                   token={token}

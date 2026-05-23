@@ -108,7 +108,6 @@ const CreateTenantModal = (props) => {
     if (id) {
       try {
         const tenant = await GetTenantApi(token, id);
-        console.log(tenant);
         if (tenant.status === 200) {
           formik.setValues({
             name: tenant.data.name || "",

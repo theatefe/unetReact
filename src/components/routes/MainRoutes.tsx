@@ -50,6 +50,9 @@ const TaskTemplateGroup = Loadable(
 const WorkOrder = Loadable(
   lazy(() => import('../pages/WorkOrder'))
 )
+const WorkOrderPage = Loadable(
+  lazy(() => import('../pages/WorkOrderPage'))
+)
 const WorkOrderAssignment = Loadable(
   lazy(() => import('../pages/WorkOrderAssignment'))
 )
@@ -70,6 +73,9 @@ const RemedyCode = Loadable(
 )
 const PmSchedule = Loadable(
   lazy(() => import('../pages/PmSchedule'))
+)
+const MainPage = Loadable(
+  lazy(()=> import('../pages/MainPage'))
 )
 
 // ==============================|| MAIN ROUTING ||============================== //
@@ -146,6 +152,10 @@ const MainRoutes = {
           element: <WorkOrder />,
         },
         {
+          path: '/workOrders/:id',
+          element: <WorkOrderPage />,
+        },
+        {
           path: '/pmSchedules',
           element: <PmSchedule />,
         },
@@ -168,6 +178,10 @@ const MainRoutes = {
         {
           path: '/remedyCodes',
           element: <RemedyCode />,
+        },
+        {
+          path: '/main',
+          element: <MainPage />,
         },
       ],
     },

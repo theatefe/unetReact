@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
@@ -72,8 +73,9 @@ const columns = [
 const WorkOrderList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  // const permissions = auth.userInfo.Role.Permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selectedWorkOrderId, setSelectedWorkOrderId] = React.useState(null);
@@ -116,28 +118,30 @@ const WorkOrderList = () => {
   };
   // BUtton list Option ********************************
   const actions = [
-    {
+    permissions.includes('WorkOrders.userWorkOrderGetById') && {
       title: "جزئیات درخواست",
       icon: <IconInfo />,
       color: "#00a2ff",
-      action: (item) => openInfoModal(item.workOrderId),
+      action: (item) => {
+        navigate(`/workOrders/${item.workOrderId}`);
+      },
       visible: () => true,
     },
-    {
+    permissions.includes('WorkOrders.userWorkOrderClose') && {
       title: "بستن درخواست",
       icon: <IconClose />,
       color: "#4533b1",
       action: (item) => openCloseModal(item.workOrderId),
       visible: (item) => ["Completed", "Rejected"].includes(item?.statusName),
     },
-    {
+    permissions.includes('WorkOrders.userWorkOrderUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9800",
       action: (item) => openEditModal(item.workOrderId),
       visible: (item) => item?.statusName === "New",
     },
-    {
+    permissions.includes('WorkOrders.userWorkOrderDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -243,28 +247,26 @@ const WorkOrderList = () => {
     <Box sx={{ flexGrow: 1 }}>
       <div className="flex flex-col h-full">
         <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
             <div className="p-4">
               {/* Header Section */}
               <div className="row mb-4">
                 <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت درخواست ها </h3></div>
                 <div className="col-6 text-left">
-                  {/* {
-                    permissions.find((p) => p.operationId === 'tenantCreatePlan') ? */}
-                  <Button
-                    onClick={() => {
-                      setModal(true);
-                    }}
-                    sx={{ my: 1, mb: 0, backgroundColor: '#2a5298' }}
-                    color="info"
-                    variant="contained"
-                    disableElevation
-                    endIcon={<AddCircleOutlineIcon />}
-                  >
-                    درخواست جدید
-                  </Button>
-                  {/* : null
-                  } */}
+                  {permissions.includes('WorkOrders.userWorkOrderCreate') &&
+                    <Button
+                      onClick={() => {
+                        setModal(true);
+                      }}
+                      sx={{ my: 1, mb: 0, backgroundColor: '#2a5298' }}
+                      color="info"
+                      variant="contained"
+                      disableElevation
+                      endIcon={<AddCircleOutlineIcon />}
+                    >
+                      درخواست جدید
+                    </Button>
+                  }
                 </div>
                 <CloseWorkOrderModal
                   list={getWorkOrderList}

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 import { useSelector, useDispatch } from 'react-redux';
-// import logoPng from "../../assets/assets/img/logo.png";
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 import Cookies from 'js-cookie';
@@ -20,7 +19,6 @@ import RecoverPasswordApi from './../api/RecoverPassword';
 
 // redux seters
 import { setAuth } from '../redux/reducers/user';
-import { RootState } from '../redux/reducers';
 import { setMetaData, setIsLoading } from '../redux/reducers/page';
 
 // helpers

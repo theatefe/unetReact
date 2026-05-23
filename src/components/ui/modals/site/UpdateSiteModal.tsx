@@ -82,7 +82,6 @@ const UpdateLocationModal = (props) => {
     if (id) {
       //updated
       const updated = await SiteUpdateApi(token, id, body);
-      console.log(updated);
       if (updated.status === 200) {
         toast.SuccessNotify('اطلاعات سایت با موفقیت بروزرسانی شد');
         handleCancel();
