@@ -43,25 +43,6 @@ import { georgianDateWithTime, jalaliDateWithTime } from './../../../helpers/con
 import { ToInt } from './../../../helpers/NumberTools';
 // redux seters **********************************************
 
-// STYLE MODAL
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 900,
-  },
-  maxHeight: '90vh',
-  overflowY: 'auto',
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 2,
-  borderRadius: 2,
-};
-
 const CreatePmWorkOrderModal = (props) => {
   const {
     token, id, openModal, setOpenModal, list
@@ -133,7 +114,7 @@ const CreatePmWorkOrderModal = (props) => {
         "assetId": values.assetId,
         "title": values.title,
         "description": values.description,
-        "workOrderTypeId": "32d2a24c-fa64-47de-9a74-265e9bfbf5b1", // PM
+        "workOrderTypeId": "91e862f7-585b-4ec7-935f-5d8bf169af1f", // PM
         "frequencyType": values.pmFrequencyType,
         "frequencyInterval": values.frequencyInterval,
         "nextDueDate": values.pmNextDueDate ? georgianDateWithTime(ToInt(values.pmNextDueDate)) : pmNextDueDate,
@@ -157,7 +138,7 @@ const CreatePmWorkOrderModal = (props) => {
       // created
       const body = {
         "assetId": values.assetId,
-        "workOrderTypeId": "32d2a24c-fa64-47de-9a74-265e9bfbf5b1", // PM
+        "workOrderTypeId": "91e862f7-585b-4ec7-935f-5d8bf169af1f", // PM
         "departmentId": values.departmentId,
         "priorityCode": values.priorityCode,
         "description": values.description,

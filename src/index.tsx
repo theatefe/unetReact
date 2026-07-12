@@ -1,18 +1,16 @@
-import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 // third-party
 import { Provider as ReduxProvider } from 'react-redux';
-
 import { ReactNotifications } from 'react-notifications-component';
-import 'react-notifications-component/dist/theme.css';
-import 'semantic-ui-css/semantic.min.css';
+// components
+import './i18n';
 import './assets';
 import { store } from './components/redux';
-
 import App from './App';
 // import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import reportWebVitals from './reportWebVitals';
+import AppProviders from './providers/AppProviders';
 
 const container = document.getElementById('root');
 
@@ -21,9 +19,11 @@ root.render(
   <ReduxProvider store={store}>
     <ReactNotifications />
     <BrowserRouter>
-      <App />
+      <AppProviders>
+        <App />
+      </AppProviders>
     </BrowserRouter>
-  </ReduxProvider>,
+  </ReduxProvider>
 );
 
 // If you want your app to work offline and load faster, you can change

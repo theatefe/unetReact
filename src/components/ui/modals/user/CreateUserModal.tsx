@@ -6,47 +6,19 @@ import UserUpdateApi from '../../../api/User/Update';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
-import Button from '@mui/material/Button';
-import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-import LoadingButton from '@mui/lab/LoadingButton';
 import TextField from '@mui/material/TextField';
 import { IconButton, InputAdornment } from '@mui/material';
 // MUi Icon **************************************************
-import CancelIcon from '@mui/icons-material/Cancel';
-import SendIcon from '@mui/icons-material/Send';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import Visibility from '@mui/icons-material/Visibility';
+import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded';
 // Formik & yup ************************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+// MODAL LAYOUT ***********************************************
+import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters ************************************************
-
-// STYLE MODAL
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 710,
-  },
-  height: 'auto',
-  maxHeight: '90vh',
-  overflowY: {
-    xs: 'auto',
-    sm: 'auto',
-    md: 'visible',
-  },
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 3,
-  borderRadius: 2,
-};
 
 const CreateUserModal = (props) => {
   const { token, openModal, id, setOpenModal, list } = props;
@@ -54,9 +26,6 @@ const CreateUserModal = (props) => {
   const [sending, setSending] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const handleClickShowPassword = () => setShowPassword((show) => !show);
-  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-  };
   // FORMIK ***********************************************
   const formik = useFormik({
     initialValues: {
@@ -64,6 +33,7 @@ const CreateUserModal = (props) => {
       lastName: "",
       userName: "",
       password: "",
+      confirmPassword: "",
       email: "",
       mobile: "",
     },
@@ -83,18 +53,29 @@ const CreateUserModal = (props) => {
           /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^#()\-_=+{}[\]|:;'",.<>/?]).{8,}$/,
           "رمز عبور باید شامل حداقل یک حرف بزرگ، یک حرف کوچک، یک کاراکتر ویژه و عدد باشد"
         ),
+      confirmPassword: Yup.string()
+        .required("تکرار رمز عبور الزامی است")
+        .oneOf([Yup.ref("password")], "رمز عبور و تکرار آن باید یکسان باشند"),
     }),
-    onSubmit: async (values, { setSubmitting, resetForm }) => {
-      setSubmitting(true);
-      setSending(true);
-      submitForm(values);
-      resetForm();
+    onSubmit: async (
+      values,
+      { setSubmitting, resetForm }
+    ) => {
+      try {
+        setSubmitting(true);
+        setSending(true);
+        await submitForm(values);
+        resetForm();
+      } finally {
+        setSubmitting(false);
+        setSending(false);
+      }
     },
   });
   // HANDLE CLOSE *****************************************
   const handleCancel = () => {
-    formik.resetForm();
     setOpenModal(false);
+    formik.resetForm();
   };
   // SUBMIT ************************************************
   const submitForm = async (values) => {
@@ -111,11 +92,9 @@ const CreateUserModal = (props) => {
       if (updated.status === 200) {
         toast.SuccessNotify('اطلاعات کاربر با موفقیت بروزرسانی شد');
         handleCancel();
-        setSending(false);
         list()
       } else {
         toast.ErrorNotify(updated.data.error);
-        setSending(false);
       }
     } else {
       const body = {
@@ -131,13 +110,11 @@ const CreateUserModal = (props) => {
       const created = await UsersCreateApi(token, body);
       if (created.status === 200) {
         toast.SuccessNotify("ثبت نام کاربر با موفقیت انجام شد");
-        handleCancel();
-        setSending(false);
         list();
+        handleCancel();
       } else {
         toast.ErrorNotify(created.data);
         handleCancel();
-        setSending(false);
       }
     }
   };
@@ -152,6 +129,7 @@ const CreateUserModal = (props) => {
             lastName: user.data?.family || '',
             userName: user.data.username,
             password: '@Aadmin123456',
+            confirmPassword: '@Aadmin123456',
             email: user.data.email,
             mobile: user.data.mobile,
           });
@@ -173,184 +151,189 @@ const CreateUserModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <Modal
-      open={openModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
-    >
-      <Box sx={style} justifyContent="center" alignItems="center">
-        <Grid item xs={12} md={12} alignItems="center">
-          <Typography variant="h6" gutterBottom>
-            {id ? `ویرایش اطلاعات کاربر ${formik.values?.name + ' ' + formik.values?.lastName}` : `ثبت نام کاربر جدید`}
-          </Typography>
+    <form id="submitForm" onSubmit={formik.handleSubmit}>
+      <ModalLayout
+        open={openModal}
+        loading={sending}
+        title={
+          id
+            ? "ویرایش کاربر"
+            : "ثبت کاربر جدید"
+        }
+        subtitle="اطلاعات کاربر را وارد نمایید."
+        icon={<PersonAddRoundedIcon />}
+        submitText={
+          id
+            ? "ویرایش اطلاعات"
+            : "ثبت اطلاعات"
+        }
+        onClose={handleCancel}
+      >
+
+        <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="نام *"
+              variant="outlined"
+              name="name"
+              value={formik.values.name}
+              onChange={formik.handleChange}
+              onBlur={(e) => {
+                const trimmedValue = e.target.value.trim();
+                formik.setFieldValue("name", trimmedValue);
+                formik.handleBlur(e);
+              }}
+              error={formik.touched.name && Boolean(formik.errors.name)}
+              helperText={formik.touched.name && formik.errors.name}
+              size="small"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="نام خانوادگی *"
+              variant="outlined"
+              name="lastName"
+              value={formik.values.lastName}
+              onChange={formik.handleChange}
+              onBlur={(e) => {
+                const trimmedValue = e.target.value.trim();
+                formik.setFieldValue("lastName", trimmedValue);
+                formik.handleBlur(e);
+              }}
+              error={formik.touched.lastName && Boolean(formik.errors.lastName)}
+              helperText={formik.touched.lastName && formik.errors.lastName}
+              size="small"
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="شماره پرسنلی *"
+              variant="outlined"
+              name="userName"
+              type="number"
+              value={formik.values.userName}
+              onChange={(e) => {
+                const val = e.currentTarget.value.replace(/[^0-9]/g, "");
+                formik.setFieldValue("userName", val);
+              }}
+              onBlur={formik.handleBlur}
+              error={formik.touched.userName && Boolean(formik.errors.userName)}
+              helperText={formik.touched.userName && formik.errors.userName}
+              size="small"
+              onKeyDown={(e) =>
+                ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
+              }
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="شماره موبایل"
+              variant="outlined"
+              name="mobile"
+              type="number"
+              value={formik.values.mobile}
+              onChange={(e) => {
+                const val = e.currentTarget.value.replace(/[^0-9]/g, "");
+                formik.setFieldValue("mobile", val);
+              }}
+              onBlur={formik.handleBlur}
+              error={formik.touched.mobile && Boolean(formik.errors.mobile)}
+              helperText={formik.touched.mobile && formik.errors.mobile}
+              size="small"
+              onKeyDown={(e) =>
+                ["e", "E", "+", "-"].includes(e.key) && e.preventDefault()
+              }
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="رمز عبور *"
+              variant="outlined"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              value={formik.values.password}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.password && Boolean(formik.errors.password)}
+              helperText={formik.touched.password && formik.errors.password}
+              size="small"
+              disabled={!!id}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={handleClickShowPassword}>
+                      {showPassword ? <Visibility /> : <VisibilityOff />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <TextField
+              fullWidth
+              label="تکرار رمز عبور *"
+              variant="outlined"
+              name="confirmPassword"
+              type={showPassword ? "text" : "password"}
+              value={formik.values.confirmPassword}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={
+                formik.touched.confirmPassword &&
+                Boolean(formik.errors.confirmPassword)
+              }
+              helperText={
+                formik.touched.confirmPassword &&
+                formik.errors.confirmPassword
+              }
+              size="small"
+              disabled={!!id}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={handleClickShowPassword}>
+                      {showPassword ? <Visibility /> : <VisibilityOff />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sm={12}>
+            <TextField
+              fullWidth
+              label="ایمیل"
+              variant="outlined"
+              name="email"
+              type="email"
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={(e) => {
+                const trimmedValue = e.target.value.trim();
+                formik.setFieldValue("email", trimmedValue);
+                formik.handleBlur(e);
+              }}
+              error={formik.touched.email && Boolean(formik.errors.email)}
+              helperText={formik.touched.email && formik.errors.email}
+              size="small"
+            />
+          </Grid>
         </Grid>
-        <hr />
-        <form onSubmit={formik.handleSubmit}>
-          <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
-            <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`نام  *`}
-                variant="outlined"
-                name="name"
-                value={formik.values.name}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.name && Boolean(formik.errors.name)}
-                helperText={formik.touched.name && formik.errors.name}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`نام خانوادگی  *`}
-                variant="outlined"
-                name="lastName"
-                value={formik.values.lastName}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.lastName && Boolean(formik.errors.lastName)}
-                helperText={formik.touched.lastName && formik.errors.lastName}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`شماره پرسنلی *`}
-                variant="outlined"
-                name="userName"
-                value={formik.values.userName}
-                onChange={(e) => {
-                  const val = e.currentTarget.value;
-                  formik.setFieldValue('userName', val);
-                }}
-                onBlur={formik.handleBlur}
-                error={formik.touched.userName && Boolean(formik.errors.userName)}
-                helperText={formik.touched.userName && formik.errors.userName}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`رمز عبور *`}
-                variant="outlined"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                value={formik.values.password}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.password && Boolean(formik.errors.password)}
-                helperText={formik.touched.password && formik.errors.password}
-                InputProps={{ // <-- This is where the toggle button is added.
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label="toggle password visibility"
-                        onClick={handleClickShowPassword}
-                        onMouseDown={handleMouseDownPassword}
-                      >
-                        {showPassword ? <Visibility /> : <VisibilityOff />}
-                      </IconButton>
-                    </InputAdornment>
-                  )
-                }}
-                size="small"
-                disabled={id ? true : false}
-              />
-            </Grid>
-            <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`شماره موبایل `}
-                variant="outlined"
-                name="mobile"
-                value={formik.values.mobile}
-                onChange={(e) => {
-                  const val = e.currentTarget.value;
-                  formik.setFieldValue('mobile', val);
-                }}
-                onBlur={formik.handleBlur}
-                error={formik.touched.mobile && Boolean(formik.errors.mobile)}
-                helperText={formik.touched.mobile && formik.errors.mobile}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={` ایمیل `}
-                variant="outlined"
-                name="email"
-                value={formik.values.email}
-                onChange={(e) => {
-                  const val = e.currentTarget.value;
-                  // just numbers and length 11
-                  formik.setFieldValue('email', val);
-                }}
-                onBlur={formik.handleBlur}
-                error={formik.touched.email && Boolean(formik.errors.email)}
-                helperText={formik.touched.email && formik.errors.email}
-                size="small"
-              />
-            </Grid>
-          </Grid>
-          <Grid
-            container
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
-              <hr />
-            </Grid>
-          </Grid>
-          <Grid
-            container
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Grid item xs={6}>
-              <LoadingButton
-                size="medium"
-                color="success"
-                type="submit"
-                startIcon={<SendIcon />}
-                loading={sending}
-                loadingPosition="start"
-                variant="contained"
-                disabled={sending}
-              >
-                تایید
-              </LoadingButton>
-            </Grid>
-            <Grid
-              item
-              xs={6}
-              display="flex"
-              justifyContent="flex-end"
-              alignItems="flex-end"
-            >
-              <Button
-                className="float-left"
-                variant="contained"
-                endIcon={<CancelIcon />}
-                color="error"
-                onClick={() => {
-                  handleCancel();
-                  setSending(false);
-                }}
-              >
-                انصراف
-              </Button>
-            </Grid>
-          </Grid>
-        </form>
-      </Box>
-    </Modal >
+
+      </ModalLayout>
+    </form>
   );
 };
 export default CreateUserModal;

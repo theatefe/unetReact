@@ -1,5 +1,4 @@
 import React from 'react';
-
 // API *************************************************
 import TaskUpdateApi from '../../../api/TaskTemplate/Update';
 import TaskCreateApi from '../../../api/TaskTemplate/Add';
@@ -8,45 +7,17 @@ import GetAllTaskGroupApi from '../../../api/TaskGroup/GetAll';
 // TOAST ************************************************
 import * as toast from '../../Toast';
 // MUI **************************************************
-import Button from '@mui/material/Button';
-import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-import LoadingButton from '@mui/lab/LoadingButton';
 import TextField from '@mui/material/TextField';
 import Autocomplete from "@mui/material/Autocomplete";
 // MUi Icon **************************************************
-import CancelIcon from '@mui/icons-material/Cancel';
-import SendIcon from '@mui/icons-material/Send';
+import PersonAddRoundedIcon from '@mui/icons-material/AddRounded';
 // Formik & yup ************************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+// MODAL LAYOUT ***********************************************
+import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters ************************************************
-
-// STYLE MODAL
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 900,
-  },
-  height: 'auto',
-  maxHeight: '90vh',
-  overflowY: {
-    xs: 'auto',
-    sm: 'auto',
-    md: 'visible',
-  },
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 3,
-  borderRadius: 2,
-};
 
 const CreateTaskModal = (props) => {
   const { token, id, openModal, setOpenModal, list } = props;
@@ -57,8 +28,8 @@ const CreateTaskModal = (props) => {
   const formik = useFormik({
     initialValues: {
       description: "",
-      groupId:"",
-      defaultEstimatedCost: "",
+      groupId: "",
+      defaultEstimatedCost: 0,
       safetyConsidration: "",
       operationalInstruction: "",
     },
@@ -69,11 +40,19 @@ const CreateTaskModal = (props) => {
       groupId: Yup.string()
         .required("انتخاب گروه الزامی است"),
     }),
-    onSubmit: async (values, { setSubmitting, resetForm }) => {
-      setSubmitting(true);
-      setSending(true);
-      submitForm(values);
-      resetForm();
+    onSubmit: async (
+      values,
+      { setSubmitting, resetForm }
+    ) => {
+      try {
+        setSubmitting(true);
+        setSending(true);
+        await submitForm(values);
+        resetForm();
+      } finally {
+        setSubmitting(false);
+        setSending(false);
+      }
     },
   });
   // HANDLE CLOSE *******************************************
@@ -88,7 +67,7 @@ const CreateTaskModal = (props) => {
       "isChecklist": true,
       "taskTemplateGroupId": values.groupId,
       "safetyConsidration": values.safetyConsidration,
-      "defaultEstimatedCost": values.defaultEstimatedCost,
+      "defaultEstimatedCost": values.defaultEstimatedCost || 0,
       "operationalInstruction": values.operationalInstruction,
     }
     if (id) {
@@ -162,158 +141,115 @@ const CreateTaskModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <Modal
-      open={openModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
-    >
-      <Box sx={style} justifyContent="center" alignItems="center">
-        <Grid item xs={12} md={12} alignItems="center">
-          <Typography variant="h6" gutterBottom>
-            {id ? `ویرایش الگوی وظیفه ` : ` ثبت وظیفه جدید`}
-          </Typography>
+    <form id="submitForm" onSubmit={formik.handleSubmit}>
+      <ModalLayout
+        open={openModal}
+        loading={sending}
+        title={
+          id
+            ? "ویرایش الگوی وظیفه"
+            : "ثبت الگوی وظیفه جدید"
+        }
+        subtitle="اطلاعات الگوی وظیفه را وارد نمایید."
+        icon={<PersonAddRoundedIcon />}
+        submitText={
+          id
+            ? "ویرایش اطلاعات"
+            : "ثبت اطلاعات"
+        }
+        onClose={handleCancel}
+      >
+        <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
+          <Grid item xs={6} sm={12} sx={{ mx: 'auto' }}>
+            <TextField
+              fullWidth
+              label={`شرح وظیفه *`}
+              variant="outlined"
+              name="description"
+              value={formik.values.description}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.description && Boolean(formik.errors.description)}
+              helperText={formik.touched.description && formik.errors.description}
+              size="small"
+            />
+          </Grid>
+          <Grid item xs={6} sm={6} sx={{ mx: 'auto' }}>
+            <Autocomplete
+              disablePortal
+              fullWidth
+              options={groups}
+              size="small"
+              value={groups.find((option) => option.value === formik.values.groupId) || null}
+              isOptionEqualToValue={(option, value) => option.value === value.value}
+              onChange={(event, item) => {
+                formik.setFieldValue("groupId", item ? item.value : "");
+              }}
+              renderInput={(params) => (
+                <TextField
+                  fullWidth
+                  id="groupId"
+                  name="groupId"
+                  type="text"
+                  {...params}
+                  size="small"
+                  label="انتخاب گروه بندی *"
+                  error={formik.touched.groupId && Boolean(formik.errors.groupId)}
+                  helperText={formik.touched.groupId && typeof formik.errors.groupId === 'string' ? formik.errors.groupId : undefined}
+                />
+              )}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+            <TextField
+              fullWidth
+              label={`برآورد هزینه `}
+              variant="outlined"
+              name="defaultEstimatedCost"
+              type="number"
+              value={formik.values.defaultEstimatedCost}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^0-9]/g, '');
+                formik.setFieldValue("defaultEstimatedCost", value);
+              }}
+              onBlur={formik.handleBlur}
+              error={formik.touched.defaultEstimatedCost && Boolean(formik.errors.defaultEstimatedCost)}
+              helperText={formik.touched.defaultEstimatedCost && formik.errors.defaultEstimatedCost}
+              size="small"
+              inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+            <TextField
+              fullWidth
+              label={`دستور ایمنی، نکات حفاظتی `}
+              variant="outlined"
+              name="safetyConsidration"
+              value={formik.values.safetyConsidration}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.safetyConsidration && Boolean(formik.errors.safetyConsidration)}
+              helperText={formik.touched.safetyConsidration && formik.errors.safetyConsidration}
+              size="small"
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+            <TextField
+              fullWidth
+              label={`دستور اجرایی، نحوه انجام کار`}
+              variant="outlined"
+              name="operationalInstruction"
+              value={formik.values.operationalInstruction}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.operationalInstruction && Boolean(formik.errors.operationalInstruction)}
+              helperText={formik.touched.operationalInstruction && formik.errors.operationalInstruction}
+              size="small"
+            />
+          </Grid>
         </Grid>
-        <hr />
-        <form onSubmit={formik.handleSubmit}>
-          <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
-            <Grid item xs={6} md={12} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`شرح وظیفه *`}
-                variant="outlined"
-                name="description"
-                value={formik.values.description}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.description && Boolean(formik.errors.description)}
-                helperText={formik.touched.description && formik.errors.description}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
-              <Autocomplete
-                disablePortal
-                fullWidth
-                options={groups}
-                size="small"
-                value={groups.find((option) => option.value === formik.values.groupId) || null}
-                isOptionEqualToValue={(option, value) => option.value === value.value}
-                onChange={(event, item) => {
-                  formik.setFieldValue("groupId", item ? item.value : "");
-                }}
-                renderInput={(params) => (
-                  <TextField
-                    fullWidth
-                    id="groupId"
-                    name="groupId"
-                    type="text"
-                    {...params}
-                    size="small"
-                    label="انتخاب گروه بندی "
-                    error={formik.touched.groupId && Boolean(formik.errors.groupId)}
-                    helperText={formik.touched.groupId && typeof formik.errors.groupId === 'string' ? formik.errors.groupId : undefined}
-                  />
-                )}
-              />
-            </Grid>
-            <Grid item xs={12} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`برآورد هزینه `}
-                variant="outlined"
-                name="defaultEstimatedCost"
-                value={formik.values.defaultEstimatedCost}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.defaultEstimatedCost && Boolean(formik.errors.defaultEstimatedCost)}
-                helperText={formik.touched.defaultEstimatedCost && formik.errors.defaultEstimatedCost}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={12} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`دستور ایمنی، نکات حفاظتی `}
-                variant="outlined"
-                name="safetyConsidration"
-                value={formik.values.safetyConsidration}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.safetyConsidration && Boolean(formik.errors.safetyConsidration)}
-                helperText={formik.touched.safetyConsidration && formik.errors.safetyConsidration}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={12} md={6} sx={{ mx: 'auto' }}>
-              <TextField
-                fullWidth
-                label={`دستور اجرایی، نحوه انجام کار`}
-                variant="outlined"
-                name="operationalInstruction"
-                value={formik.values.operationalInstruction}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.operationalInstruction && Boolean(formik.errors.operationalInstruction)}
-                helperText={formik.touched.operationalInstruction && formik.errors.operationalInstruction}
-                size="small"
-              />
-            </Grid>
-            <Grid item xs={12} md={6} sx={{ mx: 'auto' }}></Grid>
-          </Grid>
-          <Grid
-            container
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
-              <hr />
-            </Grid>
-          </Grid>
-          <Grid
-            container
-            direction="row"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Grid item xs={6}>
-              <LoadingButton
-                size="medium"
-                color="success"
-                type="submit"
-                startIcon={<SendIcon />}
-                loading={sending}
-                loadingPosition="start"
-                variant="contained"
-                disabled={sending}
-              >
-                تایید
-              </LoadingButton>
-            </Grid>
-            <Grid
-              item
-              xs={6}
-              display="flex"
-              justifyContent="flex-end"
-              alignItems="flex-end"
-            >
-              <Button
-                className="float-left"
-                variant="contained"
-                endIcon={<CancelIcon />}
-                color="error"
-                onClick={() => {
-                  handleCancel();
-                  setSending(false);
-                }}
-              >
-                انصراف
-              </Button>
-            </Grid>
-          </Grid>
-        </form>
-      </Box>
-    </Modal >
+      </ModalLayout>
+    </form >
   );
 };
 export default CreateTaskModal;

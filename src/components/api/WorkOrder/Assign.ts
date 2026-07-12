@@ -1,9 +1,10 @@
 import axios from 'axios';
 
-const ChangeStatusToAssign = async (token:string, id: string, body:any) => {
+const AssignWorkorderToUser = async (token: string, id: string, body: any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {
@@ -19,4 +20,4 @@ const ChangeStatusToAssign = async (token:string, id: string, body:any) => {
   }
 };
 
-export default ChangeStatusToAssign;
+export default AssignWorkorderToUser;

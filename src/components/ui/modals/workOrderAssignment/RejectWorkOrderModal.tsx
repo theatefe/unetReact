@@ -116,7 +116,7 @@ const RejectWorkOrderModal = (props) => {
         <Box sx={style} justifyContent="center" alignItems="center">
           <Grid item xs={12} md={12} alignItems="center">
             <Typography variant="h5" gutterBottom>
-              {`بازگردانی دستورکار ${workOrder?.description}`}
+              {`رد دستورکار ${workOrder?.title}`}
             </Typography>
           </Grid>
           <hr />

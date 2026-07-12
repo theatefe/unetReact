@@ -26,11 +26,17 @@ const Site = Loadable(
 const Location = Loadable(
   lazy(() => import('../pages/Location'))
 )
+const LocationChild = Loadable(
+  lazy(() => import('../pages/LocationChild'))
+)
 const AssetCategories = Loadable(
   lazy(() => import('../pages/AssetCategory'))
 )
 const Asset = Loadable(
   lazy(() => import('../pages/Asset'))
+)
+const AssetDepartment = Loadable(
+  lazy(() => import('../pages/AssetDepartment'))
 )
 const AssetChild = Loadable(
   lazy(() => import('../pages/AssetChild'))
@@ -49,6 +55,9 @@ const TaskTemplateGroup = Loadable(
 )
 const WorkOrder = Loadable(
   lazy(() => import('../pages/WorkOrder'))
+)
+const WorkOrderPage = Loadable(
+  lazy(() => import('../pages/WorkOrderPage'))
 )
 const WorkOrderAssignment = Loadable(
   lazy(() => import('../pages/WorkOrderAssignment'))
@@ -70,6 +79,9 @@ const RemedyCode = Loadable(
 )
 const PmSchedule = Loadable(
   lazy(() => import('../pages/PmSchedule'))
+)
+const MainPage = Loadable(
+  lazy(() => import('../pages/MainPage'))
 )
 
 // ==============================|| MAIN ROUTING ||============================== //
@@ -106,8 +118,12 @@ const MainRoutes = {
           element: <Site />,
         },
         {
-          path: '/locations/:siteId',
+          path: '/locations',
           element: <Location />,
+        },
+        {
+          path: '/locations/:siteId',
+          element: <LocationChild />,
         },
         {
           path: '/departments',
@@ -120,6 +136,10 @@ const MainRoutes = {
         {
           path: '/assets',
           element: <Asset />,
+        },
+        {
+          path: 'assetsDepartment',
+          element: <AssetDepartment />,
         },
         {
           path: '/assetMeter/:assetId',
@@ -146,6 +166,10 @@ const MainRoutes = {
           element: <WorkOrder />,
         },
         {
+          path: '/workOrders/:id/:assignmentId?',
+          element: <WorkOrderPage />,
+        },
+        {
           path: '/pmSchedules',
           element: <PmSchedule />,
         },
@@ -168,6 +192,10 @@ const MainRoutes = {
         {
           path: '/remedyCodes',
           element: <RemedyCode />,
+        },
+        {
+          path: '/main',
+          element: <MainPage />,
         },
       ],
     },

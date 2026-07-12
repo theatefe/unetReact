@@ -23,6 +23,10 @@ import NewDataGrid from '../../ui/grid/NewDataGrid';
 import CreateRemedyCodeModal from '../../ui/modals/remedyCode/CreateRemedyCodeModal';
 import DeleteRemedyCodeModal from '../../ui/modals/remedyCode/DeleteRemedyCodeModal';
 // OTHER *******************************************************
+import {
+  jalaliDate,
+  jalaliDateWithTime,
+} from '../../helpers/convertDate.helper';
 // COLUMNS FOR GRID **************************************************
 // GENERATE TABLE ****************************************************
 const header = ['ردیف', 'کد اصلاحی', 'شرح کد اصلاحی'];
@@ -34,14 +38,29 @@ const columns = [
     size: 20,
   },
   {
-    accessorKey: 'name',
-    header: 'شرح کد اصلاحی',
-    size: 100,
-  },
-  {
     accessorKey: 'code',
     header: 'کد اصلاحی',
     size: 60,
+  },
+  {
+    accessorKey: 'name',
+    header: 'عنوان',
+    size: 100,
+  },
+  {
+    accessorKey: 'description',
+    header: 'توضیحات',
+    size: 100,
+  },
+  {
+    accessorKey: 'owner',
+    header: 'کاربر ایجادکننده',
+    size: 100,
+  },
+  {
+    accessorKey: 'createdAt',
+    header: 'تاریخ ثبت',
+    size: 100,
   },
   {
     accessorKey: 'option',
@@ -55,7 +74,7 @@ const RemedyCodeList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //  const permissions = auth.userInfo.permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selectedCodeId, setSelectedCodeId] = React.useState(null);
@@ -84,13 +103,13 @@ const RemedyCodeList = () => {
   };
   // BUtton list Option *********************************************
   const actions = [
-    {
+    permissions.includes('RemedyCodes.userRemedyCodeUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#f17500",
       action: (item) => openEditModal(item.remedyCodeId),
     },
-    {
+    permissions.includes('RemedyCodes.userRemedyCodeDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -110,12 +129,18 @@ const RemedyCodeList = () => {
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
-        name: <Tooltip title={'کد اصلاحی: ' + item.code} arrow>
+        name: item?.name,
+        code:
           <span style={{ backgroundColor: '#148543e1' }} className='text-white fs-7 p-3 py-1 rounded-pill shadow-sm d-inline-block'>
-            {item.name}
+            {item.code}
+          </span>,
+        description: item?.description,
+        owner: item?.createdByName + ' ' + item.createdByFamily,
+        createdAt: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
+          <span>
+            {jalaliDate(item.createdAt)}
           </span>
         </Tooltip>,
-        code: item?.code,
         option: (
           <Box
             sx={{
@@ -161,104 +186,145 @@ const RemedyCodeList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - کدهای اقدام اصلاحی',
-        description: ' مدیریت کدهای اقدام اصلاحی',
+        title: 'Carex - Remedy Codes',
+        description: 'Remedy Codes Manage',
       }),
     );
     getRemedyCodeList();
   }, []);
   // RETURN **********************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت کدهای اصلاحی</h3></div>
-                <div className="col-6 text-left">
-                  {
-                    // permissions.find((p) => p.operationId === 'tenantCreateCoach') ?
-                    <Button
-                      onClick={() => {
-                        setModal(true);
-                      }}
-                      sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
-                      color="info"
-                      variant="contained"
-                      disableElevation
-                      endIcon={<AddCircleOutlineIcon />}
-                    >
-                      ثبت کد اصلاحی جدید
-                    </Button>
-                    // : null
-                  }
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      {isLoaded ? (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255, 255, 255, 0.438)",
+            backdropFilter: "blur(0px)",
+            boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+            p: 2,
+          }}
+        >
+          {/* HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            {/* TITLE */}
+            <Box>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#111844",
+                }}
+              >
+                مدیریت کدهای اصلاحی
+              </h3>
+            </Box>
 
-                </div>
-                <CreateRemedyCodeModal
-                  list={getRemedyCodeList}
-                  token={token}
-                  id={selectedCodeId}
-                  openModal={modal}
-                  setOpenModal={closeModal}
-                />
-                <DeleteRemedyCodeModal
-                  list={getRemedyCodeList}
-                  token={token}
-                  id={selectedCodeId}
-                  openModal={deleteModal}
-                  setOpenModal={closeModal}
-                />
-              </div>
+            {/* ACTION */}
+            {permissions.includes("RemedyCodes.userRemedyCodeCreate") && (
+                <Button
+                  onClick={() => setModal(true)}
+                  variant="contained"
+                  endIcon={<AddCircleOutlineIcon />}
+                  sx={{
+                    backgroundColor: "#36ADA3",
+                    borderRadius: 2,
+                    textTransform: "none",
+                    px: 2,
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
+                    "&:hover": {
+                      backgroundColor: "#007979",
+                    },
+                  }}
+                >
+                  ثبت کد اصلاحی جدید
+                </Button>
+              )}
+          </Box>
 
-        </div>
-      </div>
+          {/* TABLE */}
+          <Box sx={{ overflowX: "auto" }}>
+            <NewDataGrid
+              init={{
+                data,
+                columns,
+                header,
+              }}
+            />
+          </Box>
+
+          {/* MODALS */}
+          <CreateRemedyCodeModal
+            list={getRemedyCodeList}
+            token={token}
+            id={selectedCodeId}
+            openModal={modal}
+            setOpenModal={closeModal}
+          />
+
+          <DeleteRemedyCodeModal
+            list={getRemedyCodeList}
+            token={token}
+            id={selectedCodeId}
+            openModal={deleteModal}
+            setOpenModal={closeModal}
+          />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255,255,255,0.7)",
+            p: 2,
+          }}
+        >
+          {/* HEADER SKELETON */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="25%"
+              height={40}
+            />
+
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={140}
+              height={40}
+            />
+          </Box>
+
+          {/* TABLE SKELETON */}
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width="100%"
+            height={650}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

@@ -35,7 +35,7 @@ import {
 // GENERATE TABLE ****************************************************
 const header = ['ردیف', 'نام و نام خانوادگی', 'شماره پرسنلی', 'وضعیت', 'تاریخ ثبت '];
 // Generate fake data (e.g., 100 people)
-const columns = [
+let columns = [
   {
     accessorKey: 'id',
     header: 'ردیف',
@@ -78,7 +78,10 @@ const UserList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //  const permissions = auth.userInfo.permissions;
+  const permissions = auth?.permissions?.global;
+  if (!permissions.includes('Users.userUserChangeStatus')) {
+    columns = columns.filter(i => i.accessorKey !== 'isActive')
+  }
   const token = auth.token;
   // STATE *********************************************************
   const [selectedUserId, setSelectedUserId] = React.useState(null);
@@ -112,32 +115,31 @@ const UserList = () => {
     setDetailModal(false);
     setModal(false);
   };
-  // handle change active *********************************************
+  // handle change active *******************************************
   const handleStatusChange = async (id: string, isActive: boolean) => {
     // Call your API to change the status
     const response = await UpdateUserStatusApi(token, id, !isActive);
     if (response.data && response.status === 200) {
-      // Update the state with the new status
       toast.SuccessNotify('وضعیت کاربر بروزرسانی شد')
     } else {
-      toast.ErrorNotify(response.data.error);
+      toast.ErrorNotify(response.data);
     }
   };
-  // BUtton list Option ********************************
+  // BUtton list Option *********************************************
   const actions = [
-    {
+    permissions.includes('Users.userUserChangePassword') && {
       title: "تغییر رمز عبور ",
       icon: <IconChangePassword />,
       color: "#4533b1",
       action: (item) => openInfoModal(item.userId),
     },
-    {
+    permissions.includes('Users.userUserUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9800",
       action: (item) => openEditModal(item.userId),
     },
-    {
+    permissions.includes('Users.userUserDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -219,111 +221,152 @@ const UserList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - کاربران',
-        description: ' مدیریت کاربران',
+        title: 'Carex - Users',
+        description: 'Users Manage',
       }),
     );
     getUserList();
   }, []);
   // RETURN **********************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت کاربران</h3></div>
-                <div className="col-6 text-left">
-                  {
-                    // permissions.find((p) => p.operationId === 'tenantCreateCoach') ?
-                    <Button
-                      onClick={() => {
-                        setModal(true);
-                      }}
-                      sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
-                      color="info"
-                      variant="contained"
-                      disableElevation
-                      endIcon={<AddCircleOutlineIcon />}
-                    >
-                      ثبت نام کاربر جدید
-                    </Button>
-                    // : null
-                  }
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      {isLoaded ? (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255, 255, 255, 0.438)",
+            backdropFilter: "blur(0px)",
+            boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+            p: 2,
+          }}
+        >
+          {/* HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            {/* TITLE */}
+            <Box>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#111844",
+                }}
+              >
+                مدیریت کاربران
+              </h3>
+            </Box>
 
-                </div>
-                <CreateUserModal
-                  list={getUserList}
-                  token={token}
-                  id={selectedUserId}
-                  openModal={modal}
-                  setOpenModal={closeModal}
-                />
-                <DeleteUserModal
-                  list={getUserList}
-                  token={token}
-                  id={selectedUserId}
-                  openModal={deleteModal}
-                  setOpenModal={closeModal}
-                />
-                <ChangePasswordUserModal
-                  list={getUserList}
-                  token={token}
-                  id={selectedUserId}
-                  openModal={detailModal}
-                  setOpenModal={closeModal}
-                />
-              </div>
+            {/* ACTION */}
+            {permissions.includes("Users.userUserCreate") && (
+              <Button
+                onClick={() => setModal(true)}
+                variant="contained"
+                endIcon={<AddCircleOutlineIcon />}
+                sx={{
+                  backgroundColor: "#36ADA3",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  px: 2,
+                  "&:hover": {
+                    backgroundColor: "#007979",
+                  },
+                }}
+              >
+                ثبت نام کاربر جدید
+              </Button>
+            )}
+          </Box>
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
+          {/* TABLE */}
+          <Box sx={{ overflowX: "auto" }}>
+            <NewDataGrid
+              init={{
+                data,
+                columns,
+                header,
+              }}
+            />
+          </Box>
 
-        </div>
-      </div>
+          {/* MODALS */}
+          <CreateUserModal
+            list={getUserList}
+            token={token}
+            id={selectedUserId}
+            openModal={modal}
+            setOpenModal={closeModal}
+          />
+
+          <DeleteUserModal
+            list={getUserList}
+            token={token}
+            id={selectedUserId}
+            openModal={deleteModal}
+            setOpenModal={closeModal}
+          />
+
+          <ChangePasswordUserModal
+            list={getUserList}
+            token={token}
+            id={selectedUserId}
+            openModal={detailModal}
+            setOpenModal={closeModal}
+          />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255,255,255,0.7)",
+            p: 2,
+          }}
+        >
+          {/* HEADER SKELETON */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="25%"
+              height={40}
+            />
+
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={140}
+              height={40}
+            />
+          </Box>
+
+          {/* TABLE SKELETON */}
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width="100%"
+            height={650}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

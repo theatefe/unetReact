@@ -1,12 +1,13 @@
 import axios from 'axios';
 
-const GetWorkOrderInbox = async (token: string) => {
+const GetAllAssetsByMyDepartment = async (token: string) => {
   try {
     const { data, status } = await axios.get(
-      `${process.env.REACT_APP_HOST}api/WorkOrderAssignments/inbox`,
+      `${process.env.REACT_APP_HOST}api/Assets/my-department`,
       {
         headers: {
           Authorization: 'Bearer ' + token,
+          'Accept-Language': 'fa',
         },
       }
     );
@@ -16,4 +17,4 @@ const GetWorkOrderInbox = async (token: string) => {
   }
 };
 
-export default GetWorkOrderInbox;
+export default GetAllAssetsByMyDepartment;

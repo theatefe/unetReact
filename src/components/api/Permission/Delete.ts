@@ -4,6 +4,7 @@ const DeleteRolePermission = async (token: string, roleId:any, permissionId: str
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

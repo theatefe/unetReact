@@ -75,7 +75,7 @@ const DepartmentList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
-  //const permissions = auth.userInfo.Role.Permissions;
+  const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
   const [selecteddepartmentId, setSelectedDepartmentId] = React.useState(null);
@@ -116,19 +116,19 @@ const DepartmentList = () => {
   };
   // BUtton list Option ********************************
   const actions = [
-    {
+    permissions.includes('Departments.userDepartmentAssignGroup') && {
       title: "تخصیص گروه",
       icon: <IconAssignGroup />,
       color: "#4533b1",
       action: (item) => departmentGroupModal(item.departmentId, item.name),
     },
-    {
+    permissions.includes('Departments.userDepartmentUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9800",
       action: (item) => openEditModal(item.departmentId),
     },
-    {
+    permissions.includes('Departments.userDepartmentDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
@@ -153,7 +153,7 @@ const DepartmentList = () => {
         id: index + 1,
         parent: item?.parentDepartmentName || '-',
         name: <Tooltip title={item.description} arrow>
-          <span style={{ backgroundColor:'#15418de6'}} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
+          <span style={{ backgroundColor: '#CBF1F5' }} className='fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
             {item.name}
           </span>
         </Tooltip>,
@@ -213,112 +213,156 @@ const DepartmentList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - دپارتمان ها',
-        description: ' مدیریت دپارتمان ها',
+        title: 'Carex - Departments',
+        description: 'Department Manage',
       }),
     );
     getDepartmentList();
   }, []);
   // RETURN **********************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت دپارتمان‌ها</h3></div>
-                <div className="col-6 text-left">
-                  {
-                    // permissions.find((p) => p.operationId === 'tenantCreateCoach') ?
-                    <Button
-                      onClick={() => {
-                        setEditModal(true);
-                      }}
-                      sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
-                      color="info"
-                      variant="contained"
-                      disableElevation
-                      endIcon={<AddCircleOutlineIcon />}
-                    >
-                      ثبت دپارتمان جدید
-                    </Button>
-                    // : null
-                  }
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      {isLoaded ? (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255, 255, 255, 0.438)",
+            backdropFilter: "blur(0px)",
+            boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+            p: 2,
+          }}
+        >
+          {/* HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            {/* TITLE */}
+            <Box>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#111844",
+                }}
+              >
+                مدیریت دپارتمان‌ها
+              </h3>
+            </Box>
 
-                </div>
-                <CreateDepartmentModal
-                  list={getDepartmentList}
-                  token={token}
-                  id={selecteddepartmentId}
-                  openModal={editModal}
-                  setOpenModal={closeModal}
-                  adminList={adminList}
-                />
-                <DeleteDepartmentModal
-                  list={getDepartmentList}
-                  token={token}
-                  id={selecteddepartmentId}
-                  openModal={deleteGroupModal}
-                  setOpenModal={closeModal}
-                />
-                <DepartmentGroupModal
-                  token={token}
-                  id={selecteddepartmentId}
-                  name={selectedTitle}
-                  openModal={usersModal}
-                  setOpenModal={closeModal}
-                />
-              </div>
+            {/* ACTION */}
+            {permissions.includes(
+              "Departments.userDepartmentCreate"
+            ) && (
+                <Button
+                  onClick={() => setEditModal(true)}
+                  variant="contained"
+                  endIcon={<AddCircleOutlineIcon />}
+                  sx={{
+                    backgroundColor: "#36ADA3",
+                    borderRadius: 2,
+                    textTransform: "none",
+                    px: 2,
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
+                    "&:hover": {
+                      backgroundColor: "#007979",
+                    },
+                  }}
+                >
+                  ثبت دپارتمان جدید
+                </Button>
+              )}
+          </Box>
 
-        </div>
-      </div>
+          {/* TABLE */}
+          <Box sx={{ overflowX: "auto" }}>
+            <NewDataGrid
+              init={{
+                data,
+                columns,
+                header,
+              }}
+            />
+          </Box>
+
+          {/* MODALS */}
+          <CreateDepartmentModal
+            list={getDepartmentList}
+            token={token}
+            id={selecteddepartmentId}
+            openModal={editModal}
+            setOpenModal={closeModal}
+            adminList={adminList}
+          />
+
+          <DeleteDepartmentModal
+            list={getDepartmentList}
+            token={token}
+            id={selecteddepartmentId}
+            openModal={deleteGroupModal}
+            setOpenModal={closeModal}
+          />
+
+          <DepartmentGroupModal
+            token={token}
+            id={selecteddepartmentId}
+            name={selectedTitle}
+            openModal={usersModal}
+            setOpenModal={closeModal}
+          />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255,255,255,0.7)",
+            p: 2,
+          }}
+        >
+          {/* HEADER SKELETON */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="25%"
+              height={40}
+            />
+
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={140}
+              height={40}
+            />
+          </Box>
+
+          {/* TABLE SKELETON */}
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width="100%"
+            height={650}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

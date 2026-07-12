@@ -1,5 +1,4 @@
 import React from 'react';
-
 // API *************************************************
 import DeleteSiteApi from '../../../api/Site/Delete';
 import GetSiteApi from '../../../api/Site/GetOne';
@@ -14,7 +13,11 @@ import Modal from '@mui/material/Modal';
 import LoadingButton from '@mui/lab/LoadingButton';
 import DeleteIcon from '@mui/icons-material/Delete';
 // MUi Icon **************************************************
-import CancelIcon from '@mui/icons-material/Cancel';
+import RemoveSiteIcon from '@mui/icons-material/LocationOff';
+// Formik & yup ************************************************
+import { useFormik } from 'formik';
+// MODAL LAYOUT ***********************************************
+import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters ************************************************
 
 // STYLE MODAL
@@ -41,6 +44,23 @@ const DeleteSiteModal = (props) => {
   // HOOKS FORM **************************************************
   const [site, setSite] = React.useState(null);
   const [sending, setSending] = React.useState(false);
+  // FORMIK ***********************************************
+  const formik = useFormik({
+    initialValues: {},
+    onSubmit: async (_, { setSubmitting, resetForm }) => {
+      try {
+        setSubmitting(true);
+        setSending(true);
+
+        await handleDeleteSite();
+
+        resetForm();
+      } finally {
+        setSubmitting(false);
+        setSending(false);
+      }
+    },
+  });
   // SUBMIT **************************************************
   const handleDeleteSite = async () => {
     if (id) {
@@ -85,18 +105,16 @@ const DeleteSiteModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <Modal
-      open={openModal}
-      aria-labelledby="modal-modal-title"
-      aria-describedby="modal-modal-description"
-    >
-      <Box sx={style} justifyContent="center" alignItems="center">
-        <Grid item xs={12} md={12} alignItems="center">
-          <Typography variant="h5" gutterBottom>
-            {`حذف اطلاعات کاربر`}
-          </Typography>
-        </Grid>
-        <hr />
+    <form id="submitForm" onSubmit={formik.handleSubmit}>
+      <ModalLayout
+        open={openModal}
+        loading={sending}
+        title={"حذف سایت"}
+        subtitle="با تایید این فرم اطلاعات سایت از سیستم حذف می شود."
+        icon={<RemoveSiteIcon />}
+        submitText={"حذف سایت"}
+        onClose={handleCancel}
+      >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
           <Grid item xs={12} md={12} sx={{ mx: 'auto' }}>
             <Typography>
@@ -104,60 +122,8 @@ const DeleteSiteModal = (props) => {
             </Typography>
           </Grid>
         </Grid>
-        <Grid
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
-            <hr />
-          </Grid>
-        </Grid>
-        <Grid
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Grid item xs={6}>
-            <LoadingButton
-              size="medium"
-              color="error"
-              type="submit"
-              startIcon={<DeleteIcon />}
-              loading={sending}
-              loadingPosition="start"
-              variant="contained"
-              disabled={sending}
-              onClick={() => handleDeleteSite()}
-            >
-              تایید
-            </LoadingButton>
-          </Grid>
-          <Grid
-            item
-            xs={6}
-            display="flex"
-            justifyContent="flex-end"
-            alignItems="flex-end"
-          >
-            <Button
-              className="float-left"
-              variant="contained"
-              color="inherit"
-              endIcon={<CancelIcon />}
-              onClick={() => {
-                handleCancel();
-                setSending(false);
-              }}
-            >
-              انصراف
-            </Button>
-          </Grid>
-        </Grid>
-      </Box>
-    </Modal>
+      </ModalLayout>
+    </form>
   );
 };
 export default DeleteSiteModal;

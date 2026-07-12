@@ -24,7 +24,6 @@ const Example = (props) => {
 
             return Object.values(row.original).slice(0, header.length)
         })
-        console.log(Object.values(rowData[0].original));
         downloadExcel({
             fileName: props.fileName || 'exported-data',
             sheet: props.sheet || 'exported-data',
@@ -40,6 +39,24 @@ const Example = (props) => {
     const table = useMantineReactTable({
         columns,
         data,
+        mantinePaginationProps: {
+            styles: (theme) => ({
+                control: {
+                    backgroundColor: '#1E293B',
+                    color: '#fff',
+                    border: 'none',
+
+                    '&[data-active]': {
+                        backgroundColor: '#334155dd',
+                        color: '#fff',
+                    },
+
+                    '&:hover': {
+                        backgroundColor: '#334155',
+                    },
+                },
+            }),
+        },
         mantineTableHeadCellProps: {
             sx: {
                 '& .mantine-TableHeadCell-Content': {
@@ -73,7 +90,7 @@ const Example = (props) => {
                         onClick={() =>
                             handleDownloadExcel(table.getPrePaginationRowModel().rows)
                         }
-                        sx={{ m: 1, mb: 0, backgroundColor: '#2aa358' }}
+                        sx={{ m: 1, mb: 0, backgroundColor: '#334155dd' }}
                         color="success"
                         variant="contained"
                         disableElevation
@@ -86,7 +103,7 @@ const Example = (props) => {
                             !table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
                         }
                         onClick={() => handleDownloadExcel(table.getSelectedRowModel().rows)}
-                        sx={{ m: 1, mb: 0, backgroundColor: '#2aa358' }}
+                        sx={{ m: 1, mb: 0, backgroundColor: '#334155dd' }}
                         color="success"
                         variant="contained"
                         disableElevation

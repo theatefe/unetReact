@@ -1,7 +1,7 @@
 import React from 'react';
 
 // API **************************************************
-import UpdatePasswordApi from '../../api/UpdatePassword';
+import UpdatePasswordApi from '../../api/ChangePassword';
 // TOAST *******************************************************
 import * as toast from '../../ui/Toast';
 // MUI **************************************************
@@ -38,7 +38,7 @@ const style = {
 };
 
 const ChangePasswordModal = (props) => {
-  const { token, openModal, setOpenModal } = props;
+  const { token, openModal, setOpenModal, userInfo } = props;
   // HOOKS FORM **************************************************
   const [sending, setSending] = React.useState(false);
   // FORMIK *******************************************************
@@ -67,7 +67,12 @@ const ChangePasswordModal = (props) => {
   });
   // SUBMIT **************************************************
   const submitForm = async (values) => {
-    const updatedPassword = await UpdatePasswordApi(token, values.oldPassword, values.newPassword);
+    const body = {
+      "currentPassword": values.oldPassword,
+      "newPassword": values.newPassword,
+      "confirmNewPassword": values.confrimPassword,
+    }
+    const updatedPassword = await UpdatePasswordApi(token, userInfo?.id, body);
     if (updatedPassword.status === 200) {
       toast.SuccessNotify("رمز ورود با موفقیت به روز شد");
       setSending(false);

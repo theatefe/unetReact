@@ -7,6 +7,7 @@ const ChangeStatusUser = async (token: string, id: string, isActive: boolean) =>
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

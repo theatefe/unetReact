@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const GetAllLocationBySiteId = async (token: string) => {
+const GetAllLocations = async (token: string) => {
   try {
     const { data, status } = await axios.get(
       `${process.env.REACT_APP_HOST}api/Locations`,
@@ -16,4 +16,4 @@ const GetAllLocationBySiteId = async (token: string) => {
   }
 };
 
-export default GetAllLocationBySiteId;
+export default GetAllLocations;

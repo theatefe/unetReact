@@ -5,39 +5,19 @@ import GetWorkOrderApi from '../../../api/WorkOrder/GetOne';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
-import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-import LoadingButton from '@mui/lab/LoadingButton';
 import TextField from '@mui/material/TextField';
 // MUi Icon **************************************************
-import CancelIcon from '@mui/icons-material/Cancel';
-import SendIcon from '@mui/icons-material/Send';
+import CloseIcon from '@mui/icons-material/CloseRounded';
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import { Chip, Divider, Slider } from '@mui/material';
+// MODAL LAYOUT ***********************************************
+import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters **********************************************
-
-// STYLE MODAL
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 900,
-  },
-  maxHeight: '90vh',
-  overflowY: 'auto',
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 2,
-  borderRadius: 2,
-};
 
 const CloseWorkOrderModal = (props) => {
   const { token, id, openModal, setOpenModal, list } = props;
@@ -47,6 +27,9 @@ const CloseWorkOrderModal = (props) => {
   // FORMIK *******************************************************
   const formik = useFormik({
     initialValues: {
+      quality: 80,
+      speed: 80,
+      cooperation: 80,
       description: "",
     },
     validationSchema: Yup.object({
@@ -60,6 +43,14 @@ const CloseWorkOrderModal = (props) => {
       resetForm();
     },
   });
+  // AVRAGE SCORE *****************************************
+  const averageScore = Math.round(
+    (
+      formik.values.quality +
+      formik.values.speed +
+      formik.values.cooperation
+    ) / 3
+  );
   // HANDLE CLOSE *****************************************
   const handleCancel = () => {
     formik.resetForm();
@@ -69,12 +60,13 @@ const CloseWorkOrderModal = (props) => {
   const submitForm = async (values) => {
     const body = {
       "comment": values.description,
+      "score": averageScore,
     }
     if (id) {
       //closed
       const closed = await CloseWorkOrderApi(token, id, body);
       if (closed.status === 200) {
-        toast.SuccessNotify('دستورکار با موفقیت بسته شد');
+        toast.SuccessNotify('ارزیابی دستورکار با موفقیت ثبت شد');
         handleCancel();
         setSending(false);
         list()
@@ -85,112 +77,244 @@ const CloseWorkOrderModal = (props) => {
       }
     };
   }
-    // GET WorkOrder ************************************************
-    const getWorkOrder = async () => {
-      if (id) {
-        try {
-          const workOrder = await GetWorkOrderApi(token, id);
-          if (workOrder.status === 200) {
-            setWorkOrder(workOrder.data);
-          } else {
-            toast.ErrorNotify(workOrder.data.error);
-            setOpenModal(false);
-          }
-        } catch (error) {
-          console.error("Error loading workOrder:", error);
+  // GET WorkOrder ************************************************
+  const getWorkOrder = async () => {
+    if (id) {
+      try {
+        const workOrder = await GetWorkOrderApi(token, id);
+        if (workOrder.status === 200) {
+          setWorkOrder(workOrder.data);
+        } else {
+          toast.ErrorNotify(workOrder.data.error);
           setOpenModal(false);
         }
+      } catch (error) {
+        console.error("Error loading workOrder:", error);
+        setOpenModal(false);
       }
     }
-    // USE EFFECT **********************************************
-    React.useEffect(() => {
-      getWorkOrder();
-    }, [id]);
-    // RETURN **************************************************
-    return (
-      <Modal
+  }
+  // USE EFFECT **********************************************
+  React.useEffect(() => {
+    getWorkOrder();
+  }, [id]);
+  // RETURN **************************************************
+  return (
+    <form id="submitForm" onSubmit={formik.handleSubmit}>
+      <ModalLayout
         open={openModal}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
+        loading={sending}
+        title={"بستن دستور کار"}
+        subtitle="اطلاعات مرتبط با بستن درخواست کار را وارد نمایید."
+        icon={<CloseIcon />}
+        submitText={
+          id
+            ? "ویرایش درخواست"
+            : "ثبت درخواست"
+        }
+        
+        onClose={handleCancel}
       >
-        <Box sx={style} justifyContent="center" alignItems="center">
-          <Grid item xs={12} md={12} alignItems="center">
-            <Typography variant="h5" gutterBottom>
-              {`بستن دستورکار ${workOrder?.description}`}
-            </Typography>
+        <Grid container spacing={2}>
+          {/* کیفیت */}
+          <Grid item xs={12}>
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 3,
+                bgcolor: "#b5a6c91f",
+              }}
+            >
+              <Typography variant="body2" fontWeight={600}>
+                کیفیت انجام کار
+              </Typography>
+
+              <Slider
+                value={formik.values.quality}
+                min={1}
+                max={100}
+                valueLabelDisplay="auto"
+                onChange={(e, value) =>
+                  formik.setFieldValue("quality", value)
+                }
+                sx={{
+                  height: 7.3,
+
+                  "& .MuiSlider-track": {
+                    background:
+                      "linear-gradient(90deg, #4c52b2 0%, #3f3f8c 100%)",
+                    border: "none",
+                  },
+
+                  "& .MuiSlider-thumb": {
+                    width: 16,
+                    height: 16,
+                    backgroundColor: "#3f3f8c",
+                    border: "2px solid #3f3f8c",
+
+                    "&:hover": {
+                      boxShadow: "0 0 0 8px rgba(76,82,178,0.15)",
+                    },
+                  },
+
+                  "& .MuiSlider-rail": {
+                    backgroundColor: "#e5e7eb",
+                    opacity: 1,
+                  },
+                }}
+              />
+            </Box>
           </Grid>
-          <hr />
-          <form onSubmit={formik.handleSubmit}>
-            <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
-              <Grid item xs={12} md={12} sx={{ mx: 'auto' }}>
-                <TextField
-                  fullWidth
-                  label={`توضیحات *`}
-                  variant="outlined"
-                  name="description"
-                  value={formik.values.description}
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  error={formik.touched.description && Boolean(formik.errors.description)}
-                  helperText={formik.touched.description && formik.errors.description}
-                  size="small"
-                />
-              </Grid>
-            </Grid>
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
+
+          {/* سرعت */}
+          <Grid item xs={12}>
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 3,
+                bgcolor: "#b5a6c91f",
+              }}
             >
-              <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
-                <hr />
-              </Grid>
-            </Grid>
-            <Grid
-              container
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
+              <Typography variant="body2" fontWeight={600}>
+                سرعت انجام کار
+              </Typography>
+
+              <Slider
+                value={formik.values.speed}
+                min={1}
+                max={100}
+                valueLabelDisplay="auto"
+                onChange={(e, value) =>
+                  formik.setFieldValue("speed", value)
+                }
+                sx={{
+                  height: 7.3,
+
+                  "& .MuiSlider-track": {
+                    background:
+                      "linear-gradient(90deg, #4c52b2 0%, #3f3f8c 100%)",
+                    border: "none",
+                  },
+
+                  "& .MuiSlider-thumb": {
+                    width: 16,
+                    height: 16,
+                    backgroundColor: "#3f3f8c",
+                    border: "2px solid #3f3f8c",
+
+                    "&:hover": {
+                      boxShadow: "0 0 0 8px rgba(76,82,178,0.15)",
+                    },
+                  },
+
+                  "& .MuiSlider-rail": {
+                    backgroundColor: "#e5e7eb",
+                    opacity: 1,
+                  },
+                }}
+              />
+            </Box>
+          </Grid>
+
+          {/* همکاری */}
+          <Grid item xs={12}>
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 3,
+                bgcolor: "#b5a6c91f",
+              }}
             >
-              <Grid item xs={6}>
-                <LoadingButton
-                  size="medium"
-                  color="success"
-                  type="submit"
-                  startIcon={<SendIcon />}
-                  loading={sending}
-                  loadingPosition="start"
-                  variant="contained"
-                  disabled={sending}
-                >
-                  تایید
-                </LoadingButton>
-              </Grid>
-              <Grid
-                item
-                xs={6}
-                display="flex"
-                justifyContent="flex-end"
-                alignItems="flex-end"
-              >
-                <Button
-                  className="float-left"
-                  variant="contained"
-                  endIcon={<CancelIcon />}
-                  color="error"
-                  onClick={() => {
-                    handleCancel();
-                    setSending(false);
-                  }}
-                >
-                  انصراف
-                </Button>
-              </Grid>
-            </Grid>
-          </form>
-        </Box>
-      </Modal>
-    );
-  };
+              <Typography variant="body2" fontWeight={600}>
+                همکاری و پاسخگویی
+              </Typography>
+
+              <Slider
+                value={formik.values.cooperation}
+                min={1}
+                max={100}
+                valueLabelDisplay="auto"
+                onChange={(e, value) =>
+                  formik.setFieldValue("cooperation", value)
+                }
+                sx={{
+                  height: 7.3,
+
+                  "& .MuiSlider-track": {
+                    background:
+                      "linear-gradient(90deg, #4c52b2 0%, #3f3f8c 100%)",
+                    border: "none",
+                  },
+
+                  "& .MuiSlider-thumb": {
+                    width: 16,
+                    height: 16,
+                    backgroundColor: "#3f3f8c",
+                    border: "2px solid #3f3f8c",
+
+                    "&:hover": {
+                      boxShadow: "0 0 0 8px rgba(76,82,178,0.15)",
+                    },
+                  },
+
+                  "& .MuiSlider-rail": {
+                    backgroundColor: "#e5e7eb",
+                    opacity: 1,
+                  },
+                }}
+              />
+            </Box>
+          </Grid>
+
+          {/* امتیاز نهایی */}
+          <Grid item xs={12}>
+            <Divider />
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mt: 2,
+              }}
+            >
+              <Typography fontWeight={700}>
+                امتیاز نهایی
+              </Typography>
+
+              <Chip
+                label={`${averageScore} از 100`}
+                color={
+                  averageScore >= 85
+                    ? "success"
+                    : averageScore >= 70
+                      ? "primary"
+                      : averageScore >= 40
+                        ? "warning"
+                        : "error"
+                }
+                sx={{
+                  fontWeight: 700,
+                  fontSize: "1rem",
+                }}
+              />
+            </Box>
+          </Grid>
+          {/* توضیحات */}
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              label="توضیحات و پیشنهادات"
+              name="description"
+              value={formik.values.description}
+              onChange={formik.handleChange}
+            />
+          </Grid>
+        </Grid>
+
+      </ModalLayout>
+    </form>
+  );
+};
 export default CloseWorkOrderModal;

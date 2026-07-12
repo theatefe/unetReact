@@ -7,6 +7,7 @@ const GetAllWorkOrderPriority = async (token: string) => {
       {
         headers: {
           Authorization: 'Bearer ' + token,
+          'Accept-Language': 'fa',
         },
       }
     );
