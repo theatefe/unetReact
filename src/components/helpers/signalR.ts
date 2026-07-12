@@ -11,7 +11,7 @@ export const startSignalRConnection = async (userId, onInboxUpdated) => {
 
     connection = new signalR.HubConnectionBuilder()
       .withUrl(
-        "https://192.168.7.102:7145/WorkOrderAssignments/hubs/workorders",
+        `${process.env.REACT_APP_HOST}WorkOrderAssignments/hubs/workorders`,
         {
           transport: signalR.HttpTransportType.WebSockets,
           skipNegotiation: true,

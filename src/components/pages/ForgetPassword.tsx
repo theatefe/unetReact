@@ -1,264 +1,115 @@
-import React, { useState } from 'react';
-
-import { useSelector, useDispatch } from 'react-redux';
+import React from "react";
+import { useDispatch } from 'react-redux';
+// MUI ***************************************************************
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-
-import Cookies from 'js-cookie';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Avatar from '@mui/material/Avatar';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import TextField from '@mui/material/TextField';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-
-
-// Api
-import ForgetPasswordApi from './../api/ForgetPassword';
-import RecoverPasswordApi from './../api/RecoverPassword';
-
-// redux seters
-import { setAuth } from '../redux/reducers/user';
+import {
+  Box,
+  Paper,
+  Typography,
+} from "@mui/material";
+// image *************************************************************
+import logo from '../../assets/image/logo.png';
+// redux seters *****************************************************
 import { setMetaData, setIsLoading } from '../redux/reducers/page';
-
-// helpers
-
-import { validateMobile } from '../helpers/NumberTools';
-const Wating = () => (
-  <CircularProgress size="24px" color="inherit" />
-
-);
-
 const theme = createTheme();
-const ForgetPassword = () => {
 
-  const [recoverBtnText, setRecoverBtnText] = useState<string | JSX.Element>('تایید');
-  const [stepOne, setStepOne] = useState(true);
-  const [mobile, setMobile] = useState('');
-  const [password, setPassword] = useState('');
-  const [passwordConfirm, setConfirmPassword] = useState('');
-  const [code, setCode] = useState('');
-  const [recover_pass_token, setRecover_pass_token] = useState('');
+const ChangePasswordPage = () => {
   // redux
   const dispatch = useDispatch();
-
-  // handle change mobile
-  const handleChangeMobile = (e) => {
-    setMobile(e.target.value);
-  };
-  // handle change password
-  const handleChangePassword = (e) => {
-    setPassword(e.target.value);
-  };
-  // handle change passwordConfirm
-  const handleChangePasswordConfirm = (e) => {
-    setConfirmPassword(e.target.value);
-  };
-  // handle change code
-  const handleChangeCode = (e) => {
-    setCode(e.target.value);
-  };
-  // handle reset from
-  const handleResetForm = () => {
-    setMobile('');
-    setPassword('');
-    setConfirmPassword('');
-    setCode('');
-    setRecover_pass_token('');
-    setStepOne(true);
-  };
-
-  const sendCodeHandler = async (event) => {
-    event.preventDefault();
-
-    if (!validateMobile(mobile)) {
-      setRecoverBtnText('شماره موبایل صحیح نیست');
-      setTimeout(() => setRecoverBtnText('تایید'), 1500);
-      return;
-    }
-    setRecoverBtnText(<Wating />);
-
-    const result = await ForgetPasswordApi(mobile);
-
-    if (result.status === 200) {
-      setRecover_pass_token(result.data.recoverPassToken);
-      setStepOne(false);
-      setRecoverBtnText('تایید');
-    } else {
-      setRecoverBtnText('کاربری با این شماره موبایل یافت نشد');
-      setTimeout(() => setRecoverBtnText('تایید'), 1500);
-    }
-  };
-  const recoverPasswordHandler = async (event) => {
-    event.preventDefault();
-
-    if (password.length < 4) {
-      setRecoverBtnText(' طول رشته رمز ورود، کوتاه است ');
-      setTimeout(() => setRecoverBtnText('تایید'), 1500);
-      return;
-    }
-    if (password !== passwordConfirm) {
-      setRecoverBtnText(' رمز عبور و تکرار آن یکسان نیست ');
-      setTimeout(() => setRecoverBtnText('تایید'), 1500);
-      return;
-    }
-    if (code.length !== 4) {
-      setRecoverBtnText(' کد صحیح نیست');
-      setTimeout(() => setRecoverBtnText('تایید'), 1500);
-      return;
-    }
-    setRecoverBtnText(<Wating />);
-    const result = await RecoverPasswordApi(recover_pass_token, parseInt(code), password);
-
-    if (result.status === 200) {
-
-      Cookies.set('user', result.data.User.jwtToken, { expires: 7 });
-      dispatch(
-        setAuth({
-          token: result.data.User.jwtToken,
-          userInfo: result.data,
-          isAuthenticated: true,
-        }),
-      );
-    } else {
-      setRecoverBtnText('متاسفانه عملیات به درستی انجام نشد');
-      setTimeout(() => setRecoverBtnText('تایید'), 1500);
-    }
-  };
-
+  // useEffect
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار :: بازیابی رمز ورود',
-        description: 'بازیابی رمز ورود',
+        title: 'Carex - ForgetPassword',
+        description: 'ForgetPassword Page',
       }),
     );
     setTimeout(() => dispatch(setIsLoading(false)), 300);
   }, []);
-
+  // return
   return (
     <ThemeProvider theme={theme}>
-      <div className="p-5">
-        {stepOne ?
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          p: 2,
+
+          background: `
+          radial-gradient(circle at top right, rgba(37,99,235,.15), transparent 35%),
+          radial-gradient(circle at bottom left, rgba(59,130,246,.12), transparent 35%),
+          #F8FAFC
+        `,
+        }}
+      >
+        <Paper
+          elevation={0}
+          sx={{
+            width: "100%",
+            maxWidth: 430,
+
+            p: {
+              xs: 3,
+              sm: 5,
+            },
+
+            borderRadius: 6,
+
+            background: "rgba(255,255,255,.85)",
+
+            backdropFilter: "blur(20px)",
+
+            border: "1px solid rgba(255,255,255,.4)",
+
+            boxShadow: `
+            0 20px 60px rgba(15,23,42,.08),
+            0 8px 24px rgba(15,23,42,.05)
+          `,
+          }}
+        >
+          {/* Logo */}
           <Box
             sx={{
-              marginTop: 8,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
+              display: "flex",
+              justifyContent: "center",
+              mb: 3,
             }}
           >
-            <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
-              <LockOutlinedIcon />
-            </Avatar>
-            <Typography component="h1" variant="h5">
-              بازیابی رمز عبور
-            </Typography>
-            <Box
-              component="form"
-              onSubmit={sendCodeHandler}
-              noValidate
-              sx={{ mt: 1, width: '340px' }}
-            >
-              <TextField
-                dir="ltr"
-                margin="normal"
-                required
-                value={mobile}
-                fullWidth
-                onChange={handleChangeMobile}
-                id="mobile"
-                label="شماره موبایل "
-                name="mobile"
-                autoFocus
-              />
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                sx={{ mt: 3, mb: 2 }}
-              >
-                {recoverBtnText}
-              </Button>
-            </Box>
+            <img
+              src={logo}
+              alt="Logo"
+              style={{
+                width: 95,
+                height: "auto",
+              }}
+            />
           </Box>
-          :
-          <Box
+
+          {/* Title */}
+          <Typography
+            align="center"
+            variant="h5"
+          >
+            بازیابی رمز عبور
+          </Typography>
+
+          <Typography
+            align="center"
             sx={{
-              marginTop: 8,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
+              mt: 1,
+              mb: 4,
+              color: "#64748b",
+              fontSize: 14,
             }}
           >
-            <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
-              <LockOutlinedIcon />
-            </Avatar>
-            <Typography component="h1" variant="h5">
-              رمز عبور جدید
-            </Typography>
-            <Box
-              component="form"
-              onSubmit={recoverPasswordHandler}
-              noValidate
-              sx={{ mt: 1, width: '340px' }}
-            >
-              <TextField
-                dir="ltr"
-                margin="normal"
-                required
-                fullWidth
-                value={code}
-                onChange={handleChangeCode}
-                id="code"
-                label="کد ارسال شده به شماره موبایل"
-                name="code"
-                type='number'
-                autoFocus
-              />
-              <TextField
-                dir="ltr"
-                margin="normal"
-                required
-                fullWidth
-                value={password}
-                onChange={handleChangePassword}
-                name="password"
-                label="رمز عبور جدید"
-                type="password"
-                id="password"
-              />
-              <TextField
-                dir="ltr"
-                margin="normal"
-                required
-                fullWidth
-                value={passwordConfirm}
-                onChange={handleChangePasswordConfirm}
-                name="passwordConfirm"
-                label="تکرار رمز عبور جدید"
-                type="password"
-                id="passwordConfirm"
-              />
-
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                sx={{ mt: 3, mb: 2 }}
-              >
-                {recoverBtnText}
-              </Button>
-              <div className="col-12  justify-content-center mt-4">
-                <span className='text-promary pointer' onClick={handleResetForm}> کد را دریافت نکردید؟ بازگشت به مرحله قبل </span>
-              </div>
-            </Box>
-          </Box>
-        }
-
-      </div>
+            لطفا جهت بازیابی رمز عبور خود، با داخلی 114 تماس بگیرید.
+          </Typography>
+        </Paper>
+      </Box>
     </ThemeProvider>
   );
 };
 
-export default ForgetPassword;
+export default ChangePasswordPage;

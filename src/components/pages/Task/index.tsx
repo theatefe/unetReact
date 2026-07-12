@@ -40,32 +40,32 @@ const columns = [
   {
     accessorKey: 'group',
     header: 'گروه بندی',
-    size: 60,
+    size: 30,
   },
   {
     accessorKey: 'description',
     header: 'متن وظیفه',
-    size: 60,
+    size: 200,
   },
   {
     accessorKey: 'safetyInstructions',
     header: 'دستور ایمنی',
-    size: 120,
+    size: 80,
   },
   {
     accessorKey: 'executionInstructions',
     header: 'دستور اجرایی',
-    size: 120,
+    size: 80,
   },
   {
     accessorKey: 'date',
     header: 'تاریخ ثبت',
-    size: 60,
+    size: 20,
   },
   {
     accessorKey: 'option',
     header: 'عملیات',
-    size: 50,
+    size: 30,
   },
 ];
 
@@ -131,7 +131,7 @@ const TaskTemplateList = () => {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
         description: <Tooltip title={item.description} arrow>
-          <span style={{ backgroundColor: '#15418de6' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
+          <span style={{ backgroundColor: '#CBF1F5' }} className='text-dark fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
             {item.description}
           </span>
         </Tooltip>,
@@ -190,101 +190,145 @@ const TaskTemplateList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - مدیریت وظایف',
-        description: ' مدیریت الگوی وظایف',
+        title: 'Carex - Tasks',
+        description: 'Task Templates Manage',
       }),
     );
     getTaskList();
   }, []);
   // RETURN ****************************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت الگوی وظایف</h3></div>
-                <div className="col-6 text-left">
-                  {permissions.includes('TaskTemplate.userTaskTemplateCreate') &&
-                  <Button
-                    onClick={() => {
-                      setModal(true);
-                    }}
-                    sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
-                    color="info"
-                    variant="contained"
-                    disableElevation
-                    endIcon={<AddCircleOutlineIcon />}
-                  >
-                    ثبت الگوی جدید
-                    </Button>
-                  }
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      {isLoaded ? (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255, 255, 255, 0.438)",
+            backdropFilter: "blur(0px)",
+            boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+            p: 2,
+          }}
+        >
+          {/* HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            {/* TITLE */}
+            <Box>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#111844",
+                }}
+              >
+                مدیریت الگوی وظایف
+              </h3>
+            </Box>
 
-                </div>
-                <CreateTasksModal
-                  list={getTaskList}
-                  token={token}
-                  id={selectedTaskId}
-                  openModal={modal}
-                  setOpenModal={closeModal}
-                />
-                <DeleteTasksModal
-                  list={getTaskList}
-                  token={token}
-                  id={selectedTaskId}
-                  openModal={deleteModal}
-                  setOpenModal={closeModal}
-                />
-              </div>
+            {/* ACTION */}
+            {permissions.includes("TaskTemplate.userTaskTemplateCreate") && (
+              <Button
+                onClick={() => setModal(true)}
+                variant="contained"
+                endIcon={<AddCircleOutlineIcon />}
+                sx={{
+                  backgroundColor: "#36ADA3",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  px: 2,
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
-        </div>
-      </div>
+                  "&:hover": {
+                    backgroundColor: "#007979",
+                  },
+                }}
+              >
+                ثبت الگوی جدید
+              </Button>
+            )}
+          </Box>
+
+          {/* TABLE */}
+          <Box sx={{ overflowX: "auto" }}>
+            <NewDataGrid
+              init={{
+                data,
+                columns,
+                header,
+              }}
+            />
+          </Box>
+
+          {/* MODALS */}
+          <CreateTasksModal
+            list={getTaskList}
+            token={token}
+            id={selectedTaskId}
+            openModal={modal}
+            setOpenModal={closeModal}
+          />
+
+          <DeleteTasksModal
+            list={getTaskList}
+            token={token}
+            id={selectedTaskId}
+            openModal={deleteModal}
+            setOpenModal={closeModal}
+          />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255,255,255,0.7)",
+            p: 2,
+          }}
+        >
+          {/* HEADER SKELETON */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="25%"
+              height={40}
+            />
+
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={140}
+              height={40}
+            />
+          </Box>
+
+          {/* TABLE SKELETON */}
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width="100%"
+            height={650}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

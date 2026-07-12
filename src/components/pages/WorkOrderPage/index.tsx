@@ -8,6 +8,7 @@ import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 import GetWorkOrderApi from '../../api/WorkOrder/GetOne';
 import GetWorkflowOrderApi from '../../api/WorkOrderAssignment/Workflow';
 import UpdateStatusWorkOrderTaskApi from '../../api/WorkOrderTask/UpdateStatus';
+import WorkOrderAssignmentSeenApi from '../../api/WorkOrderAssignment/seenOne';
 // MUI **************************************************
 import {
   Box,
@@ -30,15 +31,14 @@ import {
   InfoOutlined,
   CycloneOutlined,
 } from "@mui/icons-material";
-import { styled } from "@mui/material/styles";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
 import IconStart from '../../ui/icon/IconPlayCircle';
 import IconReturn from '../../ui/icon/IconRestore';
 import IconForward from '../../ui/icon/IconArrowForward';
-import IconAssign from '../../ui/icon/IconPlusCircle';
 import IconFinish from '../../ui/icon/IconLogout';
+import IconAiAnalize from '../../ui/icon/IconStar';
 // OTHER *******************************************************
 import {
   jalaliDate,
@@ -46,26 +46,28 @@ import {
 } from '../../helpers/convertDate.helper';
 // MODALS ******************************************************
 import ForwardWorkOrderModal from '../../ui/modals/workOrderAssignment/ForwardWorkOrderModal';
-import AssignWorkOrderModal from '../../ui/modals/workOrderAssignment/AssignWorkOrderModal';
 import StartWorkOrderModal from '../../ui/modals/workOrderAssignment/StartWorkOrderModal';
 import FinishWorkOrderModal from '../../ui/modals/workOrderAssignment/FinishWorkOrderModal';
 import ReturnWorkOrderModal from '../../ui/modals/workOrderAssignment/ReturnWorkOrderModal';
+import AnalizeWorkOrderModal from '../../ui/modals/workOrderAssignment/AiAnalizeWorkOrderModal';
 // GENERATE TABLE ***********************************************
 
 const WorkOrderPage = () => {
   // PARAMS ********************************************************
-  const { id } = useParams();
+  const { id, assignmentId } = useParams();
   // REDUX *********************************************************
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const permissions = auth?.permissions?.global;
   const token = auth.token;
+  const [iscreator, setIscreator] = React.useState(false);
   // STATE *********************************************************
   const [isLoaded, setIsloaded] = React.useState(false);
   const [data, setData] = React.useState(null);
   const [tasks, setTasks] = React.useState([]);
   const [workflow, setWorkflow] = React.useState([]);
   // modal *********************************************************
+  const [analizeModal, setAnalyzeModal] = React.useState(false);
   const [forwardModal, setForwardModal] = React.useState(false);
   const [assignModal, setAssignModal] = React.useState(false);
   const [startModal, setStartModal] = React.useState(false);
@@ -84,6 +86,9 @@ const WorkOrderPage = () => {
         if (workOrder.status === 200) {
           setData(workOrder.data);
           setTasks(workOrder.data.workOrderTasks);
+          if (workOrder?.data?.assignedByUserId == auth.userInfo.id) {
+            setIscreator(true)
+          }
         } else {
           toast.ErrorNotify(workOrder.data.error);
         }
@@ -116,6 +121,10 @@ const WorkOrderPage = () => {
     setSelectedTask(task);
     setOpenSubmitModal(true);
   }
+  // open tasks modal  ******************************************
+  const openAiModal = () => {
+    setAnalyzeModal(true);
+  };
   // open forward modal  *****************************************
   const openForwardModal = () => {
     setForwardModal(true);
@@ -161,6 +170,7 @@ const WorkOrderPage = () => {
     setStartModal(false);
     setFinishModal(false);
     setReturnModal(false);
+    setAnalyzeModal(false);
   };
   // formData time ***********************************************
   const formatDateTime = (dateString: string) => {
@@ -169,16 +179,23 @@ const WorkOrderPage = () => {
       timeStyle: "short",
     }).format(new Date(dateString));
   };
+  // Seen Workorder ************************************************
+  const seenWorkOrder = async () => {
+    if (assignmentId) {
+      await WorkOrderAssignmentSeenApi(token, assignmentId);
+    }
+  }
   // USE EFFECT *****************************************************
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - مشاهده درخواست ',
-        description: ' مشاهده درخواست ',
+        title: 'Carex - WorkOrder Detail',
+        description: 'WorkOrder Detail Page',
       }),
     );
     getWorkOrder();
     getWorkflowOrder();
+    seenWorkOrder();
   }, []);
   // RETURN **********************************************************
   return (
@@ -194,7 +211,8 @@ const WorkOrderPage = () => {
                   sx={{
                     p: 3,
                     borderRadius: 2,
-                    background: "linear-gradient(135deg,#2a5298,#1d4675)",
+                    background:
+                      "linear-gradient(90deg, #3f3f8c 0%, #3f3f8c 100%)",
                     color: "#fff",
                   }}
                 >
@@ -203,13 +221,10 @@ const WorkOrderPage = () => {
                       <Typography variant="h5" fontWeight={700}>
                         {data?.title} {" / "} {data?.woNumber}
                       </Typography>
-                      <Typography variant="body2" sx={{ opacity: 0.8, pt: 0.8 }}>
-                        {data?.description}
-                      </Typography>
                     </Grid>
                     <Grid item>
                       <Chip
-                        label="بسته شده"
+                        label={data?.statusName}
                         sx={{ fontWeight: 600, ml: 15, color: 'white', border: 0.5, borderColor: 'white' }}
                       />
                     </Grid>
@@ -238,93 +253,122 @@ const WorkOrderPage = () => {
                           جزئیات دستورکار
                         </Typography>
                       </Box>
-
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        {permissions.includes('WorkOrders.userWorkOrderForward') && (
-                          <Button
-                            variant="contained"
-                            size="small"
-                            sx={{
-                              borderRadius: 1.5,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              backgroundColor: '#d15c0d',
-                              '&:hover': {
-                                backgroundColor: '#d15c0d',
-                              }
-                            }}
-                            startIcon={<IconForward />}
-                            onClick={() => openForwardModal()}
-                          >
-                            ارجاع
-                          </Button>)}
-                        {permissions.includes('WorkOrders.userWorkOrderAssign') && (
-                          <Button
-                            variant="contained"
-                            size="small"
-                            sx={{
-                              borderRadius: 1.5,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              backgroundColor: '#0d93d1',
-                              '&:hover': {
-                                backgroundColor: '#0d93d1',
-                              }
-                            }}
-                            startIcon={<IconAssign />}
-                            onClick={() => openAssignModal()}
-                          >
-                            تعیین مجری
-                          </Button>
-                        )}
-                        {permissions.includes('WorkOrders.userWorkOrderStart') && (
-                          <Button
-                            variant="contained"
-                            size="small"
-                            sx={{
-                              borderRadius: 1.5,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              backgroundColor: '#078540',
-                              '&:hover': {
-                                backgroundColor: '#078540',
-                              }
-                            }}
-                            onClick={() =>
-                              data?.statusName === "Pending"
-                                ? openStartModal()
-                                : data?.statusName === "InProgress"
-                                  ? openFinishModal()
-                                  : {}
-                            }
-                            startIcon={data?.statusName === "Pending" ? <IconStart /> : data?.statusName === "InProgress" ? <IconFinish /> : <></>}
-                          >
-                            {data?.statusName === "Pending" ? "شروع فرآیند" : data?.statusName === "InProgress" ? "تکمیل کار" : "..."}
-
-                          </Button>
-                        )}
-                        {permissions.includes('WorkOrders.userWorkOrderReturnToParent') && (
-                          <Button
-                            variant="contained"
-                            size="small"
-                            sx={{
-                              borderRadius: 1.5,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              backgroundColor: '#af2d2d',
-                              '&:hover': {
+                      {!iscreator ? (
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                          {permissions.includes('WorkOrders.userWorkOrderAssign') && (
+                            <Button
+                              variant="contained"
+                              size="small"
+                              sx={{
+                                borderRadius: 1.5,
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                backgroundColor: '#e67e09',
+                                '&:hover': {
+                                  backgroundColor: '#e67e09',
+                                }
+                              }}
+                              startIcon={<IconAiAnalize />}
+                              onClick={() => openAiModal()}
+                            >
+                              تحلیل هوشمند
+                            </Button>
+                          )}
+                          {permissions.includes('WorkOrders.userWorkOrderForward') && (
+                            <Button
+                              variant="contained"
+                              size="small"
+                              sx={{
+                                borderRadius: 1.5,
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                backgroundColor: '#0dbad1',
+                                '&:hover': {
+                                  backgroundColor: '#0dbad1',
+                                }
+                              }}
+                              startIcon={<IconForward />}
+                              onClick={() => openForwardModal()}
+                            >
+                              ارجاع
+                            </Button>)}
+                          {permissions.includes('WorkOrders.userWorkOrderStart') &&
+                            (data?.statusName === "Pending" ||
+                              data?.statusName === "InProgress") && (
+                              <Button
+                                variant="contained"
+                                size="small"
+                                sx={{
+                                  borderRadius: 1.5,
+                                  textTransform: 'none',
+                                  fontWeight: 600,
+                                  backgroundColor: '#078540',
+                                  '&:hover': {
+                                    backgroundColor: '#078540',
+                                  }
+                                }}
+                                onClick={() =>
+                                  data?.statusName === "Pending"
+                                    ? openStartModal()
+                                    : openFinishModal()
+                                }
+                                startIcon={
+                                  data?.statusName === "Pending"
+                                    ? <IconStart />
+                                    : <IconFinish />
+                                }
+                              >
+                                {data?.statusName === "Pending"
+                                  ? "شروع فرآیند"
+                                  : "تکمیل کار"}
+                              </Button>
+                            )}
+                          {permissions.includes('WorkOrders.userWorkOrderReturnToParent') && (
+                            <Button
+                              variant="contained"
+                              size="small"
+                              sx={{
+                                borderRadius: 1.5,
+                                textTransform: 'none',
+                                fontWeight: 600,
                                 backgroundColor: '#af2d2d',
-                              }
-                            }}
-                            onClick={() => openReturnModal()}
-                            startIcon={<IconReturn />}
-                          >
-                            رد درخواست
-                          </Button>
-                        )}
-                      </Box>
+                                '&:hover': {
+                                  backgroundColor: '#af2d2d',
+                                }
+                              }}
+                              onClick={() => openReturnModal()}
+                              startIcon={<IconReturn />}
+                            >
+                              رد درخواست
+                            </Button>
+                          )}
+                        </Box>
+                      ) : (<></>)}
                     </Box>
                     {/* Content - Infoboxes */}
+                    <Grid item xs={12} sm={6} md={12} >
+                      <Box sx={{ display: "flex", flexDirection: "column", mb: 2 }}>
+                        <Typography
+                          sx={{
+                            fontSize: 12,
+                            color: "text.secondary",
+                            mb: 0.5,
+                          }}
+                        >
+                          توضیحات :
+                        </Typography>
+
+                        <Typography
+                          sx={{
+                            fontSize: 14,
+                            fontWeight: 700,
+                            color: "text.primary",
+                          }}
+                        >
+                          {data?.description || "—"}
+                        </Typography>
+                      </Box>
+                    </Grid>
                     <Grid container spacing={2}>
                       {[
                         { label: "تجهیز", value: data?.asset?.name },
@@ -363,132 +407,133 @@ const WorkOrderPage = () => {
                       ))}
                     </Grid>
                   </Box>
-                  {permissions.includes('WorkOrderTasks.userWorkOrderTaskList') &&
+                  {data?.assignedByUserId !== auth?.userInfo?.id &&
+                    permissions.includes('WorkOrderTasks.userWorkOrderTaskList') &&
                     tasks && tasks.map((task) => (
-                    <Box sx={{ py: 3, px: 2 }}>
-                      {/* Header */}
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1.5,
-                          mb: 3,
-                          pb: 2, // فاصله از خط جداکننده
-                          borderBottom: "1px solid #e0e0e0", // خط جداکننده ظریف
-                        }}
-                      >
-                        <EventAvailableRounded sx={{ color: "#1d4675", fontSize: 20 }} />
-                        <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
-                          لیست وظایف
-                        </Typography>
-                      </Box>
-                      {/* Content - Infoboxes */}
-                      <Grid item xs={12} md={12}>
-                        {/* CARD: ASSET INFO */}
-
-                        <Card
+                      <Box sx={{ py: 3, px: 2 }}>
+                        {/* Header */}
+                        <Box
                           sx={{
-                            mb: 2,
-                            borderRadius: 3,
-                            boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-                            p: 2,
-                            transition: "0.25s",
-                            "&:hover": { boxShadow: "0 6px 22px rgba(0,0,0,0.12)" },
-                            background: "#fff",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1.5,
+                            mb: 3,
+                            pb: 2,
+                            borderBottom: "1px solid #e0e0e0",
                           }}
                         >
-                          <CardContent sx={{ p: "0 !important" }}>
-                            {/* Header */}
-                            <Box display="flex" alignItems="center" mb={2}>
-                              {task.taskStatusCode === "InProgress" ? (
-                                <Autorenew
-                                  color="info"
-                                  sx={{ fontSize: 24, mr: 1.5, animation: "spin 2s linear infinite" }}
-                                />
-                              ) : task.taskStatusCode === "Done" ? (
-                                <CheckCircleRounded color="success" sx={{ fontSize: 24, mr: 1.5 }} />
-                              ) : (
-                                <DoNotDisturbOnRounded color="error" sx={{ fontSize: 24, mr: 1.5 }} />
-                              )}
-                              <Typography
-                                sx={{
-                                  fontSize: 14,
-                                  fontWeight: 500,
-                                  color: "text.dark",
-                                }}
-                              >
-                                {task.templateName || "—"}
-                              </Typography>
-                            </Box>
+                          <EventAvailableRounded sx={{ color: "#1d4675", fontSize: 20 }} />
+                          <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
+                            لیست وظایف
+                          </Typography>
+                        </Box>
+                        {/* Content - Infoboxes */}
+                        <Grid item xs={12} md={12}>
+                          {/* CARD: ASSET INFO */}
 
-                            {/* Body */}
-                            <Grid container spacing={2}>
-                              <Grid item xs={12} sm={8}>
-                                <Typography variant="body1" sx={{ lineHeight: 1, ml: 1 }}>
-                                  {data.description || "—"}
+                          <Card
+                            sx={{
+                              mb: 2,
+                              borderRadius: 3,
+                              boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+                              p: 2,
+                              transition: "0.25s",
+                              "&:hover": { boxShadow: "0 6px 22px rgba(0,0,0,0.12)" },
+                              background: "#fff",
+                            }}
+                          >
+                            <CardContent sx={{ p: "0 !important" }}>
+                              {/* Header */}
+                              <Box display="flex" alignItems="center" mb={2}>
+                                {task.taskStatusCode === "InProgress" ? (
+                                  <Autorenew
+                                    color="info"
+                                    sx={{ fontSize: 24, mr: 1.5, animation: "spin 2s linear infinite" }}
+                                  />
+                                ) : task.taskStatusCode === "Done" ? (
+                                  <CheckCircleRounded color="success" sx={{ fontSize: 24, mr: 1.5 }} />
+                                ) : (
+                                  <DoNotDisturbOnRounded color="error" sx={{ fontSize: 24, mr: 1.5 }} />
+                                )}
+                                <Typography
+                                  sx={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                    color: "text.dark",
+                                  }}
+                                >
+                                  {task.templateName || "—"}
                                 </Typography>
-                              </Grid>
+                              </Box>
 
-                              {/* Actions */}
-                              <Grid
-                                item
-                                xs={12}
-                                sm={4}
-                                display="flex"
-                                justifyContent="flex-end"
-                                alignItems="flex-end"
-                                gap={1.5}
-                              >
-                                <Button
-                                  size="small"
-                                  color="success"
-                                  variant="contained"
-                                  startIcon={<CheckRounded />}
-                                  onClick={() => openSubmitTaskModal(task)}
-                                  sx={{
-                                    minWidth: 95,
-                                    borderRadius: 2,
-                                    textTransform: "none",
-                                    fontWeight: 500,
-                                  }}
-                                  disabled={task.taskStatusCode === "InProgress" ? false : true}
+                              {/* Body */}
+                              <Grid container spacing={2}>
+                                <Grid item xs={12} sm={8}>
+                                  <Typography variant="body1" sx={{ lineHeight: 1, ml: 1 }}>
+                                    {data.description || "—"}
+                                  </Typography>
+                                </Grid>
+
+                                {/* Actions */}
+                                <Grid
+                                  item
+                                  xs={12}
+                                  sm={4}
+                                  display="flex"
+                                  justifyContent="flex-end"
+                                  alignItems="flex-end"
+                                  gap={1.5}
                                 >
-                                  تایید
-                                </Button>
+                                  <Button
+                                    size="small"
+                                    color="success"
+                                    variant="contained"
+                                    startIcon={<CheckRounded />}
+                                    onClick={() => openSubmitTaskModal(task)}
+                                    sx={{
+                                      minWidth: 95,
+                                      borderRadius: 2,
+                                      textTransform: "none",
+                                      fontWeight: 500,
+                                    }}
+                                    disabled={task.taskStatusCode === "InProgress" ? false : true}
+                                  >
+                                    تایید
+                                  </Button>
 
-                                <Button
-                                  size="small"
-                                  color="warning"
-                                  variant="contained"
-                                  startIcon={<BlockRounded />}
-                                  onClick={() => handleSkippedTask(task)}
-                                  sx={{
-                                    minWidth: 95,
-                                    borderRadius: 2,
-                                    textTransform: "none",
-                                    fontWeight: 500,
-                                  }}
-                                  disabled={task.taskStatusCode === "InProgress" ? false : true}
-                                >
-                                  رد
-                                </Button>
+                                  <Button
+                                    size="small"
+                                    color="warning"
+                                    variant="contained"
+                                    startIcon={<BlockRounded />}
+                                    onClick={() => handleSkippedTask(task)}
+                                    sx={{
+                                      minWidth: 95,
+                                      borderRadius: 2,
+                                      textTransform: "none",
+                                      fontWeight: 500,
+                                    }}
+                                    disabled={task.taskStatusCode === "InProgress" ? false : true}
+                                  >
+                                    رد
+                                  </Button>
+                                </Grid>
                               </Grid>
-                            </Grid>
-                          </CardContent>
+                            </CardContent>
 
-                          {/* Animation Keyframes */}
-                          <style>
-                            {`
+                            {/* Animation Keyframes */}
+                            <style>
+                              {`
                   @keyframes spin {
                     0% { transform: rotate(0deg); }
                     100% { transform: rotate(360deg); }
                   }
                 `}
-                          </style>
-                        </Card>
-                      </Grid>
-                    </Box>
-                  ))}
+                            </style>
+                          </Card>
+                        </Grid>
+                      </Box>
+                    ))}
                   {permissions.includes('WorkOrderAssignments.userWorkOrderAssignmentGetWorkflowById') &&
                     workflow && workflow.length > 0 ? (
                     <Box sx={{ py: 3, px: 2 }}>
@@ -557,13 +602,6 @@ const WorkOrderPage = () => {
           openModal={forwardModal}
           setOpenModal={closeModals}
         />
-        <AssignWorkOrderModal
-          list={getWorkOrder}
-          token={token}
-          id={id}
-          openModal={assignModal}
-          setOpenModal={closeModals}
-        />
         <StartWorkOrderModal
           list={getWorkOrder}
           token={token}
@@ -583,6 +621,13 @@ const WorkOrderPage = () => {
           token={token}
           id={id}
           openModal={returnModal}
+          setOpenModal={closeModals}
+        />
+        <AnalizeWorkOrderModal
+          list={getWorkOrder}
+          token={token}
+          id={id}
+          openModal={analizeModal}
           setOpenModal={closeModals}
         />
       </div>

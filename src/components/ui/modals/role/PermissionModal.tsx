@@ -174,7 +174,7 @@ const PermissionModal = (props) => {
                       </Grid>
                       <Grid item xs={2} md={2} className="mb-3">
                         <Switch
-                          defaultChecked={!!roleRoutes.find(e => e.code === route.code)}
+                          defaultChecked={!!roleRoutes.find(e => e.id === route.id)}
                           onChange={(e) => handleStatusChange(e.target.checked, route.id)}
                           inputProps={{ 'aria-label': 'controlled' }}
                         />

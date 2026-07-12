@@ -24,7 +24,6 @@ import IconInfo from '../../ui/icon/IconInfoCircle';
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
 import CreateWorkOrderModal from '../../ui/modals/workOrder/CreateWorkOrderModal';
-import DetailWorkOrderModal from '../../ui/modals/workOrder/DetailWorkOrderModal';
 import DeleteWorkOrderModal from '../../ui/modals/workOrder/DeleteWorkOrderModal';
 import CloseWorkOrderModal from '../../ui/modals/workOrder/CloseWorkOrderModal';
 // OTHER *******************************************************
@@ -45,7 +44,12 @@ const columns = [
   {
     accessorKey: 'title',
     header: 'عنوان درخواست',
-    size: 200,
+    size: 120,
+  },
+  {
+    accessorKey: 'priority',
+    header: 'الویت',
+    size: 60,
   },
   {
     accessorKey: 'department',
@@ -65,7 +69,7 @@ const columns = [
   {
     accessorKey: 'option',
     header: 'عملیات',
-    size: 50,
+    size: 120,
   },
 ];
 
@@ -83,7 +87,6 @@ const WorkOrderList = () => {
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
   const [modal, setModal] = React.useState(false);
-  const [infoModal, setInfoModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [archiveModal, setArchiveModal] = React.useState(false);
   // QUERY *********************************************************
@@ -103,17 +106,11 @@ const WorkOrderList = () => {
     setSelectedWorkOrderId(id);
     setArchiveModal(true);
   };
-  // open info modal  *****************************************
-  const openInfoModal = (id: string) => {
-    setSelectedWorkOrderId(id);
-    setInfoModal(true);
-  };
   // close modal ****************************************************
   const closeModals = () => {
     setSelectedWorkOrderId(null);
     setArchiveModal(false);
     setDeleteModal(false);
-    setInfoModal(false);
     setModal(false);
   };
   // BUtton list Option ********************************
@@ -132,7 +129,8 @@ const WorkOrderList = () => {
       icon: <IconClose />,
       color: "#4533b1",
       action: (item) => openCloseModal(item.workOrderId),
-      visible: (item) => ["Completed", "Rejected"].includes(item?.statusName),
+      // visible: (item) => ["Completed", "Rejected"].includes(item?.statusName),
+      visible: (item) => item?.statusName === "New",
     },
     permissions.includes('WorkOrders.userWorkOrderUpdate') && {
       title: "ویرایش",
@@ -175,6 +173,7 @@ const WorkOrderList = () => {
         return {
           id: index + 1,
           title: item.title || "-",
+          priority: item.priorityCode,
           department: item?.departmentName,
           statusName: (
             <span className={`badge px-2 py-1 rounded shadow-sm ${style?.class || "bg-dark text-white"}`}>
@@ -236,115 +235,144 @@ const WorkOrderList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - مدیریت درخواست ها',
-        description: ' مدیریت درخواست ها',
+        title: 'Carex - WorkOrders',
+        description: 'WorkOrders Manage',
       }),
     );
     getWorkOrderList();
   }, []);
   // RETURN **********************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت درخواست ها </h3></div>
-                <div className="col-6 text-left">
-                  {permissions.includes('WorkOrders.userWorkOrderCreate') &&
-                    <Button
-                      onClick={() => {
-                        setModal(true);
-                      }}
-                      sx={{ my: 1, mb: 0, backgroundColor: '#2a5298' }}
-                      color="info"
-                      variant="contained"
-                      disableElevation
-                      endIcon={<AddCircleOutlineIcon />}
-                    >
-                      درخواست جدید
-                    </Button>
-                  }
-                </div>
-                <CloseWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={archiveModal}
-                  setOpenModal={closeModals}
-                />
-                <CreateWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={modal}
-                  setOpenModal={closeModals}
-                />
-                <DetailWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={infoModal}
-                  setOpenModal={closeModals}
-                />
-                <DeleteWorkOrderModal
-                  list={getWorkOrderList}
-                  token={token}
-                  id={selectedWorkOrderId}
-                  openModal={deleteModal}
-                  setOpenModal={closeModals}
-                />
-              </div>
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      <Box
+        sx={{
+          width: "100%",
+          borderRadius: 3,
+          border: "1px solid rgba(17,24,68,0.08)",
+          backgroundColor: "rgba(255, 255, 255, 0.438)",
+          backdropFilter: "blur(0px)",
+          boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+          p: 2,
+        }}
+      >
+        {isLoaded ? (
+          <>
+            {/* HEADER */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 2,
+                mb: 2,
+              }}
+            >
+              <Box>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: 18,
+                    fontWeight: 700,
+                    color: "#111844",
+                  }}
+                >
+                  مدیریت درخواست‌ها
+                </h3>
+              </Box>
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
+              {permissions.includes("WorkOrders.userWorkOrderCreate") && (
+                <Button
+                  onClick={() => setModal(true)}
+                  variant="contained"
+                  endIcon={<AddCircleOutlineIcon />}
+                  sx={{
+                    backgroundColor: "#36ADA3",
+                    borderRadius: 2,
+                    textTransform: "none",
+                    px: 2,
+                    "&:hover": {
+                      backgroundColor: "#007979",
+                    },
+                  }}
+                >
+                  درخواست جدید
+                </Button>
+              )}
+            </Box>
 
-        </div>
-      </div>
+            {/* TABLE */}
+            <Box sx={{ overflowX: "auto" }}>
+              <NewDataGrid
+                init={{
+                  data,
+                  columns,
+                  header,
+                }}
+              />
+            </Box>
+
+            {/* MODALS */}
+            <CloseWorkOrderModal
+              list={getWorkOrderList}
+              token={token}
+              id={selectedWorkOrderId}
+              openModal={archiveModal}
+              setOpenModal={closeModals}
+            />
+
+            <CreateWorkOrderModal
+              list={getWorkOrderList}
+              token={token}
+              id={selectedWorkOrderId}
+              openModal={modal}
+              setOpenModal={closeModals}
+            />
+
+            <DeleteWorkOrderModal
+              list={getWorkOrderList}
+              token={token}
+              id={selectedWorkOrderId}
+              openModal={deleteModal}
+              setOpenModal={closeModals}
+            />
+          </>
+        ) : (
+          <>
+            {/* HEADER SKELETON */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 2,
+                mb: 2,
+              }}
+            >
+              <Skeleton
+                animation="wave"
+                variant="rounded"
+                width="25%"
+                height={40}
+              />
+
+              <Skeleton
+                animation="wave"
+                variant="rounded"
+                width={140}
+                height={40}
+              />
+            </Box>
+
+            {/* TABLE SKELETON */}
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="100%"
+              height={650}
+            />
+          </>
+        )}
+      </Box>
     </Box>
   );
 };

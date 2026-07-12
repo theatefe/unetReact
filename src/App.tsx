@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from "react-router-dom";
 import { ToastContainer } from 'react-toastify';
 import { useSelector, useDispatch } from 'react-redux';
 import Cookies from 'js-cookie';
@@ -22,9 +23,11 @@ import { RootState } from './components/redux/reducers';
 import { startSignalRConnection, stopSignalRConnection } from "./components/helpers/signalR";
 // TOAST ************************************************
 import * as toast from './components/ui/Toast';
+import i18n from './i18n';
 
 function App() {
   // REDUX-HOOK ***************************************
+    const navigate = useNavigate();
   const { metaData } = useSelector((state: RootState) => state.page);
   const { auth } = useSelector((state: RootState) => state.userAuth);
   // STATE *************************************************
@@ -39,7 +42,6 @@ function App() {
     // کنترل توکن کاربر
     const userToken = Cookies.get('user');
     const refreshToken = Cookies.get('refreshToken');
-    const userInfo = Cookies.get('userInfo');
     if (userToken && userToken !== 'undefined') {
       const result = await GetAuthRefresh(userToken, refreshToken);
       if (result.status === 200) {
@@ -49,7 +51,7 @@ function App() {
           setAuth({
             token: userToken,
             refreshToken: result.data.refreshToken,
-            userInfo: userInfo,
+            userInfo: result.data.userInfo,
             permissions: result.data.permissions,
             isAuthenticated: true,
           }),
@@ -67,15 +69,15 @@ function App() {
         );
       }
     }
+    navigate('/login');
     setChecked(true);
   };
   // GET INBOX COUNT *************************************
   const getInboxCount = async () => {
     if (token) {
       const result = await GetWorkOrderInbox(token);
-      const newCount = (result.data.filter((item) => item.workOrderStatusName === 'New'));
-      console.log(newCount.length);
-      dispatch(setSignal(newCount.length))
+      const unseen = (result.data.filter((item) => item.isSeen === false));
+      dispatch(setSignal(unseen.length))
     }
   }
   // UseEffect *******************************************
@@ -107,7 +109,7 @@ function App() {
       <DocumentMeta {...metaData}>
         <Loading />
         <ScrollTop>{checked ? <AppRoutes /> : null}</ScrollTop>
-        <ToastContainer className="text-right" />
+        <ToastContainer/>
       </DocumentMeta>
     </ErrorBoundary>
   );

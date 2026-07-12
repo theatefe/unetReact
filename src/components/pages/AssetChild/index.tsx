@@ -54,7 +54,7 @@ const columns = [
   {
     accessorKey: 'name',
     header: 'عنوان',
-    size: 60,
+    size: 200,
   },
   {
     accessorKey: 'location',
@@ -66,11 +66,11 @@ const columns = [
     header: 'وضعیت تجهیز',
     size: 60,
   },
-  {
-    accessorKey: 'date',
-    header: 'تاریخ ثبت',
-    size: 120,
-  },
+  // {
+  //   accessorKey: 'date',
+  //   header: 'تاریخ ثبت',
+  //   size: 120,
+  // },
   {
     accessorKey: 'option',
     header: 'عملیات',
@@ -159,7 +159,7 @@ const AssetChildList = () => {
         id: index + 1,
         category: item.assetCategory?.assetCategoryName,
         name: <Tooltip title={'کد تجهیز: ' + item.assetCode} arrow>
-          <span style={{ backgroundColor: '#15418de6' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
+          <span style={{ backgroundColor: '#CBF1F5' }} className='fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
             {item.name}
           </span>
         </Tooltip>,
@@ -235,8 +235,8 @@ const AssetChildList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - تجهیزات',
-        description: 'مدیریت تجهیزات',
+        title: 'Carex - Assets',
+        description: 'Assets Manage',
       }),
     );
     getAssetCat();
@@ -244,94 +244,138 @@ const AssetChildList = () => {
   }, []);
   // RETURN **********************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت تجهیزات {`${assetCat && assetCat?.name}`}</h3></div>
-                <div className="col-6 text-left">
-                  {permissions.includes('"Asset.userAssetCreate') &&
-                    <Button
-                      onClick={() => {
-                        setModal(true);
-                      }}
-                      sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
-                      color="info"
-                      variant="contained"
-                      disableElevation
-                      endIcon={<AddCircleOutlineIcon />}
-                    >
-                      ثبت تجهیز جدید
-                    </Button>
-                  }
-                </div>
-                <CreateAssetModal
-                  list={getAssetsList}
-                  token={token}
-                  id={selectedCatId}
-                  openModal={modal}
-                  setOpenModal={closeModal}
-                  assetList={assetList}
-                />
-                <DeleteAssetModal
-                  list={getAssetsList}
-                  token={token}
-                  id={selectedCatId}
-                  openModal={deleteModal}
-                  setOpenModal={closeModal}
-                />
-              </div>
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      {isLoaded ? (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255, 255, 255, 0.438)",
+            backdropFilter: "blur(0px)",
+            boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+            p: 2,
+          }}
+        >
+          {/* HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            {/* TITLE */}
+            <Box>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#111844",
+                }}
+              >
+                مدیریت تجهیزات {assetCat?.name}
+              </h3>
+            </Box>
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
+            {/* ACTION */}
+            {permissions.includes("Asset.userAssetCreate") && (
+              <Button
+                onClick={() => setModal(true)}
+                variant="contained"
+                endIcon={<AddCircleOutlineIcon />}
+                sx={{
+                  backgroundColor: "#36ADA3",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  px: 2,
 
-        </div>
-      </div>
+                  "&:hover": {
+                    backgroundColor: "#007979",
+                  },
+                }}
+              >
+                ثبت تجهیز جدید
+              </Button>
+            )}
+          </Box>
+
+          {/* TABLE */}
+          <Box sx={{ overflowX: "auto" }}>
+            <NewDataGrid
+              init={{
+                data,
+                columns,
+                header,
+              }}
+            />
+          </Box>
+
+          {/* MODALS */}
+          <CreateAssetModal
+            list={getAssetsList}
+            token={token}
+            id={selectedCatId}
+            openModal={modal}
+            setOpenModal={closeModal}
+            assetList={assetList}
+          />
+
+          <DeleteAssetModal
+            list={getAssetsList}
+            token={token}
+            id={selectedCatId}
+            openModal={deleteModal}
+            setOpenModal={closeModal}
+          />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255,255,255,0.7)",
+            p: 2,
+          }}
+        >
+          {/* HEADER SKELETON */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="25%"
+              height={40}
+            />
+
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={140}
+              height={40}
+            />
+          </Box>
+
+          {/* TABLE SKELETON */}
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width="100%"
+            height={650}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

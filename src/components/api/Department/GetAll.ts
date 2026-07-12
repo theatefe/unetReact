@@ -4,6 +4,7 @@ const GetAllDepartment = async (token: string) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

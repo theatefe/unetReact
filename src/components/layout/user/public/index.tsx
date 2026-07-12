@@ -1,6 +1,6 @@
 // @ts-nocheck
-import React from 'react';
-import { styled, createTheme, ThemeProvider } from '@mui/material/styles';
+import React, { useMemo } from 'react';
+import { styled, createTheme, ThemeProvider, alpha } from '@mui/material/styles';
 import { Outlet, useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import { useSelector, useDispatch } from 'react-redux';
@@ -30,6 +30,13 @@ import LoadingButton from "@mui/lab/LoadingButton";
 import SendIcon from "@mui/icons-material/Send";
 import Button from "@mui/material/Button";
 import CancelIcon from "@mui/icons-material/Cancel";
+import LanguageIcon from "@mui/icons-material/Language";
+import { useTranslation } from "react-i18next";
+import {
+  ListItemIcon,
+  ListItemText,
+} from "@mui/material";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 // import Badge from "@mui/material/Badge";
 import Container from '@mui/material/Container';
 // import Link from "@mui/material/Link";
@@ -38,6 +45,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 // import NotificationsIcon from "@mui/icons-material/Notifications";
 import TopNav from './TopNav';
+import AppBar from './AppBar';
 import MobileMenu from './MobileMenu';
 import Footer from '../../common/Footer';
 import HeaderMobile from '../../common/HeaderMobile';
@@ -51,96 +59,133 @@ import { RootState } from '../../../redux/reducers';
 import PageSize from '../../../helpers/PageSize';
 // import APIs
 import LogOutApi from '../../../api/LogOut';
-import UpdatePasswordApi from '../../../api/UpdatePassword';
+import UpdatePasswordApi from '../../../api/ChangePassword';
 // images
 import logo from '../../../../assets/image/logo.png';
+// component translate
+import { rtlCache } from "../../../../theme/rtlCache";
+import { ltrCache } from "../../../../theme/ltrCache";
+import { getTheme } from "../../../../theme/theme";
+import { Padding } from '@mui/icons-material';
 
-const drawerWidth = 240;
+const drawerWidth = 220;
+const collapsedWidth = 10;
 
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  transition: theme.transitions.create(['width', 'margin'], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    marginLeft: drawerWidth,
-    width: `calc(100% - ${drawerWidth}px)`,
-    transition: theme.transitions.create(['width', 'margin'], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}));
 const Drawer = styled(MuiDrawer, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({ theme, open }) => ({
-  '& .MuiDrawer-paper': {
-    anchor: 'left',
-    whiteSpace: 'nowrap',
-    width: drawerWidth,
-    transition: theme.transitions.create('width', {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-    boxSizing: 'border-box',
-    ...(!open && {
-      overflowX: 'hidden',
-      transition: theme.transitions.create('width', {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.leavingScreen,
-      }),
-      width: theme.spacing(7),
-      [theme.breakpoints.up('sm')]: {
-        width: theme.spacing(9),
-      },
+  shouldForwardProp: (prop) => prop !== "open" && prop !== "isRTL",
+})(({ theme, open, isRTL }) => ({
+  width: open ? drawerWidth : collapsedWidth,
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+
+  "& .MuiDrawer-paper": {
+    width: open ? drawerWidth : collapsedWidth,
+
+    background: `
+      linear-gradient(
+        180deg,
+        #2c2c5c 0%,
+        #3f3f8c 45%,
+        #4c52b2 100%
+      )
+    `,
+
+    color: "#fff",
+
+    border: "none",
+
+    borderRadius: isRTL
+      ? "24px 0 0 24px"
+      : "0 24px 24px 0",
+
+    margin: "12px",
+
+    height: "calc(100vh - 24px)",
+
+    overflowX: "hidden",
+
+    boxShadow: `
+      0 10px 35px rgba(15,23,42,.25),
+      inset 0 1px 0 rgba(255,255,255,.05)
+    `,
+
+    transition: theme.transitions.create("width", {
+      duration: 250,
     }),
   },
 }));
+
+const SidebarHeader = styled(Box)(() => ({
+  position: "relative",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "18px 12px 14px",
+  minHeight: 110,
+
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    width: 92,
+    height: 92,
+    borderRadius: "50%",
+    border: "2px solid rgba(255,255,255,0.18)",
+    borderTopColor: "rgba(255,255,255,0.95)",
+    borderLeftColor: "rgba(255,255,255,0.35)",
+    borderRightColor: "rgba(255,255,255,0.35)",
+    borderBottomColor: "rgba(255,255,255,0.95)",
+    boxShadow: "0 0 18px rgba(255,255,255,0.28)",
+    filter: "drop-shadow(0 0 10px rgba(255,255,255,0.18))",
+    transform: "rotate(-20deg)",
+  },
+}));
+
+const LogoCircle = styled(Box)(() => ({
+  position: "relative",
+  width: 75,
+  height: 75,
+  borderRadius: "50%",
+  display: "grid",
+  placeItems: "center",
+  background: "rgba(255, 255, 255, 0.973)",
+  border: "1px solid rgba(255,255,255,0.24)",
+  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 25px rgba(0,0,0,0.25)",
+  backdropFilter: "blur(8px)",
+  zIndex: 1,
+
+  "& img": {
+    width: 55,
+    height: 55,
+    objectFit: "contain",
+  },
+}));
 const ContainerMain = styled(Container, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({ open }) => ({
-  marginLeft: 0,
-  minWidth: `calc(100% - 0px)`,
+  shouldForwardProp: (prop) => prop !== "open",
+})(({ theme, open }) => ({
+  minWidth: "100%",
+  minHeight: "100vh",
+  backgroundColor: "#F8FAFC",
+  boxSizing: "border-box",
+  maxWidth: "100% !important",
+  paddingLeft: 0,
+  paddingRight: 0,
   ...(open && {
     minWidth: `calc(100% - ${drawerWidth}px)`,
-    marginLeft: drawerWidth,
+
+    ...(theme.direction === "rtl"
+      ? { marginRight: `${drawerWidth}px` }
+      : { marginLeft: `${drawerWidth}px` }),
   }),
 }));
-const theme = createTheme({
-  direction: 'rtl', // Both here and <body dir="rtl">
-});
-// Create rtl cache
-const cacheRtl = createCache({
-  key: 'muirtl',
-  stylisPlugins: [prefixer, rtlPlugin],
-});
-
-// import Header from "../../common/Header";
-
-// style *********
-const style = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  width: 400,
-  bgcolor: "background.paper",
-  border: "1px solid #080808",
-  borderRadius: 1,
-  boxShadow: 24,
-  p: 4,
-};
 
 function PublicLayout() {
   const navigate = useNavigate();
-
-  // const { height, width } = PageSize();
+  const { i18n } = useTranslation();
+  const isRTL = i18n.language === "fa";
   const { width } = PageSize();
   // redux hooks
   const { auth } = useSelector((state: RootState) => state.userAuth);
+  const userInfo = auth?.userInfo;
   const token = auth.token;
   const dispatch = useDispatch();
   const [open, setOpen] = React.useState(true);
@@ -152,7 +197,7 @@ function PublicLayout() {
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
   // update password
-  const handleOpenModal = () => setOpenModal(true);
+  const handleOpenModal = () => { setOpenModal(true); handleMenuClose() }
   const handleCloseModal = () => {
     setOpenModal(false);
   };
@@ -175,7 +220,7 @@ function PublicLayout() {
       navigate('/');
     }
   };
-  // use effect ********************************************
+  // useEffect ********************************************
   React.useEffect(() => {
     width < 768 ? setMobileView(true) : setMobileView(false);
   }, [width]);
@@ -195,7 +240,13 @@ function PublicLayout() {
                 <div className="row">
                   <div className="col-sm-1 d-sm-block d-none"></div>
                   <div className="col-12 col-sm-10 mt-2 mb-5 pb-5" dir="rtl">
-                    <CacheProvider value={cacheRtl}>
+                    <CacheProvider
+                      value={
+                        i18n.language === "fa"
+                          ? cacheRtl
+                          : cacheLtr
+                      }
+                    >
                       <Outlet />
                     </CacheProvider>
                   </div>
@@ -208,128 +259,51 @@ function PublicLayout() {
         </>
       ) : (
         <div className="d-md-block d-none">
-          <CacheProvider value={cacheRtl}>
-            <ThemeProvider theme={theme}>
-              <div dir="rtl">
+          <CacheProvider value={isRTL ? rtlCache : ltrCache}>
+            <ThemeProvider theme={getTheme(i18n.language)}>
+              <div dir={isRTL ? "rtl" : "ltr"} style={{ backgroundColor: '#F8FAFC' }}>
                 <Box
                   sx={{
                     display: "flex",
-                    flexDirection: "row-reverse",
-                    textAlign: "right !important",
+                    backgroundColor: '#F8FAFC',
                   }}
                 >
                   <CssBaseline />
                   {/* نوار بالایی  بروزرسانی*/}
                   <AppBar
-                    className="fixed fixed-top"
                     open={open}
-                    sx={{
-                      background:
-                        "linear-gradient(140deg,#1e3c72 0%,#2a5298 50%,#4facfe 100%)",
-                    }}
-                  >
-                    <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
-
-                      {/* سمت چپ */}
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <IconButton onClick={toggleDrawer} color="inherit">
-                          {open ? <ChevronRightIcon /> : <MenuIcon />}
-                        </IconButton>
-
-                        <Typography variant="body1" sx={{ fontSize: "16px", fontWeight: "bold" }}>
-                          {/* {userInfo?.tenant?.name} */}
-                          اکسیرپویان
-                        </Typography>
-                      </Box>
-
-
-                      {/* سمت راست */}
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-
-                        <Box
-                          sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 1,
-                            px: 1,
-                            py: 0.5,
-                            borderRadius: "20px",
-                            transition: "0.2s",
-                            backgroundColor: "rgba(255, 255, 255, 0.082)",
-                          }}
-                        >
-                          <Avatar
-                            sx={{
-                              width: 34,
-                              height: 34,
-                              bgcolor: "#ffffff33",
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                            }}
-                          >
-                          </Avatar>
-
-                          <Typography
-                            variant="body1"
-                            sx={{
-                              fontSize: "15px",
-                              fontWeight: "bold",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {auth?.userInfo ? auth?.userInfo?.name + ' ' + auth?.userInfo?.family : 'کاربر سیستم'}
-                          </Typography>
-                        </Box>
-
-                        {/* دکمه خروج */}
-                        <Button
-                          variant="outlined"
-                          color="inherit"
-                          startIcon={<ExitToAppIcon />}
-                          onClick={logOut}
-                          sx={{
-                            fontSize: "14px",
-                            fontWeight: "bold",
-                            borderRadius: "20px",
-                            transition: "0.2s",
-                            backgroundColor: "rgba(255, 255, 255, 0.082)",
-                            color: "#fff",
-                            "&:hover": {
-                              backgroundColor: "rgba(199, 199, 199, 0.226)",
-                            },
-                          }}
-                        >
-                          خروج
-                        </Button>
-
-                      </Box>
-
-                    </Toolbar>
-                  </AppBar>
-
+                    toggleDrawer={toggleDrawer}
+                    anchorEl={anchorEl}
+                    handleMenuOpen={handleMenuOpen}
+                    handleMenuClose={handleMenuClose}
+                    handleOpenModal={handleOpenModal}
+                    logOut={logOut}
+                    userInfo={userInfo}
+                  />
                   {/* منو سمت چپ */}
                   <Drawer
                     variant="permanent"
-                    anchor="left"
+                    isRTL={isRTL}
+                    anchor={isRTL ? "right" : "left"}
                     className="menuBig"
                     sx={{
                       flexShrink: 0,
                       transition: "width 0.3s ease",
                       "& .MuiDrawer-paper": {
-                        width: open ? 240 : 0,
+                        width: open ? 210 : 0,
                         transition: "width 0.3s ease",
                         overflowX: "hidden",
                       },
                     }}
                   >
-                    {/* نام شرکت */}
-                    {open && (
-                      <div className=" text-center" style={{ "backgroundColor": "#1e3b72" }}>
-                        <img src={logo} width={132} alt="logo" />
-                      </div>
-                    )}
+                    <SidebarHeader>
+                      <LogoCircle>
+                        <img src={logo} alt="logo" />
+                      </LogoCircle>
+                    </SidebarHeader>
 
-                    <Divider />
+                    <Divider sx={{ borderColor: "rgba(255,255,255,0.12)" }} />
+
                     <TopNav Open={open} logOut={logOut} />
                   </Drawer>
 
@@ -337,19 +311,31 @@ function PublicLayout() {
                   <Box
                     component="main"
                     sx={{
-                      backgroundColor: "#fff",
+                      backgroundColor: "#F8FAFC",
                       flexGrow: 1,
                       height: "100vh",
+                      width: '100%',
+                      overflowY: "auto",
+                      mt: 1,
+                      pb: 2,
+                      // hide scrollbar
+                      scrollbarWidth: "none",
+                      msOverflowStyle: "none",
+
+                      "&::-webkit-scrollbar": {
+                        width: 0,
+                        display: "none",
+                      },
                     }}
                   >
-                    <ContainerMain open={open} theme={theme}>
-                      <div className="row justify-content-center dash-content mt-5 pt-5">
+                    <ContainerMain open={open} theme={getTheme(i18n.language)}>
+                      <div className="row justify-content-center dash-content mt-3 pt-5">
                         <Outlet />
                       </div>
                     </ContainerMain>
                   </Box>
                 </Box>
-                <ChangePasswordModal token={auth.token} openModal={openModal} setOpenModal={setOpenModal} />
+                <ChangePasswordModal token={auth.token} openModal={openModal} setOpenModal={setOpenModal} userInfo={userInfo} />
               </div>
             </ThemeProvider>
           </CacheProvider>

@@ -1,148 +1,221 @@
-import React from 'react';
-import Cookies from 'js-cookie';
-import { Link, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
 
-// MUI ******************************************************************
-import {
-  List,
-  ListItemButton,
-  ListItemText,
-  ListItemIcon,
-  Typography,
-  Badge,
-  Box,
-  Divider,
-} from "@mui/material";
-import { alpha } from "@mui/material/styles";
-//**************************************************************************/
-import MenuIcon from '@mui/icons-material/MenuOutlined';
-import CartablIcon from '@mui/icons-material/InboxOutlined';
-import DashboardIcon from '@mui/icons-material/DashboardOutlined';
-import WorkOrderIcon from '@mui/icons-material/AssignmentOutlined';
-import PmIcon from '@mui/icons-material/ScheduleOutlined';
-// import Modals
-import ChangePasswordModal from '../../../ui/modals/ChangePasswordModal';
-// import APIs
-import LogOutApi from '../../../api/LogOut';
-// redux seters
-import { RootState } from './../../../redux/reducers';
+// MUI
+import { Typography, Badge, Box, Stack } from "@mui/material";
+import { styled, alpha } from "@mui/material/styles";
 
+// Icons
+import MenuIcon from "@mui/icons-material/MenuOutlined";
+import CartablIcon from "@mui/icons-material/InboxOutlined";
+import DashboardIcon from "@mui/icons-material/DashboardOutlined";
+import WorkOrderIcon from "@mui/icons-material/AssignmentOutlined";
+import PmIcon from "@mui/icons-material/ScheduleOutlined";
+import AssetIcon from "@mui/icons-material/Devices";
 
-function TopNav(props) {
-  // redux hooks
+// Redux
+import { RootState } from "./../../../redux/reducers";
+
+interface NavItemProps {
+  active?: boolean;
+  collapsed?: boolean;
+}
+
+interface TopNavProps {
+  Open: boolean;
+}
+
+const NavItem = styled(Box, {
+  shouldForwardProp: (prop) => prop !== "active" && prop !== "collapsed",
+})<NavItemProps>(({ active, collapsed }) => ({
+  position: "relative",
+  display: "flex",
+  alignItems: "center",
+  // ✅ RTL FIX
+  direction: "rtl",
+  minHeight: 48,
+  padding: collapsed ? "10px 0" : "10px 5px",
+  borderRadius: 18,
+  cursor: "pointer",
+  transition: "all 0.22s ease",
+  overflow: "hidden",
+
+  color: active ? "#1A1953" : "rgba(255, 255, 255, 0.753)",
+
+  background: active ? "#F8FAFCeb" : "transparent",
+
+  border: active
+    ? `1px solid ${alpha("#fff", 0.14)}`
+    : "1px solid transparent",
+
+  boxShadow: active ? "0 8px 20px rgba(0,0,0,0.08)" : "none",
+
+  "&::before": active
+    ? {
+      content: '""',
+      position: "absolute",
+      right: 8,
+      top: "50%",
+      transform: "translateY(-50%)",
+      width: 4,
+      height: 34,
+      borderRadius: 999,
+      background: "#1A1953",
+    }
+    : {},
+
+  "&:hover": {
+    background: "#F8FAFC",
+    color: "#1A1953",
+    transform: collapsed ? "scale(1.03)" : "translateX(-2px)",
+    boxShadow: "0 10px 24px rgba(0,0,0,0.10)",
+  },
+}));
+
+const IconWrapper = styled(Box)(() => ({
+  width: 35,
+  height: 35,
+  borderRadius: 12,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flexShrink: 0,
+  transition: "all 0.22s ease",
+  "& .MuiSvgIcon-root": {
+    fontSize: 20,
+  },
+}));
+
+const Label = styled(Typography)(() => ({
+  fontSize: 14,
+  fontWeight: 600,
+  lineHeight: 1,
+  letterSpacing: "0.2px",
+  whiteSpace: "nowrap",
+}));
+
+function TopNav(props: TopNavProps) {
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const { signal } = useSelector((state: RootState) => state.signalSlice);
-  //const permissions = auth.userInfo.permissions;
-  const token = auth.token;
-  const location = useLocation();
-  const [openModal, setOpenModal] = React.useState(false);
-  const openMenu = props.Open;
-  const styleList = !openMenu
-    ? { alignItems: 'center', display: 'contents' }
-    : { alignItems: '', display: '' };
-  // selected Menu ********************************
-  const selectedMenu = (route) => {
-    return location.pathname === route ? `panel-link-row` : null;
-  };
-  // catch data **************************************************
 
-  React.useEffect(() => {
-  }, []);
+  const permissions = auth?.permissions?.global ?? [];
+  const location = useLocation();
+  const openMenu = props.Open;
+
+  const isActiveRoute = (route: string) => {
+    if (route === "/") return location.pathname === "/";
+    return location.pathname.startsWith(route);
+  };
+  // console.log(signal);
+  const menuItems = [
+    {
+      label: "داشبورد",
+      path: "/",
+      icon: <DashboardIcon />,
+      permission: "PmSchedules.userPmScheduleList",
+    },
+    {
+      label: "کارتابل من",
+      path: "/workOrderAssignments",
+      icon: <CartablIcon />,
+      badge: signal?.count,
+      permission: "WorkOrderAssignments.userWorkOrderAssignmentInbox",
+    },
+    {
+      label: "مدیریت درخواست کار",
+      path: "/workOrders",
+      icon: <WorkOrderIcon />,
+      permission: "WorkOrders.userWorkOrderList",
+    },
+    {
+      label: "برنامه پیشگیرانه",
+      path: "/pmSchedules",
+      icon: <PmIcon />,
+      permission: "PmSchedules.userPmScheduleList",
+    },
+    {
+      label: "تجهیزات",
+      path: "/assetsDepartment",
+      icon: <AssetIcon />,
+      permission: "Asset.userAssetList",
+    },
+    {
+      label: "تعاریف پایه",
+      path: "/main",
+      icon: <MenuIcon />,
+      permission: "PmSchedules.userPmScheduleList",
+    },
+  ];
+
   return (
-    <List
+    <Box
       sx={{
-        width: 260,
-        height: "100vh",
-        bgcolor: "#ffffff",
-        borderRight: "1px solid #f0f0f0",
-        px: 1.5,
+        px: 1.25,
         py: 1,
+        display: "flex",
+        flexDirection: "column",
+        gap: 0.5,
+
+        // ✅ GLOBAL RTL ALIGNMENT FIX
+        direction: "rtl",
       }}
     >
+      {menuItems.map((item) => {
+        if (!permissions.includes(item.permission)) return null;
 
-      {[
-        { label: "داشبورد", path: "/", icon: <DashboardIcon />,},
-        { label: "کارتابل من", path: "/workOrderAssignments", icon: <CartablIcon />, badge: signal?.count, permission: "WorkOrderAssignments.userWorkOrderAssignmentInbox" },
-        { label: "مدیریت درخواست کار", path: "/workOrders", icon: <WorkOrderIcon />, permission: "WorkOrders.userWorkOrderList" },
-        { label: "مدیریت برنامه پیشگیرانه", path: "/pmSchedules", icon: <PmIcon />, permission: "PmSchedules.userPmScheduleList"},
-        { label: "تعاریف پایه", path: "/main", icon: <MenuIcon /> },
-      ].map((item) => {
-        const active = selectedMenu(item.path);
+        const active = isActiveRoute(item.path);
 
         return (
-          <Link key={item.path} to={item.path} style={{ textDecoration: "none" }}>
-            <ListItemButton
-              sx={(theme) => ({
-                borderRadius: 2,
-                mb: 0.5,
-                px: 1,
-                py: 1.2,
-                color: active ? "#111827" : "#4b5563",
-                position: "relative",
-                transition: "all 0.2s ease",
-
-                ...(active && {
-                  bgcolor: alpha("#2563eb", 0.08),
-                  fontWeight: 600,
-                }),
-
-                "&:hover": {
-                  bgcolor: alpha("#2563eb", 0.05),
-                },
-
-                // indicator bar
-                "&::before": active
-                  ? {
-                    content: '""',
-                    position: "absolute",
-                    left: 0,
-                    top: "20%",
-                    height: "60%",
-                    width: 3,
-                    borderRadius: 4,
-                    backgroundColor: "#2563eb",
-                  }
-                  : {},
-              })}
-            >
-              <ListItemIcon
+          <Link
+            key={item.path}
+            to={item.path}
+            style={{ textDecoration: "none" }}
+          >
+            <NavItem active={active} collapsed={!openMenu}>
+              <Stack
+                direction="row"
+                alignItems="center"
                 sx={{
-                  minWidth: 36,
-                  color: active ? "#2a5298" : "#9ca3af",
+                  width: "100%",
+                  justifyContent: openMenu ? "flex-end" : "center",
                 }}
               >
-                {item.badge ? (
-                  <Badge
-                    badgeContent={item.badge}
-                    color="error"
-                    sx={{
-                      "& .MuiBadge-badge": {
-                        fontSize: 10,
-                        height: 18,
-                        minWidth: 18,
-                      },
-                    }}
-                  >
-                    {item.icon}
-                  </Badge>
-                ) : (
-                  item.icon
-                )}
-              </ListItemIcon>
+                {openMenu && <Label>{item.label}</Label>}
 
-              <ListItemText
-                primary={item.label}
-                primaryTypographyProps={{
-                  fontSize: 14,
-                  fontWeight: active ? 600 : 400,
-                }}
-              />
-            </ListItemButton>
+                <IconWrapper
+                  sx={{
+                    mr: 1,
+                    background: active
+                      ? "rgba(114,136,174,0.16)"
+                      : "rgba(255,255,255,0.08)",
+                    color: active ? "#1A1953" : "rgba(255, 255, 255, 0.753)",
+                  }}
+                >
+                  {item.badge ? (
+                    <Badge
+                      badgeContent={item.badge}
+                      color="error"
+                      sx={{
+                        "& .MuiBadge-badge": {
+                          fontSize: 10,
+                          minWidth: 18,
+                          height: 18,
+                        },
+                      }}
+                    >
+                      {item.icon}
+                    </Badge>
+                  ) : (
+                    item.icon
+                  )}
+                </IconWrapper>
+              </Stack>
+            </NavItem>
           </Link>
         );
       })}
-    </List>
+    </Box>
   );
 }
 

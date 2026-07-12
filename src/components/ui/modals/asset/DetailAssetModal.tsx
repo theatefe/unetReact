@@ -1,9 +1,8 @@
 import React from 'react';
-
 // API **************************************************
 import GetAssetApi from '../../../api/Asset/GetOne';
 import DowloadFileApi from '../../../api/Media/Download';
-// TOAST *******************************************************
+// TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
 import Button from '@mui/material/Button';
@@ -12,37 +11,16 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Modal from '@mui/material/Modal';
 import Divider from '@mui/material/Divider';
-import TextField from '@mui/material/TextField';
-import Card from '@mui/material/Card';
-import IconButton from '@mui/material/IconButton';
 // MUi Icon **************************************************
-import CancelIcon from '@mui/icons-material/Cancel';
-import DownloadIcon from '@mui/icons-material/Download';
-import DeleteIcon from '@mui/icons-material/Delete';
+import InfoRoundedIcon from '@mui/icons-material/InfoRounded';
 // OTHER *******************************************************
 import {
   jalaliDateWithTime,
 } from '../../../helpers/convertDate.helper';
+// MODAL LAYOUT ***********************************************
+import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters ************************************************
 
-// STYLE MODAL
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 900,
-  },
-  maxHeight: '97vh',
-  overflowY: 'auto',
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 2,
-  borderRadius: 2,
-};
 const FileIcon = ({ fileName }) => {
   const ext = fileName?.split('.').pop().toLowerCase();
 
@@ -129,16 +107,15 @@ const DetailAssetModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <Modal open={openModal}>
-      <Box sx={style} justifyContent="center" alignItems="center">
-
-        {/* header */}
-        <Typography variant="h6" fontWeight="bold">
-          جزئیات تجهیز
-        </Typography>
-
-        <Divider sx={{ my: 2 }} />
-
+      <ModalLayout
+        open={openModal}
+        loading={false}
+        title={"جزئیات تجهیز"}
+        subtitle="اطلاعات تجهیز را مشاهده نمایید."
+      icon={<InfoRoundedIcon />}
+        submitText={null}
+        onClose={handleCancel}
+      >
         <Grid container spacing={2}>
 
           <Grid item xs={6}>
@@ -182,7 +159,7 @@ const DetailAssetModal = (props) => {
               محل استقرار
             </Typography>
             <Typography>
-              {data?.location?.assetLocationName}
+              {data?.location?.assetLocationName || '-'}
             </Typography>
           </Grid>
 
@@ -191,7 +168,7 @@ const DetailAssetModal = (props) => {
               وضعیت تجهیز
             </Typography>
             <Typography>
-              {data?.assetStatus?.assetLStatusName}
+              {data?.assetStatus?.assetLStatusName || '-'}
             </Typography>
           </Grid>
 
@@ -200,7 +177,7 @@ const DetailAssetModal = (props) => {
               شرکت سازنده
             </Typography>
             <Typography>
-              {data?.manufacturer}
+              {data?.manufacturer || '-'}
             </Typography>
           </Grid>
 
@@ -209,7 +186,7 @@ const DetailAssetModal = (props) => {
               مدل
             </Typography>
             <Typography>
-              {data?.model}
+              {data?.model || '-'}
             </Typography>
           </Grid>
 
@@ -218,7 +195,7 @@ const DetailAssetModal = (props) => {
               شماره سریال
             </Typography>
             <Typography>
-              {data?.serialNumber}
+              {data?.serialNumber || '-'}
             </Typography>
           </Grid>
 
@@ -227,7 +204,7 @@ const DetailAssetModal = (props) => {
               زمان راه اندازی
             </Typography>
             <Typography>
-              {jalaliDateWithTime(data?.commissioningDate)}
+              {jalaliDateWithTime(data?.commissioningDate) || '-'}
             </Typography>
           </Grid>
 
@@ -236,16 +213,19 @@ const DetailAssetModal = (props) => {
               پایان وارانتی
             </Typography>
             <Typography>
-              {jalaliDateWithTime(data?.warrantyExpiry)}
+              {jalaliDateWithTime(data?.warrantyExpiry) || '-'}
             </Typography>
           </Grid>
         </Grid>
         {/* مدیاها */}
         {data?.mediaFiles?.length > 0 && (
-          <Grid item xs={12}>
-            <Typography variant="caption" color="text.secondary">
-              فایل‌های پیوست
-            </Typography>
+          <Grid item xs={12} className='my-2'>
+            <Divider >
+              <Typography variant="caption" color="text.secondary">
+                فایل‌های پیوست
+              </Typography>
+            </Divider>
+
             <Box
               sx={{
                 mt: 1,
@@ -293,27 +273,7 @@ const DetailAssetModal = (props) => {
             </Box>
           </Grid>
         )}
-
-        <Divider sx={{ my: 2 }} />
-
-        <Grid
-          item
-          xs={12}
-          display="flex"
-          justifyContent="flex-end"
-          alignItems="flex-end"
-        >
-          <Button
-            variant="contained"
-            endIcon={<CancelIcon />}
-            color="error"
-            onClick={handleCancel}
-          >
-            انصراف
-          </Button>
-        </Grid>
-      </Box>
-    </Modal>
+      </ModalLayout>
   );
 };
 export default DetailAssetModal;

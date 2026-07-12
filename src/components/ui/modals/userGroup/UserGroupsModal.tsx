@@ -15,6 +15,8 @@ import {
 // MUi Icon **************************************************
 import SearchIcon from '@mui/icons-material/Search';
 import CloseIcon from '@mui/icons-material/Close';
+// modal header *********************************************
+import ModalHeader from "./../../modals/userGroup/UserGroupsModal";
 // redux seters ************************************************
 
 // STYLE MODAL
@@ -137,7 +139,7 @@ const UserGroupModal = (props) => {
       <Box sx={style}>
         {/* هدر Modal */}
         <Grid container justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-          <Typography id="modal-modal-title" variant="h5" component="h5" sx={{ fontWeight: 500, color: 'text.primary' }}>
+          <Typography id="modal-modal-title" variant="h6" component="h6" sx={{ fontWeight: 500, color: 'text.primary' }}>
             {`افزودن کاربر به گروه ${name}`}
           </Typography>
           <IconButton onClick={handleCancel} aria-label="close">

@@ -4,6 +4,7 @@ import AllTaskTemplatesApi from '../../../api/TaskTemplate/GetAll';
 import GetWorkOrderTasksApi from '../../../api/WorkOrderTask/GetAll';
 import AssignWorkOrderTaskApi from '../../../api/WorkOrderTask/Add';
 import DeleteWorkOrderTaskApi from '../../../api/WorkOrderTask/Delete';
+import GetRecommendTasksAiApi from '../../../api/Ai/RecommendTasks';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
@@ -20,6 +21,7 @@ import {
   Divider,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import AddCircleOutlineIcon from '@mui/icons-material/AutoAwesome';
 import CancelIcon from "@mui/icons-material/Cancel";
 import AddIcon from "@mui/icons-material/Add";
 import { LoadingButton } from "@mui/lab";
@@ -34,6 +36,7 @@ const AssignWorkOrdertTaskModal = (props) => {
   // HOOKS FORM **************************************************
   const [sending, setSending] = React.useState(false);
   const [allTasks, setAllTasks] = React.useState([]);
+  const [recommendTasks, setRecommendTasks] = React.useState([]);
   const [workOrderTasks, setWorkOrderTasks] = React.useState([]);
   // FORMIK *******************************************************
   const formik = useFormik({
@@ -76,6 +79,19 @@ const AssignWorkOrdertTaskModal = (props) => {
       }
     } catch (error) {
       console.error("Error loading tasks:", error);
+    }
+  }
+  // Get Recommend Task Ai *****************************************
+  const getRecommandTask = async () => {
+    const result = await GetRecommendTasksAiApi(token, id);
+    if (result.status === 200) {
+      const list = result.data?.recommendedTaskIds.map((task) => ({
+        label: task.description,
+        value: task.templateId,
+      }));
+      setRecommendTasks(list);
+    } else {
+      toast.ErrorNotify(result.data);
     }
   }
   // Get WorkOrderTasks  ********************************************
@@ -163,7 +179,7 @@ const AssignWorkOrdertTaskModal = (props) => {
       </DialogTitle>
       <Divider />
 
-      <DialogContent sx={{ p: 0, bgcolor:"Background.paper" }}>
+      <DialogContent sx={{ p: 0, bgcolor: "Background.paper" }}>
         <Box
           sx={{
             display: "flex",
@@ -186,13 +202,30 @@ const AssignWorkOrdertTaskModal = (props) => {
               overflow: "hidden",
             }}
           >
-            <Box sx={{ p: 2, borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-              <Typography sx={{ fontWeight: 800, fontSize: "1rem" }}>
-                لیست وظایف ثبت شده
-              </Typography>
-              <Typography sx={{ color: "text.secondary", fontSize: "0.88rem", mt: 0.5 }}>
-                {workOrderTasks?.length ? `${workOrderTasks.length} مورد` : "هنوز موردی ثبت نشده"}
-              </Typography>
+            <Box sx={{ p: 2, borderBottom: "1px solid rgba(0,0,0,0.06)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <Box>
+                <Typography sx={{ fontWeight: 800, fontSize: "1rem" }}>
+                  لیست وظایف ثبت شده
+                </Typography>
+                <Typography sx={{ color: "text.secondary", fontSize: "0.88rem", mt: 0.5 }}>
+                  {workOrderTasks?.length ? `${workOrderTasks.length} مورد` : "هنوز موردی ثبت نشده"}
+                </Typography>
+              </Box>
+
+              <Button
+                onClick={() => {
+                  getRecommandTask();
+                }}
+                // sx={{
+                //   backgroundColor: '#2a5298',
+                //   }}
+                color="warning"
+                variant="outlined"
+                disableElevation
+                endIcon={<AddCircleOutlineIcon />}
+              >
+                پیشنهاد هوش مصنوعی
+              </Button>
             </Box>
 
             <Box sx={{ p: 1.5, overflowY: "auto", flex: 1 }}>

@@ -26,11 +26,17 @@ const Site = Loadable(
 const Location = Loadable(
   lazy(() => import('../pages/Location'))
 )
+const LocationChild = Loadable(
+  lazy(() => import('../pages/LocationChild'))
+)
 const AssetCategories = Loadable(
   lazy(() => import('../pages/AssetCategory'))
 )
 const Asset = Loadable(
   lazy(() => import('../pages/Asset'))
+)
+const AssetDepartment = Loadable(
+  lazy(() => import('../pages/AssetDepartment'))
 )
 const AssetChild = Loadable(
   lazy(() => import('../pages/AssetChild'))
@@ -75,7 +81,7 @@ const PmSchedule = Loadable(
   lazy(() => import('../pages/PmSchedule'))
 )
 const MainPage = Loadable(
-  lazy(()=> import('../pages/MainPage'))
+  lazy(() => import('../pages/MainPage'))
 )
 
 // ==============================|| MAIN ROUTING ||============================== //
@@ -112,8 +118,12 @@ const MainRoutes = {
           element: <Site />,
         },
         {
-          path: '/locations/:siteId',
+          path: '/locations',
           element: <Location />,
+        },
+        {
+          path: '/locations/:siteId',
+          element: <LocationChild />,
         },
         {
           path: '/departments',
@@ -126,6 +136,10 @@ const MainRoutes = {
         {
           path: '/assets',
           element: <Asset />,
+        },
+        {
+          path: 'assetsDepartment',
+          element: <AssetDepartment />,
         },
         {
           path: '/assetMeter/:assetId',
@@ -152,7 +166,7 @@ const MainRoutes = {
           element: <WorkOrder />,
         },
         {
-          path: '/workOrders/:id',
+          path: '/workOrders/:id/:assignmentId?',
           element: <WorkOrderPage />,
         },
         {

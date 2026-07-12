@@ -52,6 +52,11 @@ const columns = [
     size: 60,
   },
   {
+    accessorKey: 'owner',
+    header: 'کاربر ثبت‌کننده',
+    size: 60,
+  },
+  {
     accessorKey: 'date',
     header: 'تاریخ ثبت',
     size: 60,
@@ -147,18 +152,18 @@ const GroupList = () => {
         window.location.href = '/';
       }, 3400);
       toast.ErrorNotify('خطای دسترسی ! شما مجوز ورود به این بخش را ندارید');
-
       return;
     }
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
         name: <Tooltip title={item.description} arrow>
-          <span style={{ backgroundColor: '#15418de6' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
+          <span style={{ backgroundColor: '#CBF1F5' }} className='fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
             {item.name}
           </span>
         </Tooltip>,
         description: item?.description || '-',
+        owner: item?.createdByName + ' ' + item?.createdByFamily,
         date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
           <span>
             {jalaliDate(item.createdAt) || "-"}
@@ -211,117 +216,161 @@ const GroupList = () => {
   React.useEffect(() => {
     dispatch(
       setMetaData({
-        title: 'مدار - گروه ها',
-        description: ' مدیریت گروه ها',
+        title: 'Carex - Groups',
+        description: 'Groups Manage',
       }),
     );
     getGroupList();
   }, []);
   // RETURN **********************************************************
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <div className="flex flex-col h-full">
-        <div className="flex-grow flex items-center justify-center mt-3">
-          {isLoaded ? <div className="w-full  bg-white shadow rounded border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-            <div className="p-4">
-              {/* Header Section */}
-              <div className="row mb-4">
-                <div className="col-6 text-right"><h3 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">مدیریت گروه‌ها</h3></div>
-                <div className="col-6 text-left">
-                  {
-                    permissions.includes('Groups.userGroupCreate') &&
-                    <Button
-                      onClick={() => {
-                        setEditModal(true);
-                      }}
-                      sx={{ m: 1, mb: 0, backgroundColor: '#2a5298' }}
-                      color="info"
-                      variant="contained"
-                      disableElevation
-                      endIcon={<AddCircleOutlineIcon />}
-                    >
-                      ثبت گروه جدید
-                    </Button>
-                  }
+    <Box sx={{ flexGrow: 1, p: 2 }}>
+      {isLoaded ? (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255, 255, 255, 0.438)",
+            backdropFilter: "blur(0px)",
+            boxShadow: "0 10px 25px rgba(17,24,68,0.06)",
+            p: 2,
+          }}
+        >
+          {/* HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            {/* TITLE */}
+            <Box>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#111844",
+                }}
+              >
+                مدیریت گروه‌ها
+              </h3>
+            </Box>
 
-                </div>
-                <CreateGroupModal
-                  list={getGroupList}
-                  token={token}
-                  id={selectedGroupId}
-                  openModal={editModal}
-                  setOpenModal={closeModal}
-                />
-                <DeleteGroupModal
-                  list={getGroupList}
-                  token={token}
-                  id={selectedGroupId}
-                  openModal={deleteGroupModal}
-                  setOpenModal={closeModal}
-                />
-                <UserGroupModal
-                  token={token}
-                  id={selectedGroupId}
-                  name={selectedTitle}
-                  openModal={usersModal}
-                  setOpenModal={closeModal}
-                />
-                <RoleGroupModal
-                  token={token}
-                  id={selectedGroupId}
-                  name={selectedTitle}
-                  openModal={rolesModal}
-                  setOpenModal={closeModal}
-                />
-              </div>
+            {/* ACTION */}
+            {permissions.includes("Groups.userGroupCreate") && (
+              <Button
+                onClick={() => setEditModal(true)}
+                variant="contained"
+                endIcon={<AddCircleOutlineIcon />}
+                sx={{
+                  backgroundColor: "#36ADA3",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  px: 2,
 
-              {/* Table Section */}
-              <div className="overflow-x-auto">
-                <NewDataGrid init={
-                  { data, columns, header }
-                } />
-              </div>
-            </div>
-          </div> :
-            <div className="w-full  bg-white shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
-              <div className="p-4">
-                {/* Header Section */}
-                <div className="row mb-4">
-                  <div className="col-11 text-right">
-                    <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-200 float-left">
-                      <Skeleton
-                        sx={{ marginTop: '0px' }}
-                        animation="wave"
-                        variant="rounded"
-                        width={'15%'}
-                        height={40}
-                      />
-                    </h2></div>
-                  <div className="col-1 text-left float-left">
-                    <Skeleton
-                      sx={{ marginTop: '0px', }}
-                      animation="wave"
-                      variant="rounded"
-                      width={'100%'}
-                      height={40}
-                    />
-                  </div>
-                </div>
-                {/* Table Section */}
-                <div className="overflow-x-auto">
-                  <Skeleton
-                    sx={{ marginTop: '0px' }}
-                    animation="wave"
-                    variant="rounded"
-                    width={'100%'}
-                    height={650}
-                  />
-                </div>
-              </div>
-            </div>}
+                  "&:hover": {
+                    backgroundColor: "#007979",
+                  },
+                }}
+              >
+                ثبت گروه جدید
+              </Button>
+            )}
+          </Box>
 
-        </div>
-      </div>
+          {/* TABLE */}
+          <Box sx={{ overflowX: "auto" }}>
+            <NewDataGrid
+              init={{
+                data,
+                columns,
+                header,
+              }}
+            />
+          </Box>
+
+          {/* MODALS */}
+          <CreateGroupModal
+            list={getGroupList}
+            token={token}
+            id={selectedGroupId}
+            openModal={editModal}
+            setOpenModal={closeModal}
+          />
+
+          <DeleteGroupModal
+            list={getGroupList}
+            token={token}
+            id={selectedGroupId}
+            openModal={deleteGroupModal}
+            setOpenModal={closeModal}
+          />
+
+          <UserGroupModal
+            token={token}
+            id={selectedGroupId}
+            name={selectedTitle}
+            openModal={usersModal}
+            setOpenModal={closeModal}
+          />
+
+          <RoleGroupModal
+            token={token}
+            id={selectedGroupId}
+            name={selectedTitle}
+            openModal={rolesModal}
+            setOpenModal={closeModal}
+          />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            borderRadius: 3,
+            border: "1px solid rgba(17,24,68,0.08)",
+            backgroundColor: "rgba(255,255,255,0.7)",
+            p: 2,
+          }}
+        >
+          {/* HEADER SKELETON */}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 2,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width="25%"
+              height={40}
+            />
+
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={140}
+              height={40}
+            />
+          </Box>
+
+          {/* TABLE SKELETON */}
+          <Skeleton
+            animation="wave"
+            variant="rounded"
+            width="100%"
+            height={650}
+          />
+        </Box>
+      )}
     </Box>
   );
 };

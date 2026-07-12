@@ -7,6 +7,7 @@ const GetWorkOrderInbox = async (token: string) => {
       {
         headers: {
           Authorization: 'Bearer ' + token,
+          'Accept-Language': 'fa',
         },
       }
     );
