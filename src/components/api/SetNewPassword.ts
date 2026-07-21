@@ -8,6 +8,7 @@ const SetNewPasswordApi = async (token: string, id:string, body:any) => {
       {
         headers: {
           Authorization: 'Bearer ' + token,
+          'Accept-Language': 'fa',
         },
       }
     );

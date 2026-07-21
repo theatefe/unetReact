@@ -113,7 +113,7 @@ const CreateRoleModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createRoleForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -129,6 +129,7 @@ const CreateRoleModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createRoleForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

@@ -44,22 +44,17 @@ const columns = [
   {
     accessorKey: 'name',
     header: 'عنوان گروه',
-    size: 50,
+    size: 100,
   },
-  {
-    accessorKey: 'description',
-    header: 'توضیحات',
-    size: 60,
-  },
-  {
-    accessorKey: 'owner',
-    header: 'کاربر ثبت‌کننده',
-    size: 60,
-  },
+  // {
+  //   accessorKey: 'owner',
+  //   header: 'کاربر ثبت‌کننده',
+  //   size: 60,
+  // },
   {
     accessorKey: 'date',
     header: 'تاریخ ثبت',
-    size: 60,
+    size: 100,
   },
   {
     accessorKey: 'option',
@@ -162,7 +157,6 @@ const GroupList = () => {
             {item.name}
           </span>
         </Tooltip>,
-        description: item?.description || '-',
         owner: item?.createdByName + ' ' + item?.createdByFamily,
         date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
           <span>

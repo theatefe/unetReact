@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-const GetAllCauseCode = async (token: string) => {
+const GetAllCauseCode = async (token: string, problemCodeId:string) => {
   try {
     const { data, status } = await axios.get(
-      `${process.env.REACT_APP_HOST}api/CauseCodes`,
+      `${process.env.REACT_APP_HOST}api/CauseCodes/problem-code/${problemCodeId}`,
       {
         headers: {
           Authorization: 'Bearer ' + token,

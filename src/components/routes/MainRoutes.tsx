@@ -80,6 +80,9 @@ const RemedyCode = Loadable(
 const PmSchedule = Loadable(
   lazy(() => import('../pages/PmSchedule'))
 )
+const WorkorderType = Loadable(
+  lazy(() => import('../pages/WorkOrderType'))
+)
 const MainPage = Loadable(
   lazy(() => import('../pages/MainPage'))
 )
@@ -186,12 +189,16 @@ const MainRoutes = {
           element: <ProblemCode />,
         },
         {
-          path: '/causeCodes',
+          path: '/causeCodes/:problemCodeId',
           element: <CauseCode />,
         },
         {
-          path: '/remedyCodes',
+          path: '/remedyCodes/:causeCodeId',
           element: <RemedyCode />,
+        },
+        {
+          path: '/workOrderTypes',
+          element: <WorkorderType />,
         },
         {
           path: '/main',

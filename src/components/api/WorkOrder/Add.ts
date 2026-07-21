@@ -4,6 +4,7 @@ const AddWorkOrder = async (token: string, body: any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

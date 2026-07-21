@@ -117,7 +117,7 @@ const CreateProblemCodeModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createProblemCodeForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -133,6 +133,7 @@ const CreateProblemCodeModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createProblemCodeForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

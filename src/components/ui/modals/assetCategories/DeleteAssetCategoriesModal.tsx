@@ -43,12 +43,12 @@ const DeleteAssetCategoriesModal = (props) => {
       //updated
       const deleted = await DeleteAssetCategoriesApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('دسته بندی مورد نظر با موفقیت حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify(deleted.data.error);
+        toast.ErrorNotify(deleted.data);
         setSending(false);
       }
     }
@@ -80,7 +80,7 @@ const DeleteAssetCategoriesModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteCategoryForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -88,6 +88,7 @@ const DeleteAssetCategoriesModal = (props) => {
         subtitle="با تایید این فرم اطلاعات دسته بندی از سیستم حذف می شود."
         icon={<RemoveIcon />}
         submitText={"حذف دسته بندی"}
+        formId={"deleteCategoryForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

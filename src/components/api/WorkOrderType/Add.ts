@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const AddAssetCategories = async (token: string, body: any) => {
+const AddWorkOrderType = async (token: string, body: any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
@@ -8,7 +8,7 @@ const AddAssetCategories = async (token: string, body: any) => {
   };
   try {
     const { data, status } = await axios.post(
-      `${process.env.REACT_APP_HOST}api/AssetCategories`,
+      `${process.env.REACT_APP_HOST}api/WorkOrderTypes`,
       body,
       config,
     );
@@ -19,4 +19,4 @@ const AddAssetCategories = async (token: string, body: any) => {
   }
 };
 
-export default AddAssetCategories;
+export default AddWorkOrderType;

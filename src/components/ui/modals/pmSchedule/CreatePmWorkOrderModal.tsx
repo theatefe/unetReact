@@ -8,6 +8,7 @@ import GetAllAssetsApi from '../../../api/Asset/GetAll';
 import GetAllDepartmentsApi from '../../../api/Department/GetAll';
 import GetAllPmMeterTypesApi from '../../../api/AssetMeterType/GetAll';
 import GetAllWorkOrderPriority from '../../../api/WorkOrderPriority/GetAll';
+import GetAllWorkOrderTypesApi from '../../../api/WorkOrderType/GetAll';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
@@ -15,15 +16,12 @@ import {
   Box,
   Dialog,
   DialogContent,
-  DialogTitle,
-  IconButton,
   Typography,
   Grid,
   TextField,
   Button,
   Divider,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import LoadingButton from '@mui/lab/LoadingButton';
 import Autocomplete from "@mui/material/Autocomplete";
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
@@ -34,6 +32,7 @@ import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import LowPriorityIcon from "@mui/icons-material/LowPriority";
 import KeyboardDoubleArrowUpIcon from "@mui/icons-material/KeyboardDoubleArrowUp";
 import KeyboardDoubleArrowDownIcon from "@mui/icons-material/KeyboardDoubleArrowDown";
+import AddPmIcon from '@mui/icons-material/AddCircle';
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -41,6 +40,8 @@ import * as Yup from 'yup';
 import DatePickersInputWithTime from '../../formElement/DatePickerInputWithTime';
 import { georgianDateWithTime, jalaliDateWithTime } from './../../../helpers/convertDate.helper';
 import { ToInt } from './../../../helpers/NumberTools';
+// modal header *********************************************
+import ModalHeader from "./../../../modalLayout/ModalHeader";
 // redux seters **********************************************
 
 const CreatePmWorkOrderModal = (props) => {
@@ -53,6 +54,7 @@ const CreatePmWorkOrderModal = (props) => {
   const [allTasks, setAllTasks] = React.useState([]);
   const [selectedTasks, setSelectedTasks] = React.useState([]);
   const [typeList, setTypeList] = React.useState([]);
+  const [workorderTypeList, setWorkorderTypeList] = React.useState([]);
   const [priorities, setPriorities] = React.useState([]);
   const [meterTypeList, setMeterTypeList] = React.useState([]);
   const [sending, setSending] = React.useState(false);
@@ -108,13 +110,14 @@ const CreatePmWorkOrderModal = (props) => {
   };
   // SUBMIT **************************************************
   const submitForm = async (values) => {
+    const workorderTypeId = workorderTypeList.find((type) => type.name == "PM");
     if (id) {
       //updated
       const body = {
         "assetId": values.assetId,
         "title": values.title,
         "description": values.description,
-        "workOrderTypeId": "91e862f7-585b-4ec7-935f-5d8bf169af1f", // PM
+        "workOrderTypeId": workorderTypeId, // PM
         "frequencyType": values.pmFrequencyType,
         "frequencyInterval": values.frequencyInterval,
         "nextDueDate": values.pmNextDueDate ? georgianDateWithTime(ToInt(values.pmNextDueDate)) : pmNextDueDate,
@@ -138,7 +141,7 @@ const CreatePmWorkOrderModal = (props) => {
       // created
       const body = {
         "assetId": values.assetId,
-        "workOrderTypeId": "91e862f7-585b-4ec7-935f-5d8bf169af1f", // PM
+        "workOrderTypeId": workorderTypeId, // PM
         "departmentId": values.departmentId,
         "priorityCode": values.priorityCode,
         "description": values.description,
@@ -237,39 +240,80 @@ const CreatePmWorkOrderModal = (props) => {
     }
   }
   // GET WORK OREDR TYPE LIST ***********************************
+  const getWorkOrdrTypeList = async () => {
+    const list = await GetAllWorkOrderTypesApi(token);
+    if (list.status === 200) {
+      setWorkorderTypeList(list.data);
+    }
+  }
+  /*************************************************************/
   const getTypeList = () => {
-    const types = [{
-      label: "None",
-      value: 0,
-    },
-    {
-      label: "Daily",
-      value: 1,
-    }
-      , {
-      label: "Weekly",
-      value: 2,
-    }
-      , {
-      label: "BiWeekly",
-      value: 3,
-    }
-      , {
-      label: "Monthly",
-      value: 4,
-    }
-      , {
-      label: "Quarterly",
-      value: 5,
-    }
-      , {
-      label: "SemiAnnually",
-      value: 6,
-    }
-      , {
-      label: "Annually",
-      value: 7,
-    }]
+    // const types = [{
+    //   label: "None",
+    //   value: 0,
+    // },
+    // {
+    //   label: "Daily",
+    //   value: 1,
+    // }
+    //   , {
+    //   label: "Weekly",
+    //   value: 2,
+    // }
+    //   , {
+    //   label: "BiWeekly",
+    //   value: 3,
+    // }
+    //   , {
+    //   label: "Monthly",
+    //   value: 4,
+    // }
+    //   , {
+    //   label: "Quarterly",
+    //   value: 5,
+    // }
+    //   , {
+    //   label: "SemiAnnually",
+    //   value: 6,
+    // }
+    //   , {
+    //   label: "Annually",
+    //   value: 7,
+    // }]
+    const types = [
+      {
+        label: "بدون تکرار",
+        value: 0,
+      },
+      {
+        label: "روزانه",
+        value: 1,
+      },
+      {
+        label: "هفتگی",
+        value: 2,
+      },
+      {
+        label: "دو هفته یکبار",
+        value: 3,
+      },
+      {
+        label: "ماهانه",
+        value: 4,
+      },
+      {
+        label: "سه ماه یکبار",
+        value: 5,
+      },
+      {
+        label: "شش ماه یکبار",
+        value: 6,
+      },
+      {
+        label: "سالانه",
+        value: 7,
+      },
+    ];
     setTypeList(types);
   }
   // GET WORK OREDR PRIORITIES LIST *****************************
@@ -277,7 +321,7 @@ const CreatePmWorkOrderModal = (props) => {
     const list = await GetAllWorkOrderPriority(token);
     if (list.status === 200) {
       const types = list.data.map((item) => ({
-        label: item.code,
+        label: item.description,
         value: item.code,
       }))
       setPriorities(types);
@@ -304,6 +348,7 @@ const CreatePmWorkOrderModal = (props) => {
   React.useEffect(() => {
     getPmSchedule();
     getDepartments();
+    getWorkOrdrTypeList();
     getAssets();
     getTypeList();
     getPriorityList();
@@ -325,21 +370,14 @@ const CreatePmWorkOrderModal = (props) => {
       }}
     >
       {/* ===== Header with Close button ===== */}
-      <DialogTitle
-        sx={{
-          fontWeight: 800,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          fontSize: '1.3rem',
-        }}
-      >
-        ایجاد PM جدید
-        <IconButton onClick={handleCancel}>
-          <CloseIcon sx={{ fontSize: '1.5rem' }} />
-        </IconButton>
-      </DialogTitle>
-      <Divider />
+      <ModalHeader
+        title={"ثبت برنامه نگهداری پیشگیرانه جدید"}
+        subtitle={"اطلاعات فرم زیر را به منظور ایجاد برنامه نگهداری پیشگیرانه تعمیرات تکمیل نمایید."}
+        icon={<AddPmIcon />}
+        onClose={handleCancel}
+      />
+
+      <Divider sx={{ mb: 1 }} />
 
       <DialogContent sx={{ p: 0, bgcolor: "Background.paper" }}>
         <Box
@@ -389,7 +427,7 @@ const CreatePmWorkOrderModal = (props) => {
                   </Grid>
                   <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
                     <Autocomplete
-                      disablePortal
+                      disablePortal={false}
                       fullWidth
                       options={assets}
                       size="small"
@@ -415,7 +453,7 @@ const CreatePmWorkOrderModal = (props) => {
                   </Grid>
                   <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
                     <Autocomplete
-                      disablePortal
+                      disablePortal={false}
                       fullWidth
                       options={departments}
                       size="small"
@@ -456,7 +494,7 @@ const CreatePmWorkOrderModal = (props) => {
                   </Grid>
                   <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
                     <Autocomplete
-                      disablePortal
+                      disablePortal={false}
                       fullWidth
                       options={typeList}
                       size="small"
@@ -550,7 +588,7 @@ const CreatePmWorkOrderModal = (props) => {
                   </Grid>
                   <Grid item xs={6} md={4} sx={{ mx: 'auto' }}>
                     <Autocomplete
-                      disablePortal
+                      disablePortal={false}
                       fullWidth
                       options={meterTypeList}
                       size="small"
@@ -668,7 +706,7 @@ const CreatePmWorkOrderModal = (props) => {
                 <Grid item xs={12}>
                   <Autocomplete
                     multiple
-                    disablePortal
+                    disablePortal={false}
                     fullWidth
                     size="small"
                     options={allTasks}

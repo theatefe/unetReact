@@ -57,8 +57,8 @@ const CreateTaskModal = (props) => {
   });
   // HANDLE CLOSE *******************************************
   const handleCancel = () => {
-    formik.resetForm();
     setOpenModal(false);
+    formik.resetForm();
   };
   // SUBMIT **************************************************
   const submitForm = async (values) => {
@@ -79,7 +79,7 @@ const CreateTaskModal = (props) => {
         setSending(false);
         list()
       } else {
-        toast.ErrorNotify(updated.data);
+        toast.ErrorNotify(updated?.data);
         handleCancel();
         setSending(false);
       }
@@ -92,7 +92,7 @@ const CreateTaskModal = (props) => {
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify(created.data);
+        toast.ErrorNotify(created?.data);
         handleCancel();
         setSending(false);
       }
@@ -141,7 +141,7 @@ const CreateTaskModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createTaskForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -157,6 +157,7 @@ const CreateTaskModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createTaskForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
@@ -174,7 +175,7 @@ const CreateTaskModal = (props) => {
               size="small"
             />
           </Grid>
-          <Grid item xs={6} sm={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={8} sm={8} sx={{ mx: 'auto' }}>
             <Autocomplete
               disablePortal
               fullWidth
@@ -200,7 +201,7 @@ const CreateTaskModal = (props) => {
               )}
             />
           </Grid>
-          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={4} sm={4} sx={{ mx: 'auto' }}>
             <TextField
               fullWidth
               label={`برآورد هزینه `}
@@ -219,7 +220,7 @@ const CreateTaskModal = (props) => {
               inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
             />
           </Grid>
-          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={12} sm={12} sx={{ mx: 'auto' }}>
             <TextField
               fullWidth
               label={`دستور ایمنی، نکات حفاظتی `}
@@ -233,7 +234,7 @@ const CreateTaskModal = (props) => {
               size="small"
             />
           </Grid>
-          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={12} sm={12} sx={{ mx: 'auto' }}>
             <TextField
               fullWidth
               label={`دستور اجرایی، نحوه انجام کار`}

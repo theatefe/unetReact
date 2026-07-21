@@ -16,7 +16,10 @@ import Typography from '@mui/material/Typography';
 import Modal from '@mui/material/Modal';
 import Switch from '@mui/material/Switch';
 // MUi Icon **************************************************
-import CancelIcon from '@mui/icons-material/Cancel';
+import PermissionIcon from '@mui/icons-material/SecurityRounded';
+// modal header *********************************************
+import ModalHeader from "./../../../modalLayout/ModalHeader";
+import { Divider } from '@mui/material';
 // redux seters ************************************************
 
 // STYLE MODAL
@@ -25,17 +28,16 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 700,
-  },
-  maxHeight: '90vh',
-  overflowY: 'auto',
+  width: 530,
+  maxHeight: '93vh',
   bgcolor: 'background.paper',
+  borderRadius: '15px',
   boxShadow: 24,
-  p: 2,
-  borderRadius: 2,
+  px: 1,
+  pt: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  outline: 'none',
 };
 
 const PermissionModal = (props) => {
@@ -107,19 +109,19 @@ const PermissionModal = (props) => {
       const response = await AddPermissionApi(token, body);
       if (response.data && response.status === 200) {
         // Update the state with the new status
-        toast.SuccessNotify(' دسترسی به نقش اضافه شد')
+        toast.SuccessNotify('دسترسی به نقش اضافه شد')
+        getRoleRoutes();
       } else {
-        toast.ErrorNotify('خطا! مجدد تلاش کنید');
+        toast.ErrorNotify(response?.data?.response);
       }
-
     }
     else {
       const response = await DeletePermissionApi(token, id, permissionId);
-      if (response.data && response.status === 200) {
+      if (response && response.status === 200) {
         // Update the state with the new status
-        toast.WarnNotify(' دسترسی از نقش حذف شد')
+        toast.WarnNotify(response?.data?.message);
       } else {
-        toast.ErrorNotify('خطا! مجدد تلاش کنید');
+        toast.ErrorNotify(response?.data);
       }
     }
   };
@@ -133,100 +135,135 @@ const PermissionModal = (props) => {
   return (
     <Modal
       open={openModal}
-      onClose={handleCancel}
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box sx={style} justifyContent="center" alignItems="center">
-        {role ? <>
-          <Grid item xs={12} md={12} alignItems="center">
-            <Typography variant="h6" gutterBottom>
-              ویرایش دسترسی های نقش : {role.name}
-            </Typography>
-          </Grid>
-          <hr />
-          <Grid className='permission-list' item xs={12} md={12} alignItems="center">
-            {Object.entries(allRoutes).map(([category, routes], idx) => (
-              <Grid container sx={{ justifyContent: "center" }} columns={{ xs: 12, sm: 12, md: 12 }} key={idx}>
+      <Box sx={style}>
+        {role ? (
+          <>
+            {/* Header */}
+            <ModalHeader
+              title={`دسترسی‌های نقش ${role?.name}`}
+              subtitle="دسترسی‌های مرتبط با نقش را انتخاب کنید."
+              icon={<PermissionIcon />}
+              onClose={handleCancel}
+            />
 
-                {/* نام دسته (سبز) */}
-                <Grid item xs={12} md={12}
-                  sx={{
-                    justifyContent: "center",
-                    alignItems: "center",
-                    textAlign: "center",
-                    borderRadius: 1,
-                  }}
-                  className="p-3 bg-success text-white"
-                >
-                  {category}
-                </Grid>
+            <Divider sx={{ mb: 1 }} />
 
-                {/* لیست دسترسی‌ها */}
-                <Grid item xs={11} md={11} className="mt-2">
+            {/* لیست دسته‌بندی‌ها */}
+            <Box
+              sx={{
+                overflowY: "auto",
+                maxHeight: "60vh",
+                px: 3,
+                py: 0.5,
+                "&::-webkit-scrollbar": {
+                  width: 6,
+                },
+                "&::-webkit-scrollbar-track": {
+                  background: "#f1f1f1",
+                  borderRadius: 10,
+                },
+                "&::-webkit-scrollbar-thumb": {
+                  background: "#B8B5F8",
+                  borderRadius: 10,
+                },
+              }}
+            >
+              {Object.entries(allRoutes).map(([category, routes]) => (
+                <Box key={category} >
+                  {/* عنوان دسته */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      py: 1.3,
+                      borderRadius: 3,
+                      bgcolor: "#EEF2FF",
+                      color: "#4338CA",
+                      fontWeight: 700,
+                      fontSize: 15,
+                      boxShadow: "0 2px 8px rgba(79,70,229,.12)",
+                    }}
+                  >
+                    {category}
+                  </Box>
+
+                  {/* لیست دسترسی‌ها */}
                   {routes.map((route, index) => (
-                    <Grid container className="border-bottom" columns={{ xs: 12, sm: 12, md: 12 }} key={route.id}>
-                      <Grid item xs={1} md={1} className="mt-2">
-                        {index + 1}
+                    <Grid
+                      container
+                      alignItems="center"
+                      key={route.id}
+                      sx={{
+                        py: 1.3,
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                        "&:last-child": {
+                          borderBottom: "none",
+                        },
+                      }}
+                    >
+                      <Grid item xs={1}>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          {index + 1}
+                        </Typography>
                       </Grid>
-                      <Grid item xs={9} md={9} className="mt-2">
-                        {route.description}
+
+                      <Grid item xs={9}>
+                        <Typography
+                          variant="body1"
+                          sx={{ fontWeight: 500 }}
+                        >
+                          {route.description}
+                        </Typography>
                       </Grid>
-                      <Grid item xs={2} md={2} className="mb-3">
+
+                      <Grid
+                        item
+                        xs={2}
+                        display="flex"
+                        justifyContent="flex-end"
+                      >
                         <Switch
-                          defaultChecked={!!roleRoutes.find(e => e.id === route.id)}
-                          onChange={(e) => handleStatusChange(e.target.checked, route.id)}
-                          inputProps={{ 'aria-label': 'controlled' }}
+                          checked={!!roleRoutes.find(
+                            (e) => e.id === route.id
+                          )}
+                          onChange={(e) =>
+                            handleStatusChange(
+                              e.target.checked,
+                              route.id
+                            )
+                          }
                         />
                       </Grid>
                     </Grid>
                   ))}
-                </Grid>
+                </Box>
+              ))}
+            </Box>
 
-              </Grid>
-            ))}
-          </Grid>
-        </> : 'در حال دریافت اطلاعات'}
-
-        <Grid
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
-            <hr />
-          </Grid>
-        </Grid>
-        <Grid
-          container
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Grid item xs={6}>
-
-          </Grid>
-          <Grid
-            item
-            xs={6}
-            display="flex"
-            justifyContent="flex-end"
-            alignItems="flex-end"
+            <Divider sx={{ mt: 2 }} />
+          </>
+        ) : (
+          <Box
+            sx={{
+              height: 250,
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
           >
-            <Button
-              className="float-left"
-              variant="contained"
-              endIcon={<CancelIcon />}
-              color="error"
-              onClick={() => {
-                handleCancel();
-              }}
-            >
-              بستن
-            </Button>
-          </Grid>
-        </Grid>
+            <Typography color="text.secondary">
+              در حال دریافت اطلاعات...
+            </Typography>
+          </Box>
+        )}
       </Box>
     </Modal>
   );

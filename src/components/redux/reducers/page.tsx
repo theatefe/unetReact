@@ -6,8 +6,8 @@ import { createSlice } from "@reduxjs/toolkit";
 // initial state
 const initialState = {
   metaData: {
-    title: "داشبورد مدیریتی  ",
-    description: "داشبورد مدیریتی  ",
+    title: "Carex Dashboard",
+    description: "Carex - Dashboard  ",
   },
   isLoading: true,
   firebaseToken: null,

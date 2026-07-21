@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const GetAsset = async (token: string, id: string) => {
+const GetWorkOrderType = async (token: string, id: string) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
@@ -8,7 +8,7 @@ const GetAsset = async (token: string, id: string) => {
   };
   try {
     const { data, status } = await axios.get(
-      `${process.env.REACT_APP_HOST}api/Assets/${id}`,
+      `${process.env.REACT_APP_HOST}api/WorkOrderTypes/${id}`,
       config,
     );
 
@@ -18,4 +18,4 @@ const GetAsset = async (token: string, id: string) => {
   }
 };
 
-export default GetAsset;
+export default GetWorkOrderType;

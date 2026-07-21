@@ -43,13 +43,13 @@ const DeleteUserModal = (props) => {
       //updated
       const deleted = await DeleteUserApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('کاربر با موفقیت از سیستم حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify(deleted.data.error);
-        setSending(false);
+        toast.ErrorNotify(deleted.message);
+
       }
     }
   };
@@ -80,7 +80,7 @@ const DeleteUserModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteUserForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -88,6 +88,7 @@ const DeleteUserModal = (props) => {
         subtitle="با تایید این فرم اطلاعات کاربر از سیستم حذف می شود."
         icon={<RemoveUserIcon />}
         submitText={"حذف کاربر"}
+        formId={"deleteUserForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

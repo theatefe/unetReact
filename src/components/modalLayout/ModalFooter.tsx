@@ -10,6 +10,7 @@ interface ModalFooterProps {
   loading?: boolean;
   submitText?: string;
   cancelText?: string;
+  formId?: string;
   onCancel: () => void;
 }
 const baseButtonSx = {
@@ -93,6 +94,7 @@ const ModalFooter = ({
   loading = false,
   submitText = "ثبت اطلاعات",
   cancelText = "انصراف",
+  formId,
   onCancel,
 }: ModalFooterProps) => {
   return (
@@ -115,7 +117,7 @@ const ModalFooter = ({
           loading={loading}
           loadingPosition="start"
           type="submit"
-          form="submitForm"
+          form={formId}
           variant="contained"
           startIcon={<TaskAltRoundedIcon />}
           sx={styles.submitButton}

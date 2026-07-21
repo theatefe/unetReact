@@ -6,6 +6,7 @@ import GetOneWorkOrderApi from '../../../api/WorkOrder/GetOne';
 import GetAllAssetsApi from '../../../api/Asset/GetAll';
 import GetAllDepartmentsApi from '../../../api/Department/GetAll';
 import GetAllWorkOrderPriority from '../../../api/WorkOrderPriority/GetAll';
+import GetAllWorkOrderTypesApi from '../../../api/WorkOrderType/GetAll';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
@@ -41,6 +42,7 @@ const CreateWorkOrderModal = (props) => {
   const [priorities, setPriorities] = React.useState([]);
   const [sending, setSending] = React.useState(false);
   const [plannedStart, setPlannedStart] = React.useState(null);
+  const [workorderTypeList, setWorkorderTypeList] = React.useState([]);
   const [plannedEnd, setPlannedEnd] = React.useState(null);
   const priorityIcons = {
     LOW: <KeyboardDoubleArrowDownIcon fontSize="small" />,
@@ -84,9 +86,10 @@ const CreateWorkOrderModal = (props) => {
   });
   // SUBMIT **************************************************
   const submitForm = async (values) => {
+    const workorderTypeId = workorderTypeList.find((type) => type.name == "CM");
     const body = {
       "assetId": values.assetId,
-      "workOrderTypeId": "8a4fb7eb-8040-4ebc-bf01-df01bbba4901", // CM
+      "workOrderTypeId": workorderTypeId, // CM
       "departmentId": values.departmentId,
       "priorityCode": values.priorityCode,
       "title": values.title,
@@ -103,7 +106,7 @@ const CreateWorkOrderModal = (props) => {
         setSending(false);
         list()
       } else {
-        toast.ErrorNotify(updated.data.error);
+        toast.ErrorNotify(updated?.data);
         setSending(false);
       }
     } else {
@@ -115,7 +118,7 @@ const CreateWorkOrderModal = (props) => {
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify(created.data.error);
+        toast.ErrorNotify(created?.data);
         setSending(false);
       }
     }
@@ -185,6 +188,13 @@ const CreateWorkOrderModal = (props) => {
       setPriorities(types);
     }
   }
+  // GET WORK OREDR TYPE LIST ***********************************
+  const getWorkOrdrTypeList = async () => {
+    const list = await GetAllWorkOrderTypesApi(token);
+    if (list.status === 200) {
+      setWorkorderTypeList(list.data);
+    }
+  }
   // HANDLE CLOSE **********************************************
   const handleCancel = () => {
     formik.resetForm();
@@ -195,11 +205,12 @@ const CreateWorkOrderModal = (props) => {
     getWorkOrder();
     getDepartments();
     getAssets();
+    getWorkOrdrTypeList();
     getPriorityList();
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createWorkorderForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -215,6 +226,7 @@ const CreateWorkOrderModal = (props) => {
             ? "ویرایش درخواست"
             : "ثبت درخواست"
         }
+        formId={"createWorkorderForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
@@ -301,11 +313,10 @@ const CreateWorkOrderModal = (props) => {
                 {formik.errors.priorityCode}
               </div>
             )}
-
           </Grid>
           <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={assets}
               size="small"
@@ -331,7 +342,7 @@ const CreateWorkOrderModal = (props) => {
           </Grid>
           <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={departments}
               size="small"

@@ -25,7 +25,7 @@ import NewDataGrid from '../../ui/grid/NewDataGrid';
 import CreateAssetMeterModal from '../../ui/modals/assetMeter/CreateAssetMeterModal';
 import DeleteAssetMeterModal from '../../ui/modals/assetMeter/DeleteAssetMeterModal';
 // OTHER *******************************************************
-// COLUMNS FOR GRID **************************************************
+// COLUMNS FOR GRID ********************************************
 // GENERATE TABLE ***********************************************
 const header = ['ردیف', 'شاخص عملکرد', 'واحد', ' امتیاز سلامت'];
 // Generate fake data (e.g., 100 people)

@@ -83,14 +83,15 @@ const DeleteAssetMeterModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteAssetMeterForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
         title={"حذف شاخص دارایی"}
         subtitle="با تایید این فرم اطلاعات شاخص دارایی از سیستم حذف می شود."
         icon={<RemoveIcon />}
-        submitText={"حذف شاخص دارایی"}
+        submitText={"حذف شاخص"}
+        formId={"deleteAssetMeterForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

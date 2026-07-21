@@ -94,7 +94,7 @@ const CreateUserModal = (props) => {
         handleCancel();
         list()
       } else {
-        toast.ErrorNotify(updated.data.error);
+        toast.ErrorNotify(updated.data);
       }
     } else {
       const body = {
@@ -151,7 +151,7 @@ const CreateUserModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createUserForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -167,6 +167,7 @@ const CreateUserModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createUserForm"}
         onClose={handleCancel}
       >
 

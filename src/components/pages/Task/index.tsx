@@ -47,16 +47,16 @@ const columns = [
     header: 'متن وظیفه',
     size: 200,
   },
-  {
-    accessorKey: 'safetyInstructions',
-    header: 'دستور ایمنی',
-    size: 80,
-  },
-  {
-    accessorKey: 'executionInstructions',
-    header: 'دستور اجرایی',
-    size: 80,
-  },
+  // {
+  //   accessorKey: 'safetyInstructions',
+  //   header: 'دستور ایمنی',
+  //   size: 80,
+  // },
+  // {
+  //   accessorKey: 'executionInstructions',
+  //   header: 'دستور اجرایی',
+  //   size: 80,
+  // },
   {
     accessorKey: 'date',
     header: 'تاریخ ثبت',

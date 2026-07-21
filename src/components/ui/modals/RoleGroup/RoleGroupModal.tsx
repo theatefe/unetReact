@@ -9,10 +9,12 @@ import DeleteRoleGroupApi from '../../../api/GroupRole/Delete';
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
 import {
-  Modal, Box, Typography, Grid, Switch, Divider, IconButton,
+  Modal, Box, Typography, Grid, Switch, Divider,
 } from '@mui/material';
 // MUi Icon **************************************************
-import CloseIcon from '@mui/icons-material/Close';
+import AddRoleGroupIcon from '@mui/icons-material/AccessAlarmRounded';
+// modal header *********************************************
+import ModalHeader from "./../../../modalLayout/ModalHeader";
 // redux seters ************************************************
 
 // STYLE MODAL
@@ -21,12 +23,13 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 550,
+  width: 530,
   maxHeight: '93vh',
   bgcolor: 'background.paper',
-  borderRadius: '12px',
+  borderRadius: '15px',
   boxShadow: 24,
-  p: 4,
+  px: 1,
+  pt: 0,
   display: 'flex',
   flexDirection: 'column',
   outline: 'none',
@@ -78,7 +81,6 @@ const RoleGroupModal = (props) => {
       console.warn("Role object not found!");
       return;
     }
-
     setRolesGroup(prev => {
       if (status) {
         if (!prev.some(g => g.id === roleId)) {
@@ -89,7 +91,6 @@ const RoleGroupModal = (props) => {
         return prev.filter(g => g.id !== roleId);
       }
     });
-
     // Call your API to change the status
     if (status) {
       const body = {
@@ -103,15 +104,14 @@ const RoleGroupModal = (props) => {
       } else {
         toast.ErrorNotify('خطا! مجدد تلاش کنید');
       }
-
     }
     else {
       const response = await DeleteRoleGroupApi(token, id, roleId);
       if (response.data && response.status === 200) {
         // Update the state with the new status
-        toast.WarnNotify('نقش گروه حذف شد')
+        toast.WarnNotify(response?.data?.message)
       } else {
-        toast.ErrorNotify('خطا! مجدد تلاش کنید');
+        toast.ErrorNotify(response?.data);
       }
     }
   };
@@ -129,23 +129,21 @@ const RoleGroupModal = (props) => {
     >
       <Box sx={style}>
         {/* هدر Modal */}
-        <Grid container justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-          <Typography id="modal-modal-title" variant="h5" component="h5" sx={{ fontWeight: 500, color: 'text.primary' }}>
-            {`تخصیص نقش به گروه ${name}`}
-          </Typography>
-          <IconButton onClick={handleCancel} aria-label="close">
-            <CloseIcon />
-          </IconButton>
-        </Grid>
+        <ModalHeader
+          title={"تخصیص نقش به گروه "}
+          subtitle={"نقش مناسب را به گروه انتخاب شده اضافه کنید"}
+          icon={<AddRoleGroupIcon />}
+          onClose={handleCancel}
+        />
 
-        <Divider sx={{ mb: 2 }} />
+        <Divider sx={{ mb: 1 }} />
 
         {/* لیست نقش ها */}
         <Box
           sx={{
             flexGrow: 1,
             overflowY: 'auto',
-            pr: 1,
+            px: 3,
             '&::-webkit-scrollbar': { width: '6px' },
             '&::-webkit-scrollbar-track': { background: '#f1f1f1', borderRadius: '10px' },
             '&::-webkit-scrollbar-thumb': { background: '#888', borderRadius: '10px' },

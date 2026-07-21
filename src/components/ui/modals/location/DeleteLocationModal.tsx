@@ -42,7 +42,7 @@ const DeleteLocationModal = (props) => {
       //updated
       const deleted = await DeleteLocationApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('لوکیشن مورد نظر با موفقیت حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
@@ -81,7 +81,7 @@ const DeleteLocationModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteLocationForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -89,6 +89,7 @@ const DeleteLocationModal = (props) => {
         subtitle="با تایید این فرم اطلاعات لوکیشن از سیستم حذف می شود."
         icon={<RemoveLocationIcon />}
         submitText={"حذف لوکیشن"}
+        formId={"deleteLocationForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

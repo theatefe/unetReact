@@ -9,13 +9,14 @@ import {
   Paper,
   Button,
   TextField,
+  IconButton,
   Typography,
-  IconButton
+  Divider,
 } from "@mui/material";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import CircularProgress from '@mui/material/CircularProgress';
-// image *************************************************************
+// image ************************************************************
 import logo from '../../assets/image/logo.png';
 // Api***************************************************************
 import LoginApi from './../api/Login';
@@ -102,190 +103,443 @@ const Login = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          p: 2,
-
-          background: `
-          radial-gradient(circle at top right, #6a6ebf83, transparent 35%),
-          radial-gradient(circle at bottom left, #9189c57d, transparent 35%),
-          #F8FAFC
-        `,
         }}
       >
-        <Paper
-          elevation={0}
+        <Box
           sx={{
             width: "100%",
-            maxWidth: 430,
-
-            p: {
-              xs: 3,
-              sm: 5,
-            },
-
-            borderRadius: 6,
-
-            background: "rgba(255,255,255,.85)",
-
-            backdropFilter: "blur(20px)",
-
-            border: "1px solid rgba(255,255,255,.4)",
-
-            boxShadow: `
-            0 20px 60px rgba(15,23,42,.08),
-            0 8px 24px rgba(15,23,42,.05)
-          `,
+            minHeight: "100vh",
+            display: "flex",
+            overflow: "hidden",
           }}
         >
-          {/* Logo */}
+          {/* right */}
           <Box
             sx={{
+              width: {
+                xs: "100%",
+                md: "42%",
+              },
               display: "flex",
               justifyContent: "center",
-              mb: 3,
+              alignItems: "center",
+              p: 8,
+              background: "#F8FAFC",
             }}
           >
-            <img
-              src={logo}
-              alt="Logo"
-              style={{
-                width: 95,
-                height: "auto",
-              }}
-            />
-          </Box>
-
-          {/* Title */}
-          <Typography
-            align="center"
-            variant="h5"
-          >
-            ورود به حساب کاربری
-          </Typography>
-
-          <Typography
-            align="center"
-            sx={{
-              mt: 1,
-              mb: 4,
-              color: "#64748b",
-              fontSize: 14,
-            }}
-          >
-            اطلاعات حساب کاربری خود را وارد کنید
-          </Typography>
-
-          <Box component="form" onSubmit={loginHandler}>
-            <TextField
-              fullWidth
-              variant="standard"
-              margin="normal"
-              label="نام کاربری"
-              name="username"
-              value={username}
-              onChange={handleChangeUsername}
-              dir="ltr"
-              inputProps={{
-                style: { textAlign: "left" },
-              }}
-              InputLabelProps={{
-                sx: {
-                  left: 0,
-                  right: "auto",
-                  transformOrigin: "top left",
-                  textAlign: "left",
-                },
-              }}
-            />
-            <TextField
-              fullWidth
-              variant="standard"
-              margin="normal"
-              label="رمز عبور"
-              type={showPass ? "text" : "password"}
-              name="password"
-              value={password}
-              onChange={handleChangePassword}
-              dir="rtl"
-              inputProps={{
-                style: { textAlign: "left" },
-              }}
-              InputLabelProps={{
-                sx: {
-                  left: 0,
-                  right: "auto",
-                  transformOrigin: "top left",
-                  textAlign: "left",
-                },
-              }}
-              InputProps={{
-                endAdornment: (
-                  <IconButton onClick={() => setShowPass(!showPass)}>
-                    {showPass ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                ),
-              }}
-            />
-
-            <Button
-              fullWidth
-              type="submit"
-              variant="contained"
+            <Box
               sx={{
-                mt: 4,
-                height: 52,
-                borderRadius: 3,
-
-                fontSize: 15,
-                fontWeight: 700,
-                textTransform: "none",
-
-                background:
-                  "linear-gradient(135deg, #4c52b2 0%, #9189c5 45%, #b5a6c9 75%, #2c2c5c53 100%)",
-
-                backdropFilter: "blur(10px)",
-                border: "1px solid rgba(255,255,255,.15)",
+                width: "100%",
+                maxWidth: 460,
+                background: "#fff",
+                borderRadius: 6,
+                p: {
+                  xs: 4,
+                  md: 5
+                },
                 boxShadow:
-                  "0 12px 30px rgba(76,82,178,.35)",
-
-                transition: "all .3s ease",
-
-                "&:hover": {
-                  background:
-                    "linear-gradient(135deg, #9189c5 0%, #6a6ebf 35%, #4c52b2 65%, #3f3f8c 100%)",
-                  transform: "translateY(-2px)",
-                  boxShadow:
-                    "0 18px 40px rgba(63,63,140,.45)",
-                },
-
-                "&:active": {
-                  transform: "translateY(0)",
-                },
+                  "0 20px 60px rgba(15,23,42,.08)",
+                border: "1px solid #edf2f8e1"
               }}
             >
-              {loginBtnText}
-            </Button>
+              {/* لوگو */}
+
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 2,
+                  mb: 3,
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: 3,
+
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+
+                    bgcolor: "#eff2fc",
+
+                    border: "1px solid #D6DAFF",
+                  }}
+                >
+                  <img
+                    src={logo}
+                    width={34}
+                  />
+                </Box>
+
+                <Box>
+                  <Typography
+                    sx={{
+                      fontSize: 20,
+                      fontWeight: 600,
+                      color: "#0F172A",
+                    }}
+                  >
+                  ورود به حساب کاربری
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      fontSize: 14,
+                      color: "#596679",
+                    }}
+                  >
+                    نسخه سازمانی مدیریت نگهداری و تعمیرات
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Divider sx={{ mb: 3 }} />
+
+              {/* فرم */}
+              <Box
+                sx={{
+                  width: "100%",
+                  maxWidth: 430,
+                  mx: "auto"
+                }}
+              >
+                <Box
+                  component="form"
+                  onSubmit={loginHandler}
+                >
+                  {/* Username */}
+
+                  <TextField
+                    fullWidth
+                    label="نام کاربری"
+                    variant="outlined"
+                    value={username}
+                    onChange={handleChangeUsername}
+                    sx={{
+                      mb: 2,
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 4,
+                        background: "#F8FAFC",
+                        transition: ".25s",
+                        "& fieldset": {
+                          borderColor: "#E2E8F0"
+                        },
+                        "&:hover fieldset": {
+                          borderColor: "#818CF8",
+                        },
+                        "&.Mui-focused": {
+                          background: "#fff",
+                          borderColor: "#6366F1",
+                        }
+                      }
+                    }}
+                  />
+
+                  {/* Password */}
+
+                  <TextField
+                    fullWidth
+                    label="رمز عبور"
+                    type={showPass ? "text" : "password"}
+                    value={password}
+                    onChange={handleChangePassword}
+                    sx={{
+                      mb: 2,
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: 4,
+                        background: "#F8FAFC",
+                        transition: ".25s",
+                        "& fieldset": {
+                          borderColor: "#E2E8F0"
+                        },
+                        "&:hover fieldset": {
+                          borderColor: "#818CF8"
+                        },
+                        "&.Mui-focused": {
+                          background: "#fff",
+                          borderColor: "#6366F1",
+                        }
+
+                      }
+                    }}
+                    InputProps={{
+                      endAdornment: (
+                        <IconButton
+                          onClick={() =>
+                            setShowPass(!showPass)
+                          }
+                        >
+                          {showPass
+                            ? <VisibilityOff />
+                            : <Visibility />}
+                        </IconButton>
+                      ),
+                    }}
+                  />
+
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      mb: 2,
+                    }}
+                  >
+
+                    <Link
+                      to="/forget-password"
+                      style={{
+                        marginRight: 8 ,
+                        color: "#4C52B2",
+                        textDecoration: "none",
+                        fontSize: '12px',
+                      }}
+                    >
+                      رمز عبور خود را فراموش کرده‌اید؟
+                    </Link>
+                  </Box>
+
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    type="submit"
+                    sx={{
+                      height: 52,
+                      borderRadius: 16,
+                      fontSize: 15,
+                      fontWeight: 700,
+                      textTransform: "none",
+                      background: "#4C52B2",
+                      boxShadow:
+                        "0 8px 20px rgba(91,91,214,.18)",
+                      transition: "all .25s ease",
+                      "&:hover": {
+                        background: "#4F46E5",
+                        transform: "translateY(-2px)",
+                        boxShadow:
+                          "0 12px 28px rgba(91,91,214,.25)",
+                      },
+                      "&:active": {
+                        transform: "translateY(0)",
+                      },
+                    }}
+                  >
+                    {loginBtnText}
+                  </Button>
+                  <Divider sx={{ my: 2 }} />
+
+                  <Box
+                    display="flex"
+                    justifyContent="space-between"
+                  >
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      نسخه 1.1
+                    </Typography>
+
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      Carex CMMS
+                    </Typography>
+                  </Box>
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+          {/* left */}
+          <Box
+            sx={{
+              display: {
+                xs: "none",
+                md: "flex",
+              },
+              width: "58%",
+              position: "relative",
+              overflow: "hidden",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              px: 8,
+              py: 10,
+              background:
+                "linear-gradient(135deg,#4C52B2 0%,#6A6EBF 45%,#9189C5 100%)",
+
+              color: "#fff",
+            }}
+          >
+            {/* Decorative Circles */}
+            <Box
+              sx={{
+                position: "absolute",
+                top: -140,
+                right: -120,
+                width: 320,
+                height: 320,
+                borderRadius: "50%",
+                bgcolor: "rgba(255,255,255,.08)",
+              }}
+            />
 
             <Box
               sx={{
-                display: "flex",
-                justifyContent: "center",
-                mt: 3,
+                position: "absolute",
+                bottom: -100,
+                left: -80,
+                width: 250,
+                height: 250,
+                borderRadius: "50%",
+                bgcolor: "rgba(255,255,255,.06)",
               }}
-            >
-              <Link
-                to="/forget-password"
-                style={{
-                  color: "#3f3f8c",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                  fontSize: 14,
+            />
+
+            <Box
+              sx={{
+                position: "absolute",
+                bottom: 120,
+                right: 80,
+                width: 120,
+                height: 120,
+                borderRadius: "50%",
+                bgcolor: "rgba(255,255,255,.05)",
+              }}
+            />
+
+            {/* Header */}
+            <Box sx={{ position: "relative", zIndex: 2 }}>
+              <Typography
+                sx={{
+                  fontSize: 42,
+                  fontWeight: 800,
+                  letterSpacing: 1,
                 }}
               >
-                رمز عبور خود را فراموش کرده‌اید؟
-              </Link>
+                Carex CMMS
+              </Typography>
+
+              <Typography
+                sx={{
+                  mt: 2,
+                  fontSize: 26,
+                  fontWeight: 700,
+                }}
+              >
+                سامانه جامع مدیریت نگهداری و تعمیرات
+              </Typography>
+
+              <Typography
+                sx={{
+                  mt: 3,
+                  maxWidth: 470,
+                  lineHeight: 2.1,
+                  fontSize: 15,
+                  color: "rgba(255,255,255,.92)",
+                }}
+              >
+                تمامی فرآیندهای نگهداری و تعمیرات، مدیریت تجهیزات،
+                برنامه‌ریزی سرویس‌های پیشگیرانه، کنترل درخواست‌های
+                تعمیراتی، مدیریت انبار قطعات و گزارش‌های مدیریتی را
+                در یک سامانه یکپارچه مدیریت کنید.
+              </Typography>
+            </Box>
+
+            {/* Features */}
+            <Box
+              sx={{
+                position: "relative",
+                zIndex: 2,
+                display: "grid",
+                gap: 2,
+                mt: 6,
+              }}
+            >
+              {[
+                "مدیریت تجهیزات و دارایی‌ها",
+                "ثبت و پیگیری دستورکارها",
+                "نگهداری و تعمیرات پیشگیرانه (PM)",
+                "گزارش‌ها و داشبوردهای مدیریتی",
+              ].map((item) => (
+                <Box
+                  key={item}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+
+                    p: 2,
+
+                    borderRadius: 3,
+
+                    bgcolor: "rgba(255,255,255,.12)",
+
+                    backdropFilter: "blur(10px)",
+
+                    border: "1px solid rgba(255,255,255,.15)",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 12,
+                      height: 12,
+                      borderRadius: "50%",
+                      bgcolor: "#34D399",
+                      boxShadow: "0 0 12px #34D399",
+                    }}
+                  />
+
+                  <Typography
+                    sx={{
+                      fontSize: 15,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {item}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+
+            {/* Footer */}
+            <Box
+              sx={{
+                position: "relative",
+                zIndex: 2,
+
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+
+                mt: 5,
+
+                pt: 3,
+
+                borderTop: "1px solid rgba(255,255,255,.18)",
+              }}
+            >
+              <Typography
+                sx={{
+                  opacity: .85,
+                  fontSize: 13,
+                }}
+              >
+                نسخه سازمانی سیستم مدیریت نگهداری و تعمیرات
+              </Typography>
+
+              <Typography
+                sx={{
+                  fontWeight: 700,
+                  fontSize: 13,
+                }}
+              >
+                © Carex CMMS
+              </Typography>
             </Box>
           </Box>
-        </Paper>
+        </Box>
       </Box>
     </ThemeProvider>
   );

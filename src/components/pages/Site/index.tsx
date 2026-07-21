@@ -24,15 +24,10 @@ import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
 import CreateSiteModal from '../../ui/modals/site/CreateSiteModal';
 import DeleteSiteModal from '../../ui/modals/site/DeleteSiteModal';
-import UpdateSiteModal from '../../ui/modals/site/UpdateSiteModal';
 // OTHER *******************************************************
-import {
-  jalaliDate,
-  jalaliDateWithTime,
-} from '../../helpers/convertDate.helper';
 // COLUMNS FOR GRID **************************************************
 // GENERATE TABLE ****************************************************
-const header = ['ردیف', 'نام سایت', 'کد اختصاصی', 'تاریخ ثبت '];
+const header = ['ردیف', 'نام سایت', 'کد اختصاصی', 'تعداد لوکیشن‌های سایت'];
 // Generate fake data (e.g., 100 people)
 const columns = [
   {
@@ -51,9 +46,9 @@ const columns = [
     size: 60,
   },
   {
-    accessorKey: 'date',
-    header: 'تاریخ ثبت',
-    size: 60,
+    accessorKey: 'locationCount',
+    header: 'تعداد لوکیشن‌های سایت',
+    size: 90,
   },
   {
     accessorKey: 'option',
@@ -76,7 +71,6 @@ const SiteList = () => {
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
   const [modal, setModal] = React.useState(false);
-  const [editModal, setEditModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   // QUERY *********************************************************
   // ***************************************************************
@@ -88,13 +82,12 @@ const SiteList = () => {
   // open edit modal ************************************************
   const openEditModal = (id: number) => {
     setSelectedUserId(id);
-    setEditModal(true);
+    setModal(true);
   };
   // close modal ****************************************************
   const closeModal = () => {
     setSelectedUserId(null);
     setDeleteModal(false);
-    setEditModal(false);
     setModal(false);
   };
   // BUtton list Option ********************************
@@ -129,7 +122,7 @@ const SiteList = () => {
       }, 3400);
       toast.ErrorNotify('خطای دسترسی ! شما مجوز ورود به این بخش را ندارید');
       return;
-    } 
+    }
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
@@ -139,11 +132,7 @@ const SiteList = () => {
           </span>
         </Tooltip>,
         code: item?.code,
-        date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
-          <span>
-            {jalaliDate(item.createdAt)}
-          </span>
-        </Tooltip>,
+        locationCount: item?.locationCount,
         option: (
           <Box
             sx={{
@@ -278,15 +267,6 @@ const SiteList = () => {
             openModal={modal}
             setOpenModal={closeModal}
           />
-
-          <UpdateSiteModal
-            list={getSiteList}
-            token={token}
-            id={selectedUserId}
-            openModal={editModal}
-            setOpenModal={closeModal}
-          />
-
           <DeleteSiteModal
             list={getSiteList}
             token={token}

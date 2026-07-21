@@ -18,7 +18,9 @@ import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters ************************************************
 
 const CreateRemedyCodeModal = (props) => {
-  const { token, id, openModal, setOpenModal, list } = props;
+  const {
+    token, id, openModal, setOpenModal, list, causeCodeId
+  } = props;
   // HOOKS FORM **************************************************
   const [sending, setSending] = React.useState(false);
   // FORMIK *******************************************************
@@ -81,6 +83,7 @@ const CreateRemedyCodeModal = (props) => {
       "name": values.name,
       "code": values.code,
       "description": values.description,
+      "causeCodeId": causeCodeId,
     };
     if (id) {
       const updated = await UpdateRemedyCodeApi(token, id, body);
@@ -113,10 +116,10 @@ const CreateRemedyCodeModal = (props) => {
   // USE EFFECT **********************************************
   React.useEffect(() => {
     getRemedyCode();
-  }, []);
+  }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createRemedyCodeForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -132,6 +135,7 @@ const CreateRemedyCodeModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createRemedyCodeForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
@@ -175,6 +179,8 @@ const CreateRemedyCodeModal = (props) => {
               error={formik.touched.description && Boolean(formik.errors.description)}
               helperText={formik.touched.description && formik.errors.description}
               size="small"
+              multiline={true}
+              rows={2}
             />
           </Grid>
         </Grid>

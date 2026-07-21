@@ -43,12 +43,12 @@ const DeleteTaskGroupModal = (props) => {
       //updated
       const deleted = await DeleteTaskGroupApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('گروه مورد نظر با موفقیت حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify('حذف این گروه امکان‌پذیر نیست');
+        toast.ErrorNotify(deleted?.data);
         handleCancel();
         setSending(false);
         list();
@@ -82,7 +82,7 @@ const DeleteTaskGroupModal = (props) => {
   }, [id]);
   // RETURN ************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteTaskGroupForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -90,6 +90,7 @@ const DeleteTaskGroupModal = (props) => {
         subtitle="با تایید این فرم اطلاعات گروه وظایف از سیستم حذف می شود."
         icon={<RemoveIcon />}
         submitText={"حذف گروه وظایف"}
+        formId={"deleteTaskGroupForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

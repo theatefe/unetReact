@@ -130,7 +130,7 @@ const CreateAssetMeterModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createAssetMeter" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -146,11 +146,12 @@ const CreateAssetMeterModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createAssetMeter"}
         onClose={handleCancel}>
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
           {!id ? (<Grid item xs={6} sm={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={types}
               size="small"

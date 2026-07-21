@@ -120,7 +120,7 @@ const UserList = () => {
     // Call your API to change the status
     const response = await UpdateUserStatusApi(token, id, !isActive);
     if (response.data && response.status === 200) {
-      toast.SuccessNotify('وضعیت کاربر بروزرسانی شد')
+      toast.SuccessNotify(response?.data?.message);
     } else {
       toast.ErrorNotify(response.data);
     }

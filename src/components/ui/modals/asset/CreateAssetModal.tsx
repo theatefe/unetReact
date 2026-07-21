@@ -25,7 +25,7 @@ import { styled } from '@mui/material/styles';
 // MUi Icon **************************************************
 import DownloadIcon from '@mui/icons-material/Download';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import PersonAddRoundedIcon from '@mui/icons-material/AddSharp';
+import AddRoundedIcon from '@mui/icons-material/AddBox';
 import DeleteIcon from '@mui/icons-material/Delete';
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
@@ -354,22 +354,23 @@ const CreateAssetModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createAssetForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
         title={
           id
-            ? "ویرایش گروه"
-            : "ثبت گروه جدید"
+            ? "ویرایش تجهیز"
+            : "ثبت تجهیز جدید"
         }
-        subtitle="اطلاعات گروه را وارد نمایید."
-        icon={<PersonAddRoundedIcon />}
+        subtitle="اطلاعات تجهیز را وارد نمایید."
+        icon={<AddRoundedIcon />}
         submitText={
           id
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createAssetForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
@@ -389,7 +390,7 @@ const CreateAssetModal = (props) => {
           </Grid>
           <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={categories}
               size="small"
@@ -429,7 +430,7 @@ const CreateAssetModal = (props) => {
           </Grid>
           <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={parents}
               size="small"
@@ -463,7 +464,7 @@ const CreateAssetModal = (props) => {
           </Grid>
           <Grid item xs={12} sm={6} sx={{ mx: "auto" }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={departmentList}
               size="small"
@@ -493,7 +494,7 @@ const CreateAssetModal = (props) => {
           </Grid>
           <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={locations}
               size="small"
@@ -578,7 +579,7 @@ const CreateAssetModal = (props) => {
           </Grid>
           <Grid item xs={12} sm={4} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={statusList}
               size="small"

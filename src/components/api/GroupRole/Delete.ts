@@ -4,6 +4,7 @@ const DeleteGroupRole = async (token: string, groupId: string, roleId: string) =
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

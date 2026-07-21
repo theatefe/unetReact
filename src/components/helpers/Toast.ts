@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 export function SuccessNotify(notiff){
   toast.success(notiff, {
   position: "bottom-center",
-  autoClose: 3000,
+  autoClose: 4000,
   hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true,
@@ -17,7 +17,7 @@ export function SuccessNotify(notiff){
 export function ErrorNotify(notiff){
   toast.error(notiff, {
   position: "bottom-center",
-  autoClose: 2000,
+  autoClose: 4000,
   hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true,
@@ -28,7 +28,7 @@ export function ErrorNotify(notiff){
 export function InfoNotify(notiff){
   toast.info(notiff, {
   position: "bottom-center",
-  autoClose: 3000,
+  autoClose: 4000,
   hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true,
@@ -39,7 +39,7 @@ export function InfoNotify(notiff){
 export function WarnNotify(notiff){
   toast.warn(notiff, {
   position: "bottom-center",
-  autoClose: 3000,
+  autoClose: 4000,
   hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true,

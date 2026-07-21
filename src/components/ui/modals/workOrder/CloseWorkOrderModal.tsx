@@ -10,7 +10,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 // MUi Icon **************************************************
-import CloseIcon from '@mui/icons-material/CloseRounded';
+import CloseIcon from '@mui/icons-material/ArchiveOutlined';
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -100,19 +100,15 @@ const CloseWorkOrderModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="closeWorkorderForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
-        title={"بستن دستور کار"}
-        subtitle="اطلاعات مرتبط با بستن درخواست کار را وارد نمایید."
+        title={` بستن دستورکار : ${workOrder?.title}`}
+        subtitle="اطلاعات خواسته شده را جهت  بستن درخواست کار وارد نمایید."
         icon={<CloseIcon />}
-        submitText={
-          id
-            ? "ویرایش درخواست"
-            : "ثبت درخواست"
-        }
-        
+        submitText={"ثبت "}
+        formId={"closeWorkorderForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2}>
@@ -122,7 +118,7 @@ const CloseWorkOrderModal = (props) => {
               sx={{
                 p: 2,
                 borderRadius: 3,
-                bgcolor: "#b5a6c91f",
+                bgcolor: "#a6c4c91f",
               }}
             >
               <Typography variant="body2" fontWeight={600}>
@@ -138,19 +134,19 @@ const CloseWorkOrderModal = (props) => {
                   formik.setFieldValue("quality", value)
                 }
                 sx={{
-                  height: 7.3,
+                  height: 6,
 
                   "& .MuiSlider-track": {
                     background:
-                      "linear-gradient(90deg, #4c52b2 0%, #3f3f8c 100%)",
+                      "linear-gradient(90deg, #5b4cb2 0%, #3f7d8c 100%)",
                     border: "none",
                   },
 
                   "& .MuiSlider-thumb": {
-                    width: 16,
-                    height: 16,
-                    backgroundColor: "#3f3f8c",
-                    border: "2px solid #3f3f8c",
+                    width: 12,
+                    height: 12,
+                    backgroundColor: "#5b4cb2",
+                    border: "2px solid #5b4cb2",
 
                     "&:hover": {
                       boxShadow: "0 0 0 8px rgba(76,82,178,0.15)",
@@ -172,7 +168,7 @@ const CloseWorkOrderModal = (props) => {
               sx={{
                 p: 2,
                 borderRadius: 3,
-                bgcolor: "#b5a6c91f",
+                bgcolor: "#a6c4c91f",
               }}
             >
               <Typography variant="body2" fontWeight={600}>
@@ -188,19 +184,19 @@ const CloseWorkOrderModal = (props) => {
                   formik.setFieldValue("speed", value)
                 }
                 sx={{
-                  height: 7.3,
+                  height: 6,
 
                   "& .MuiSlider-track": {
                     background:
-                      "linear-gradient(90deg, #4c52b2 0%, #3f3f8c 100%)",
+                      "linear-gradient(90deg, #5b4cb2 0%, #3f7d8c 100%)",
                     border: "none",
                   },
 
                   "& .MuiSlider-thumb": {
-                    width: 16,
-                    height: 16,
-                    backgroundColor: "#3f3f8c",
-                    border: "2px solid #3f3f8c",
+                    width: 12,
+                    height: 12,
+                    backgroundColor: "#5b4cb2",
+                    border: "2px solid #5b4cb2",
 
                     "&:hover": {
                       boxShadow: "0 0 0 8px rgba(76,82,178,0.15)",
@@ -222,7 +218,7 @@ const CloseWorkOrderModal = (props) => {
               sx={{
                 p: 2,
                 borderRadius: 3,
-                bgcolor: "#b5a6c91f",
+                bgcolor: "#a6c4c91f",
               }}
             >
               <Typography variant="body2" fontWeight={600}>
@@ -238,19 +234,19 @@ const CloseWorkOrderModal = (props) => {
                   formik.setFieldValue("cooperation", value)
                 }
                 sx={{
-                  height: 7.3,
+                  height: 6,
 
                   "& .MuiSlider-track": {
                     background:
-                      "linear-gradient(90deg, #4c52b2 0%, #3f3f8c 100%)",
+                      "linear-gradient(90deg, #5b4cb2 0%, #3f7d8c 100%)",
                     border: "none",
                   },
 
                   "& .MuiSlider-thumb": {
-                    width: 16,
-                    height: 16,
-                    backgroundColor: "#3f3f8c",
-                    border: "2px solid #3f3f8c",
+                    width: 12,
+                    height: 12,
+                    backgroundColor: "#5b4cb2",
+                    border: "2px solid #5b4cb2",
 
                     "&:hover": {
                       boxShadow: "0 0 0 8px rgba(76,82,178,0.15)",

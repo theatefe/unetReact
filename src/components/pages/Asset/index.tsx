@@ -44,6 +44,11 @@ const columns = [
     size: 20,
   },
   {
+    accessorKey: 'name',
+    header: 'عنوان',
+    size: 200,
+  },
+  {
     accessorKey: 'category',
     header: ' دسته بندی',
     size: 30,
@@ -53,26 +58,16 @@ const columns = [
     header: 'والد',
     size: 60,
   },
-  {
-    accessorKey: 'name',
-    header: 'عنوان',
-    size: 200,
-  },
-  {
-    accessorKey: 'location',
-    header: 'محل استقرار',
-    size: 60,
-  },
+  // {
+  //   accessorKey: 'location',
+  //   header: 'محل استقرار',
+  //   size: 60,
+  // },
   {
     accessorKey: 'status',
     header: 'وضعیت تجهیز',
     size: 60,
   },
-  // {
-  //   accessorKey: 'date',
-  //   header: 'تاریخ ثبت',
-  //   size: 60,
-  // },
   {
     accessorKey: 'option',
     header: 'عملیات',

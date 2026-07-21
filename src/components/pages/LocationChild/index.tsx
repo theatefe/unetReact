@@ -12,7 +12,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
-import Switch from '@mui/material/Switch';
 import { IconButton } from "@mui/material";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
@@ -41,25 +40,20 @@ const columns = [
     size: 20,
   },
   {
-    accessorKey: 'parent',
-    header: 'والد',
-    size: 60,
-  },
-  {
     accessorKey: 'name',
     header: 'عنوان',
-    size: 100,
+    size: 170,
+  },
+  {
+    accessorKey: 'parent',
+    header: 'والد',
+    size: 50,
   },
   {
     accessorKey: 'code',
     header: 'کد اختصاصی',
-    size: 60,
+    size: 50,
   },
-  // {
-  //   accessorKey: 'siteName',
-  //   header: 'سایت',
-  //   size: 100,
-  // },
   {
     accessorKey: 'childCount',
     header: 'تعداد زیرمجموعه',
@@ -68,7 +62,7 @@ const columns = [
   {
     accessorKey: 'date',
     header: 'تاریخ ثبت',
-    size: 60,
+    size: 50,
   },
   {
     accessorKey: 'option',

@@ -11,7 +11,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
-import { IconButton } from "@mui/material";
+import { IconButton, Paper, Stack, Typography } from "@mui/material";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
@@ -20,6 +20,13 @@ import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
 import IconClose from '../../ui/icon/IconArchive';
 import IconInfo from '../../ui/icon/IconInfoCircle';
+import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import FiberNewRoundedIcon from "@mui/icons-material/FiberNewRounded";
+import PendingActionsRoundedIcon from "@mui/icons-material/PendingActionsRounded";
+import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
+import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
+import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
+import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
@@ -89,7 +96,60 @@ const WorkOrderList = () => {
   const [modal, setModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [archiveModal, setArchiveModal] = React.useState(false);
+  const [tab, setTab] = React.useState(0);
+  let filteredData = [];
   // QUERY *********************************************************
+  const tabs = [
+    {
+      id: 0,
+      label: "همه",
+      color: "#4F46E5",
+      icon: <AppsRoundedIcon fontSize="small" />,
+      count: data.length,
+    },
+    {
+      id: 1,
+      label: "جدید",
+      color: "#2563EB",
+      icon: <FiberNewRoundedIcon fontSize="small" />,
+      count: data.filter(x => x.statusId === 1).length,
+    },
+    {
+      id: 2,
+      label: "در انتظار",
+      color: "#F59E0B",
+      icon: <PendingActionsRoundedIcon fontSize="small" />,
+      count: data.filter(x => x.statusId === 2).length,
+    },
+    {
+      id: 3,
+      label: "در حال انجام",
+      color: "#06B6D4",
+      icon: <BuildCircleRoundedIcon fontSize="small" />,
+      count: data.filter(x => x.statusId === 3).length,
+    },
+    {
+      id: 4,
+      label: "تکمیل شده",
+      color: "#10B981",
+      icon: <TaskAltRoundedIcon fontSize="small" />,
+      count: data.filter(x => x.statusId === 4).length,
+    },
+    {
+      id: 5,
+      label: "بسته شده",
+      color: "#64748B",
+      icon: <ArchiveRoundedIcon fontSize="small" />,
+      count: data.filter(x => x.statusId === 5).length,
+    },
+    {
+      id: 6,
+      label: "رد شده",
+      color: "#EF4444",
+      icon: <CancelRoundedIcon fontSize="small" />,
+      count: data.filter(x => x.statusId === 6).length,
+    },
+  ];
   // ***************************************************************
   // open delete modal ***********************************************
   const openDeleteModal = (id: string) => {
@@ -240,6 +300,10 @@ const WorkOrderList = () => {
       }),
     );
     getWorkOrderList();
+    filteredData =
+      tab === 0
+        ? data
+        : data.filter((item) => item.statusId === tab);
   }, []);
   // RETURN **********************************************************
   return (
@@ -300,12 +364,166 @@ const WorkOrderList = () => {
                 </Button>
               )}
             </Box>
+            {/* TABS */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                width: "100%",
+                mb: 0,
+                pb: 1,
+                borderBottom: "1px solid #EDF2F7",
+                overflowX: "auto",
+
+                "&::-webkit-scrollbar": {
+                  display: "none",
+                },
+              }}
+            >
+              {tabs.map((item) => {
+                const active = tab === item.id;
+
+                return (
+                  <Box
+                    key={item.id}
+                    onClick={() => setTab(item.id)}
+                    sx={{
+                      position: "relative",
+                      cursor: "pointer",
+                      userSelect: "none",
+
+                      py: 1.5,
+                      px: 2,
+
+                      flexShrink: 0,
+
+                      transition: "all .45s cubic-bezier(.22,1,.36,1)",
+
+                      "&:hover .label": {
+                        color: "#111844",
+                      },
+
+                      "&:hover .accent": {
+                        width: 18,
+                      },
+
+                      "&:hover .count": {
+                        bgcolor: "#EEF2FF",
+                        transform: "translateY(-1px)",
+                      },
+                    }}
+                  >
+                    {/* Header */}
+
+                    <Stack
+                      direction="row"
+                      spacing={1.2}
+                      alignItems="center"
+                    >
+                      {/* Accent */}
+
+                      {/* Title */}
+
+                      <Typography
+                        className="label"
+                        sx={{
+                          fontSize: 14,
+                          fontWeight: active ? 700 : 500,
+                          color: active
+                            ? "#111844"
+                            : "#7D8798",
+
+                          transition: ".35s",
+                        }}
+                      >
+                        {item.label}
+                      </Typography>
+
+                      {/* Count */}
+
+                      <Box
+                        className="count"
+                        sx={{
+                          minWidth: 30,
+
+                          px: 1,
+
+                          height: 24,
+
+                          borderRadius: 99,
+
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+
+                          bgcolor: active
+                            ? `${item.color}12`
+                            : "#F6F8FC",
+
+                          border: active
+                            ? `1px solid ${item.color}18`
+                            : "1px solid transparent",
+
+                          transition:
+                            "all .45s cubic-bezier(.22,1,.36,1)",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontWeight: 800,
+                            fontSize: 12,
+                            color: active
+                              ? item.color
+                              : "#97A1B5",
+                          }}
+                        >
+                          {item.count}
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    {/* Indicator */}
+
+                    <Box
+                      sx={{
+                        position: "absolute",
+
+                        left: "50%",
+
+                        bottom: -1,
+
+                        width: active ? "70%" : "0%",
+
+                        height: 2,
+
+                        transform: "translateX(-50%)",
+
+                        borderRadius: 99,
+
+                        background: `linear-gradient(
+                90deg,
+                transparent,
+                ${item.color},
+                transparent
+            )`,
+
+                        transition:
+                          "width .45s cubic-bezier(.22,1,.36,1), opacity .35s ease",
+
+                        opacity: active ? 1 : 0,
+                      }}
+                    />
+                  </Box>
+                );
+              })}
+            </Box>
 
             {/* TABLE */}
             <Box sx={{ overflowX: "auto" }}>
               <NewDataGrid
                 init={{
-                  data,
+                  data: filteredData,
                   columns,
                   header,
                 }}

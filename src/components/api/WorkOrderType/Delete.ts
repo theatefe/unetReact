@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const DeleteAsset = async (token: string, id: string) => {
+const DeleteWorkOrderType = async (token: string, id: string) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
@@ -8,7 +8,7 @@ const DeleteAsset = async (token: string, id: string) => {
 };
   try {
     const { data, status } = await axios.delete(
-      `${process.env.REACT_APP_HOST}api/Assets/${id}`,
+      `${process.env.REACT_APP_HOST}api/workOrderTypes/${id}`,
       {
         ...config,
       },
@@ -20,4 +20,4 @@ const DeleteAsset = async (token: string, id: string) => {
   }
 };
 
-export default DeleteAsset;
+export default DeleteWorkOrderType;

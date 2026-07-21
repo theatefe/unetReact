@@ -1,11 +1,12 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
 import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 // API **************************************************
 import GetAllCauseCoseApi from '../../api/CauseCode/GetAll';
+import GetProblemCodeApi from '../../api/ProblemCode/GetOne';
 // TOAST ************************************************
 import * as toast from '../../ui/Toast';
 // MUI **************************************************
@@ -15,6 +16,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
 import { IconButton } from "@mui/material";
 // MUi Icon **************************************************
+import EngineeringRoundedIcon from "@mui/icons-material/EngineeringRounded";
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
@@ -35,14 +37,14 @@ const columns = [
     size: 20,
   },
   {
-    accessorKey: 'name',
-    header: 'علت خرابی',
-    size: 100,
+    accessorKey: 'code',
+    header: 'کد علت',
+    size: 30,
   },
   {
-    accessorKey: 'code',
-    header: 'کد خرابی',
-    size: 60,
+    accessorKey: 'name',
+    header: 'علت خرابی',
+    size: 150,
   },
   {
     accessorKey: 'option',
@@ -55,10 +57,13 @@ const columns = [
 const CauseCodeList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { problemCodeId } = useParams();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
+  const [problemCode, setProblemCode] = React.useState(null);
   const [selectedUserId, setSelectedUserId] = React.useState(null);
   const [data, setData] = React.useState([]);
   const [isLoaded, setIsloaded] = React.useState(false);
@@ -85,6 +90,14 @@ const CauseCodeList = () => {
   };
   // BUtton list Option *********************************************
   const actions = [
+    permissions.includes('RemedyCodes.userRemedyCodeList') && {
+      title: "کدهای‌ اقدام اصلاحی ",
+      icon: <EngineeringRoundedIcon />,
+      color: "#4533b1",
+      action: (item) => {
+        navigate(`/remedyCodes/${item.causeCodeId}`);
+      },
+    },
     permissions.includes('CauseCodes.userCauseCodeUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
@@ -100,7 +113,7 @@ const CauseCodeList = () => {
   ];
   // Get Cause Code List *********************************************
   const getCauseCodeList = async () => {
-    const list = await GetAllCauseCoseApi(token);
+    const list = await GetAllCauseCoseApi(token, problemCodeId);
     if (list.status === 403) {
       setTimeout(() => {
         window.location.href = '/';
@@ -111,11 +124,7 @@ const CauseCodeList = () => {
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
-        name: <Tooltip title={'کد علت: ' + item.code} arrow>
-          <span style={{ backgroundColor: '#f8ea2a' }} className='text-dark fs-7 p-3 py-1 rounded-pill shadow-sm d-inline-block'>
-            {item.name}
-          </span>
-        </Tooltip>,
+        name: item.name,
         code: item?.code,
         option: (
           <Box
@@ -160,6 +169,19 @@ const CauseCodeList = () => {
     dispatch(setIsLoading(false));
     setIsloaded(true)
   };
+  // GET PROBLEM CODE ***********************************
+  const getProblemCode = async () => {
+    if (problemCodeId) {
+      try {
+        const problemCode = await GetProblemCodeApi(token, problemCodeId);
+        if (problemCode.status === 200) {
+          setProblemCode(problemCode.data);
+        }
+      } catch (error) {
+        console.error("Error loading problemCode:", error);
+      }
+    }
+  }
   // USE EFFECT *****************************************************
   React.useEffect(() => {
     dispatch(
@@ -168,6 +190,7 @@ const CauseCodeList = () => {
         description: 'CauseCode Manage',
       }),
     );
+    getProblemCode();
     getCauseCodeList();
   }, []);
   // RETURN **********************************************************
@@ -207,6 +230,7 @@ const CauseCodeList = () => {
                 }}
               >
                 مدیریت کدهای علت خرابی
+                <span style={{ color: '#007979', marginLeft: '1' }}>{problemCode?.name}</span>
               </h3>
             </Box>
 
@@ -252,6 +276,7 @@ const CauseCodeList = () => {
             id={selectedUserId}
             openModal={modal}
             setOpenModal={closeModal}
+            problemCodeId={problemCodeId}
           />
 
           <DeleteCauseCodeModal

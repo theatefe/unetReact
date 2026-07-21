@@ -1,36 +1,39 @@
 import React from 'react';
 // API *************************************************
-import SiteUpdateApi from '../../../api//Site/Update';
-import GetSiteApi from '../../../api/Site/GetOne';
+import WorkorderTypeCreateApi from '../../../api/WorkOrderType/Add';
+import WorkorderTypeUpdateApi from '../../../api/WorkOrderType/Update';
+import GetWorkorderTypeApi from '../../../api/WorkOrderType/GetOne';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 // MUi Icon **************************************************
-import SiteAddRoundedIcon from '@mui/icons-material/LocationOn';
-// Formik & yup ************************************************
+import PersonAddRoundedIcon from '@mui/icons-material/Category';
+// Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 // MODAL LAYOUT ***********************************************
 import ModalLayout from '../../../modalLayout/ModalLayout';
-// redux seters ************************************************
+// redux seters ***********************************************
 
-const UpdateSiteModal = (props) => {
-  const { token, id, openModal, setOpenModal, list } = props;
+const CreateWorkorderTypeModal = (props) => {
+  const {
+    token, id, openModal, setOpenModal, list,
+  } = props;
   // HOOKS FORM **************************************************
   const [sending, setSending] = React.useState(false);
   // FORMIK *******************************************************
   const formik = useFormik({
     initialValues: {
       name: "",
-      code: "",
+      description: "",
     },
     validationSchema: Yup.object({
       name: Yup.string()
-        .required("نام سایت الزامی است"),
-      code: Yup.string()
-        .required("کد اختصاصی الزامی است")
+        .required("عنوان تایپ الزامی است")
+        .min(2, "عنوان تایپ باید حداقل ۲ کاراکتر باشد"),
+      description: Yup.string(),
     }),
     onSubmit: async (
       values,
@@ -47,83 +50,95 @@ const UpdateSiteModal = (props) => {
       }
     },
   });
-  // HANDLE CLOSE *****************************************
-  const handleCancel = () => {
-    formik.resetForm();
-    setOpenModal(false);
-  };
   // SUBMIT **************************************************
   const submitForm = async (values) => {
     const body = {
       "name": values.name,
-      "code": values.code
-    };
+      "description": values.description,
+    }
     if (id) {
       //updated
-      const updated = await SiteUpdateApi(token, id, body);
+      const updated = await WorkorderTypeUpdateApi(token, id, body);
       if (updated.status === 200) {
-        toast.SuccessNotify('اطلاعات سایت با موفقیت بروزرسانی شد');
+        toast.SuccessNotify('نوع درخواست کار با موفقیت بروزرسانی شد');
         handleCancel();
         setSending(false);
         list()
       } else {
         toast.ErrorNotify(updated.data.error);
+        setSending(false);
+      }
+    } else {
+      // created
+      const created = await WorkorderTypeCreateApi(token, body);
+      if (created.status === 200) {
+        toast.SuccessNotify("تایپ جدید با موفقیت ثبت شد");
         handleCancel();
+        setSending(false);
+        list();
+      } else {
+        toast.ErrorNotify(created.data.error);
         setSending(false);
       }
     }
   };
-  // GET SITE ***********************************************
-  const getSite = async () => {
+  // GET Workorder Type ********************************************
+  const getWorkorderType = async () => {
     if (id) {
       try {
-        const site = await GetSiteApi(token, id);
-        if (site.status === 200) {
+        const workorder = await GetWorkorderTypeApi(token, id);
+        if (workorder.status === 200) {
           formik.setValues({
-            name: site.data.name,
-            code: site.data.code,
+            name: workorder.data.name || "",
+            description: workorder.data.description || "",
           });
         } else {
-          toast.ErrorNotify(site.data.error);
+          toast.ErrorNotify(workorder.data.error);
           setOpenModal(false);
         }
       } catch (error) {
-        console.error("Error loading site:", error);
+        console.error("Error loading workorder:", error);
         setOpenModal(false);
       }
     } else {
       formik.resetForm();
     }
   }
+  // HANDLE CLOSE *****************************************
+  const handleCancel = () => {
+    formik.resetForm();
+    setOpenModal(false);
+  };
   // USE EFFECT **********************************************
   React.useEffect(() => {
-    getSite();
+    getWorkorderType();
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createAssetCategoryForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
         title={
           id
-            ? "ویرایش سایت"
-            : "ثبت سایت جدید"
+            ? "ویرایش تایپ"
+            : "ثبت تایپ جدید"
         }
-        subtitle="اطلاعات سایت را وارد نمایید."
-        icon={<SiteAddRoundedIcon />}
+        subtitle="اطلاعات تایپ را وارد نمایید."
+        icon={<PersonAddRoundedIcon />}
         submitText={
           id
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createAssetCategoryForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
-          <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={12} sm={12} sx={{ mx: 'auto' }}>
             <TextField
               fullWidth
-              label={`نام سایت *`}
+              label={`عنوان  *`}
               variant="outlined"
               name="name"
               value={formik.values.name}
@@ -134,26 +149,23 @@ const UpdateSiteModal = (props) => {
               size="small"
             />
           </Grid>
-          <Grid item xs={4} md={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={12} sm={12} sx={{ mx: 'auto' }}>
             <TextField
               fullWidth
-              label={`کد اختصاصی *`}
+              label={`توضیحات `}
               variant="outlined"
-              name="code"
-              value={formik.values.code}
-              onChange={(e) => {
-                const val = e.currentTarget.value;
-                formik.setFieldValue('code', val);
-              }}
+              name="description"
+              value={formik.values.description}
+              onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              error={formik.touched.code && Boolean(formik.errors.code)}
-              helperText={formik.touched.code && formik.errors.code}
+              error={formik.touched.description && Boolean(formik.errors.description)}
+              helperText={formik.touched.description && formik.errors.description}
               size="small"
             />
           </Grid>
         </Grid>
       </ModalLayout>
-    </form>
+    </form >
   );
 };
-export default UpdateSiteModal;
+export default CreateWorkorderTypeModal;

@@ -121,6 +121,7 @@ const AiAnalyzeWorkOrderModal = (props) => {
         >
           <AiAssistantComponent
             open={showAiSummary}
+            setOpen={setShowAiSummary}
             analyzeSummary={analyzeSummary}
             analyzeClass={analyzeClass}
             analyzeTasks={analyzeTasks}

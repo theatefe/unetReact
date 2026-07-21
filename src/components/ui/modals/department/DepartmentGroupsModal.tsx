@@ -8,10 +8,12 @@ import UnassignGroupApi from '../../../api/Department/UnassignGroup';
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
 import {
-  Modal, Box, Typography, Grid, Switch, Divider, IconButton,
+  Modal, Box, Typography, Grid, Switch, Divider,
 } from '@mui/material';
 // MUi Icon **************************************************
-import CloseIcon from '@mui/icons-material/Close';
+import AddGroupIcon from '@mui/icons-material/GroupAdd';
+// modal header *********************************************
+import ModalHeader from "./../../../modalLayout/ModalHeader";
 // redux seters ************************************************
 
 // STYLE MODAL
@@ -20,12 +22,13 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 550,
+  width: 530,
   maxHeight: '93vh',
   bgcolor: 'background.paper',
-  borderRadius: '12px',
+  borderRadius: '15px',
   boxShadow: 24,
-  p: 4,
+  px: 1,
+  pt: 0,
   display: 'flex',
   flexDirection: 'column',
   outline: 'none',
@@ -89,11 +92,13 @@ const DepartmentGroupModal = (props) => {
 
     if (status) {
       const res = await AssignGroupApi(token, id, body);
-      if (res.data && res.status === 200) toast.SuccessNotify("گروه تخصیص یافت");
+      if (res.data && res.status === 200)
+        toast.SuccessNotify("گروه با موفقیت به دپارتمان اضافه شد ");
       else toast.ErrorNotify("خطا! مجدد تلاش کنید");
     } else {
       const res = await UnassignGroupApi(token, id, body);
-      if (res.data && res.status === 200) toast.WarnNotify("حذف شد");
+      if (res.data && res.status === 200)
+        toast.WarnNotify("گروه با موفقیت از دپاتمان حذف شد");
       else toast.ErrorNotify("خطا! مجدد تلاش کنید");
     }
   };
@@ -110,27 +115,37 @@ const DepartmentGroupModal = (props) => {
       aria-describedby="modal-modal-description"
     >
       <Box sx={style}>
-        {/* هدر Modal */}
-        <Grid container justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-          <Typography id="modal-modal-title" variant="h6" component="h6" sx={{ fontWeight: 500, color: 'text.primary' }}>
-            {`تخصیص گروه به دپارتمان ${name}`}
-          </Typography>
-          <IconButton onClick={handleCancel} aria-label="close">
-            <CloseIcon />
-          </IconButton>
-        </Grid>
+        {allGroups ? (
+          <>
+            {/* Header */}
+            <ModalHeader
+              title={`افزودن گروه به دپارتمان ${name}`}
+              subtitle="گروه های مرتبط را به دپارتمان اضافه کنید "
+              icon={<AddGroupIcon />}
+              onClose={handleCancel}
+            />
 
-        <Divider sx={{ mb: 2 }} />
+            <Divider sx={{ mb: 1 }} />
+          </>
+        ):(<></>)}
         {/* لیست گروه ها */}
         <Box
           sx={{
-            flexGrow: 1,
-            overflowY: 'auto',
-            pr: 1,
-            '&::-webkit-scrollbar': { width: '6px' },
-            '&::-webkit-scrollbar-track': { background: '#f1f1f1', borderRadius: '10px' },
-            '&::-webkit-scrollbar-thumb': { background: '#888', borderRadius: '10px' },
-            '&::-webkit-scrollbar-thumb:hover': { background: '#555' },
+            overflowY: "auto",
+            maxHeight: "60vh",
+            px: 3,
+            py: 0.5,
+            "&::-webkit-scrollbar": {
+              width: 6,
+            },
+            "&::-webkit-scrollbar-track": {
+              background: "#f1f1f1",
+              borderRadius: 10,
+            },
+            "&::-webkit-scrollbar-thumb": {
+              background: "#B8B5F8",
+              borderRadius: 10,
+            },
           }}
         >
           {

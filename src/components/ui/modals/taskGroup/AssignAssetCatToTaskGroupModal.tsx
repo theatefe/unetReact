@@ -12,7 +12,9 @@ import {
   Modal, Box, Typography, Grid, Switch, Divider, IconButton,
 } from '@mui/material';
 // MUi Icon **************************************************
-import CloseIcon from '@mui/icons-material/Close';
+import AddRoleGroupIcon from '@mui/icons-material/AccessAlarmRounded';
+// modal header *********************************************
+import ModalHeader from "./../../../modalLayout/ModalHeader";
 // redux seters ************************************************
 
 // STYLE MODAL
@@ -24,16 +26,17 @@ const style = {
   width: 550,
   maxHeight: '93vh',
   bgcolor: 'background.paper',
-  borderRadius: '12px',
+  borderRadius: '15px',
   boxShadow: 24,
-  p: 4,
+  px: 1,
+  pt: 0,
   display: 'flex',
   flexDirection: 'column',
   outline: 'none',
 };
 
 const AssignAssetCatToTaskGroupModal = (props) => {
-  const { token, id,name, openModal, setOpenModal } = props;
+  const { token, id, name, openModal, setOpenModal } = props;
   // HOOKS FORM **************************************************
   const [assetCats, setAssetCats] = React.useState([]);
   const [groupCats, setGroupCats] = React.useState([]);
@@ -98,7 +101,7 @@ const AssignAssetCatToTaskGroupModal = (props) => {
         // Update the state with the new status
         toast.SuccessNotify('دسته‌بندی‌ تجهیزات با موفقیت به گروه اضافه شد')
       } else {
-        toast.ErrorNotify('خطا! مجدد تلاش کنید');
+        toast.ErrorNotify(response?.data);
       }
 
     }
@@ -108,7 +111,7 @@ const AssignAssetCatToTaskGroupModal = (props) => {
         // Update the state with the new status
         toast.WarnNotify('دسته‌بندی‌ تجهیزات از گروه حذف شد')
       } else {
-        toast.ErrorNotify('خطا! مجدد تلاش کنید');
+        toast.ErrorNotify(response?.data);
       }
     }
   };
@@ -126,23 +129,22 @@ const AssignAssetCatToTaskGroupModal = (props) => {
     >
       <Box sx={style}>
         {/* هدر Modal */}
-        <Grid container justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-          <Typography id="modal-modal-title" variant="h6" component="h6" sx={{ fontWeight: 500, color: 'text.primary' }}>
-            {`تخصیص دسته‌بندی تجهیز به گروه ${name}`}
-          </Typography>
-          <IconButton onClick={handleCancel} aria-label="close">
-            <CloseIcon />
-          </IconButton>
-        </Grid>
+        <ModalHeader
+          title={`افزودن دسته‌بندی‌تجهیزات به گروه`}
+          subtitle={"دسته‌بندی مناسب را به گروه‌انتخاب شده‌اضافه کنید"}
+          icon={<AddRoleGroupIcon />}
+          onClose={handleCancel}
+        />
 
-        <Divider sx={{ mb: 2 }} />
+        <Divider sx={{ mb: 1 }} />
 
         {/* لیست دسته بندی ها */}
         <Box
           sx={{
             flexGrow: 1,
             overflowY: 'auto',
-            pr: 1,
+            p: 3,
+            pt: 0,
             '&::-webkit-scrollbar': { width: '6px' },
             '&::-webkit-scrollbar-track': { background: '#f1f1f1', borderRadius: '10px' },
             '&::-webkit-scrollbar-thumb': { background: '#888', borderRadius: '10px' },
@@ -182,9 +184,18 @@ const AssignAssetCatToTaskGroupModal = (props) => {
                   </Grid>
                 ))
               ) : (
-                <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>
-                  دسته بندی تجهیزات یافت نشد.
-                </Typography>
+                <Box
+                  sx={{
+                    height: 250,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <Typography color="text.secondary">
+                    در حال دریافت اطلاعات...
+                  </Typography>
+                </Box>
               )
             )}
         </Box>

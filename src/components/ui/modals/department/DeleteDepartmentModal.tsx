@@ -41,13 +41,14 @@ const DeleteDepartmentModal = (props) => {
   const handleDeleteDepartment = async () => {
     if (id) {
       const deleted = await DeleteDepartmentApi(token, id);
+      console.log(deleted);
       if (deleted.status === 200) {
-        toast.SuccessNotify('دپارتمان با موفقیت از سیستم حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify(deleted.data.message);
+        toast.ErrorNotify(deleted?.data?.message);
         setSending(false);
         handleCancel();
       }
@@ -80,7 +81,7 @@ const DeleteDepartmentModal = (props) => {
   }, [id]);
   // RETURN *************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteDepartmentForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -88,6 +89,7 @@ const DeleteDepartmentModal = (props) => {
         subtitle="با تایید این فرم اطلاعات دپارتمان از سیستم حذف می شود."
         icon={<RemoveIcon />}
         submitText={"حذف دپارتمان"}
+        formId={"deleteDepartmentForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

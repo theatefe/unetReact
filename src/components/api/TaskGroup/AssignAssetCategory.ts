@@ -4,6 +4,7 @@ const AddAssetCategoryToTaskGroup = async (token: string, groupId: string, body:
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

@@ -41,8 +41,9 @@ const DeleteFailureClassModal = (props) => {
     if (id) {
       //deleted
       const deleted = await DeleteFailureClassApi(token, id);
+      console.log(deleted);
       if (deleted.status === 204) {
-        toast.SuccessNotify('کلاس خرابی با موفقیت از سیستم حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
@@ -81,7 +82,7 @@ const DeleteFailureClassModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteFailureClassForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -89,6 +90,7 @@ const DeleteFailureClassModal = (props) => {
         subtitle="با تایید این فرم اطلاعات کلاس خرابی از سیستم حذف می شود."
         icon={<RemoveIcon />}
         submitText={"حذف کلاس خرابی"}
+        formId={"deleteFailureClassForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

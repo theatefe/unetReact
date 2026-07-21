@@ -115,7 +115,7 @@ const CreateGroupModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createGroupForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -131,10 +131,11 @@ const CreateGroupModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createGroupForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={12} sm={12}>
             <TextField
               fullWidth
               label={`نام *`}
@@ -148,7 +149,7 @@ const CreateGroupModal = (props) => {
               size="small"
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid item xs={12} sm={12}>
             <TextField
               fullWidth
               label={` توضیحات`}
@@ -160,6 +161,8 @@ const CreateGroupModal = (props) => {
               error={formik.touched.description && Boolean(formik.errors.description)}
               helperText={formik.touched.description && formik.errors.description}
               size="small"
+              multiline={true}
+              rows={2}
             />
           </Grid>
         </Grid>

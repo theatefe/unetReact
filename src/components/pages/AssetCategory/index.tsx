@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import {  useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
@@ -40,14 +40,14 @@ const columns = [
     size: 20,
   },
   {
-    accessorKey: 'parent',
-    header: ' والد',
-    size: 60,
-  },
-  {
     accessorKey: 'name',
     header: 'عنوان',
     size: 200,
+  },
+  {
+    accessorKey: 'parent',
+    header: ' والد',
+    size: 60,
   },
   // {
   //   accessorKey: 'description',

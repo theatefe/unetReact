@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const UpdateAssetCategories = async (token:string,id:string, body:any) => {
+const UpdateWorkOrderType = async (token:string,id:string, body:any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
@@ -8,7 +8,7 @@ const UpdateAssetCategories = async (token:string,id:string, body:any) => {
   };
   try {
     const { data, status } = await axios.put(
-      `${process.env.REACT_APP_HOST}api/AssetCategories/${id}`,
+      `${process.env.REACT_APP_HOST}api/WorkOrderTypes/${id}`,
       body,
       config,
     );
@@ -19,4 +19,4 @@ const UpdateAssetCategories = async (token:string,id:string, body:any) => {
   }
 };
 
-export default UpdateAssetCategories;
+export default UpdateWorkOrderType;

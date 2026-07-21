@@ -39,6 +39,11 @@ const columns = [
     size: 20,
   },
   {
+    accessorKey: 'name',
+    header: 'عنوان',
+    size: 150,
+  },
+  {
     accessorKey: 'siteName',
     header: 'سایت',
     size: 40,
@@ -47,11 +52,6 @@ const columns = [
     accessorKey: 'parent',
     header: 'والد',
     size: 40,
-  },
-  {
-    accessorKey: 'name',
-    header: 'عنوان',
-    size: 150,
   },
   {
     accessorKey: 'childCount',

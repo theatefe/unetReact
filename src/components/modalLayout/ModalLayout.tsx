@@ -25,6 +25,8 @@ interface ModalLayoutProps {
 
   submitText?: string;
 
+  formId?: string;
+
   cancelText?: string;
 
   onClose: () => void;
@@ -39,6 +41,7 @@ const ModalLayout = ({
   loading,
   submitText,
   cancelText,
+  formId,
   onClose,
 }: ModalLayoutProps) => {
   return (
@@ -82,6 +85,7 @@ const ModalLayout = ({
             loading={loading}
             submitText={submitText}
             cancelText={cancelText}
+            formId={formId}
             onCancel={onClose}
           />
         ) : (<></>)}

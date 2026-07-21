@@ -40,7 +40,7 @@ const DeleteGroupModal = (props) => {
     if (id) {
       const deleted = await DeleteGroupApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('گروه با موفقیت از سیستم حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
@@ -79,7 +79,7 @@ const DeleteGroupModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteGroupForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -87,6 +87,7 @@ const DeleteGroupModal = (props) => {
         subtitle="با تایید این فرم اطلاعات گروه از سیستم حذف می شود."
         icon={<RemoveGroupIcon />}
         submitText={"حذف گروه"}
+        formId={"deleteGroupForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

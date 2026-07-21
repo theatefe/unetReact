@@ -16,6 +16,7 @@ import Skeleton from '@mui/material/Skeleton';
 import { IconButton } from "@mui/material";
 // MUi Icon **************************************************
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import BugReportRoundedIcon from "@mui/icons-material/BugReportRounded";
 import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
 import IconProblem from '../../ui/icon/IconListCheck';
@@ -36,14 +37,14 @@ const columns = [
     size: 20,
   },
   {
-    accessorKey: 'name',
-    header: 'کلاس خرابی',
-    size: 120,
-  },
-  {
     accessorKey: 'code',
     header: 'کد کلاس',
-    size: 60,
+    size: 30,
+  },
+  {
+    accessorKey: 'name',
+    header: 'کلاس خرابی',
+    size: 150,
   },
   {
     accessorKey: 'option',
@@ -89,7 +90,7 @@ const FailureClassList = () => {
   const actions = [
     permissions.includes('ProblemCodes.userProblemCodeByFailureClassId') && {
       title: "کدهای‌ خرابی ",
-      icon: <IconProblem />,
+      icon: <BugReportRoundedIcon />,
       color: "#4533b1",
       action: (item) => {
         navigate(`/problemCodes/${item.failureClassId}`);
@@ -121,11 +122,7 @@ const FailureClassList = () => {
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
-        name: <Tooltip title={'کد کلاس: ' + item.code} arrow>
-          <span style={{ backgroundColor: '#CBF1F5' }} className='text-dark fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block w-100'>
-            {item.name}
-          </span>
-        </Tooltip>,
+        name: item.name,
         code: item?.code,
         option: (
           <Box

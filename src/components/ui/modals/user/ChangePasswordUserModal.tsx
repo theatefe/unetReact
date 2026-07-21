@@ -71,7 +71,7 @@ const ChangePasswordUserModal = (props) => {
     }
     const updated = await SetNewPasswordApi(token, id, body);
     if (updated.status === 200) {
-      toast.SuccessNotify('رمز عبور با موفقیت بروزرسانی شد')
+      toast.SuccessNotify(updated?.data?.message);
       setOpenModal(false);
       setSending(false);
     } else {
@@ -111,7 +111,7 @@ const ChangePasswordUserModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="userForm" onSubmit={formik.handleSubmit}>
+    <form id="changeUserPasswordForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -119,6 +119,7 @@ const ChangePasswordUserModal = (props) => {
         subtitle="اطلاعات مرتبط با تغییر رمزعبور کاربر را وارد نمایید."
         icon={<PasswordRoundedIcon />}
         submitText={"ویرایش رمز عبور"}
+        formId={"changeUserPasswordForm"}
         onClose={handleCancel}
       >
 

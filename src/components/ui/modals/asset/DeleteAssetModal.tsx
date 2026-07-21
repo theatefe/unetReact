@@ -87,7 +87,7 @@ const DeleteAssetModal = (props) => {
   }, [id]);
   // RETURN ************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteAssetForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}

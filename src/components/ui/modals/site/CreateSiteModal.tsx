@@ -1,6 +1,8 @@
 import React from 'react';
 // API *************************************************
 import SiteCreateApi from '../../../api/Site/Add';
+import SiteUpdateApi from '../../../api/Site/Update';
+import GetSiteApi from '../../../api/Site/GetOne';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
@@ -58,25 +60,63 @@ const CreateSiteModal = (props) => {
       "name": values.name,
       "code": values.code,
     };
-    // created
-    const created = await SiteCreateApi(token, body);
-    if (created.status === 200) {
-      toast.SuccessNotify("ثبت سایت با موفقیت انجام شد");
-      handleCancel();
-      setSending(false);
-      list();
+    if (id) {
+      // updated
+      const updated = await SiteUpdateApi(token,id, body);
+      if (updated.status === 200) {
+        toast.SuccessNotify("بروزرسانی سایت با موفقیت انجام شد");
+        handleCancel();
+        setSending(false);
+        list();
+      } else {
+        toast.ErrorNotify(updated.data);
+        handleCancel();
+        setSending(false);
+      }
     } else {
-      toast.ErrorNotify(created.data);
-      handleCancel();
-      setSending(false);
+      // created
+      const created = await SiteCreateApi(token, body);
+      if (created.status === 200) {
+        toast.SuccessNotify("ثبت سایت با موفقیت انجام شد");
+        handleCancel();
+        setSending(false);
+        list();
+      } else {
+        toast.ErrorNotify(created.data);
+        handleCancel();
+        setSending(false);
+      }
     }
   };
+  // GET SITE ***********************************************
+  const getSite = async () => {
+    if (id) {
+      try {
+        const site = await GetSiteApi(token, id);
+        if (site.status === 200) {
+          formik.setValues({
+            name: site.data.name,
+            code: site.data.code,
+          });
+        } else {
+          toast.ErrorNotify(site.data.error);
+          setOpenModal(false);
+        }
+      } catch (error) {
+        console.error("Error loading site:", error);
+        setOpenModal(false);
+      }
+    } else {
+      formik.resetForm();
+    }
+  }
   // USE EFFECT **********************************************
   React.useEffect(() => {
-  }, []);
+    getSite();
+  }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createSiteForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -92,6 +132,7 @@ const CreateSiteModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createSiteForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

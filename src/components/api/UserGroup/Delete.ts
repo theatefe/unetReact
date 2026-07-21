@@ -4,6 +4,7 @@ const RemoveUserFromroup = async (token: string, userId: string, groupId:string)
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

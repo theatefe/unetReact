@@ -43,7 +43,7 @@ const DeleteRoleModal = (props) => {
       //updated
       const deleted = await DeleteRoleApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('نقش با موفقیت از سیستم حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
@@ -82,7 +82,7 @@ const DeleteRoleModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteRoleForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -90,6 +90,7 @@ const DeleteRoleModal = (props) => {
         subtitle="با تایید این فرم اطلاعات نقش از سیستم حذف می شود."
         icon={<RemoveRoleIcon />}
         submitText={"حذف نقش"}
+        formId={'deleteRoleForm'}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

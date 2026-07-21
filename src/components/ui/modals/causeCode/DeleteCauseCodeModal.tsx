@@ -40,13 +40,13 @@ const DeleteCauseCodeModal = (props) => {
     if (id) {
       //deleted
       const deleted = await DeleteCauseCodeApi(token, id);
-      if (deleted.status === 204) {
-        toast.SuccessNotify('کد خرابی با موفقیت از سیستم حذف شد');
+      if (deleted.status === 200) {
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify(deleted.data.error);
+        toast.ErrorNotify(deleted.data);
         setSending(false);
       }
     }
@@ -78,7 +78,7 @@ const DeleteCauseCodeModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteCauseCodeForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -86,6 +86,7 @@ const DeleteCauseCodeModal = (props) => {
         subtitle="با تایید این فرم اطلاعات کد خرابی از سیستم حذف می شود."
         icon={<RemoveGroupIcon />}
         submitText={"حذف کد خرابی"}
+        formId={"deleteCauseCodeForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

@@ -13,9 +13,9 @@ import Skeleton from '@mui/material/Skeleton';
 import { IconButton } from "@mui/material";
 // MUi Icon **************************************************
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import LockPersonIcon from '@mui/icons-material/LockPerson';
 import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
+import IconPermission from "@mui/icons-material/AdminPanelSettingsRounded";
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
@@ -112,7 +112,7 @@ const RoleList = () => {
   const actions = [
     permissions.includes('RolePermissions.userRolePermissionAssign') && {
       title: "مدیریت دسترسی ها",
-      icon: <LockPersonIcon />,
+      icon: <IconPermission />,
       color: "#4533b1",
       action: (item) => openEditPermissionModal(item.id),
     },

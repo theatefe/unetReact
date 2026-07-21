@@ -131,7 +131,7 @@ const CreateAssetCategoryModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="createAssetCategoryForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -147,12 +147,13 @@ const CreateAssetCategoryModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createAssetCategoryForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
           <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={parents}
               size="small"

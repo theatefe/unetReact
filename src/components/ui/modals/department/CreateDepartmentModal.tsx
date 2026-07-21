@@ -12,12 +12,13 @@ import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import Autocomplete from "@mui/material/Autocomplete";
 // MUi Icon **************************************************
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import AddRoundedIcon from '@mui/icons-material/AddHome';
 // Formik & yup ************************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 // MODAL LAYOUT ***********************************************
 import ModalLayout from '../../../modalLayout/ModalLayout';
+import { Box, Typography } from '@mui/material';
 // redux seters ************************************************
 
 const CreateDepartmentModal = (props) => {
@@ -43,7 +44,8 @@ const CreateDepartmentModal = (props) => {
         .required("عنوان گروه الزامی است")
         .min(3, "عنوان گروه باید حداقل ۳ کاراکتر باشد"),
       description: Yup.string(),
-      parentId: Yup.string(),
+      parentId: Yup.string()
+        .required("دسته بندی دپارتمان را انتخاب کنید"),
       adminId: Yup.string()
         .required("مدیر دپارتمان را انتخاب کنید"),
     }),
@@ -174,25 +176,15 @@ const CreateDepartmentModal = (props) => {
   }
   // USE EFFECT **********************************************
   React.useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        if (id) {
-          getDepartmentById();
-        }
-        getAllDepartment();
-        getUsers();
-        setIsLoading(false);
-      } catch (error) {
-        console.error("Error in useEffect:", error);
-        setIsLoading(false);
-      }
-    }
-    fetchData();
-  }, []);
+    setIsLoading(true);
+    getUsers();
+    getAllDepartment();
+    getDepartmentById();
+    setIsLoading(false);
+  }, [id]);
   // RETURN **************************************************
-  return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+  return !isLoading ? (
+    <form id="createDepartmentForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -208,12 +200,13 @@ const CreateDepartmentModal = (props) => {
             ? "ویرایش اطلاعات"
             : "ثبت اطلاعات"
         }
+        formId={"createDepartmentForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>
           <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={parents}
               size="small"
@@ -257,7 +250,7 @@ const CreateDepartmentModal = (props) => {
           </Grid>
           <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
             <Autocomplete
-              disablePortal
+              disablePortal={false}
               fullWidth
               options={users}
               size="small"
@@ -298,6 +291,18 @@ const CreateDepartmentModal = (props) => {
         </Grid>
       </ModalLayout>
     </form>
-  );
+  ) : (<>
+    <Box
+      sx={{
+        height: 250,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <Typography color="text.secondary">
+        در حال دریافت اطلاعات...
+      </Typography>
+    </Box></>);
 };
 export default CreateDepartmentModal;

@@ -5,13 +5,8 @@ import GetSiteApi from '../../../api/Site/GetOne';
 // TOAST ************************************************
 import * as toast from '../../../ui/Toast';
 // MUI **************************************************
-import Button from '@mui/material/Button';
-import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-import LoadingButton from '@mui/lab/LoadingButton';
-import DeleteIcon from '@mui/icons-material/Delete';
 // MUi Icon **************************************************
 import RemoveSiteIcon from '@mui/icons-material/LocationOff';
 // Formik & yup ************************************************
@@ -20,24 +15,6 @@ import { useFormik } from 'formik';
 import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters ************************************************
 
-// STYLE MODAL
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: {
-    xs: '90%',
-    sm: '70%',
-    md: 700,
-  },
-  maxHeight: '60vh',
-  overflowY: 'auto',
-  bgcolor: 'background.paper',
-  boxShadow: 24,
-  p: 2,
-  borderRadius: 2,
-};
 
 const DeleteSiteModal = (props) => {
   const { token, id, openModal, setOpenModal, list } = props;
@@ -105,7 +82,7 @@ const DeleteSiteModal = (props) => {
   }, [id]);
   // RETURN **************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteSiteForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -113,6 +90,7 @@ const DeleteSiteModal = (props) => {
         subtitle="با تایید این فرم اطلاعات سایت از سیستم حذف می شود."
         icon={<RemoveSiteIcon />}
         submitText={"حذف سایت"}
+        formId={"deleteSiteForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

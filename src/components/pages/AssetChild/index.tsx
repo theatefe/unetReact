@@ -42,6 +42,11 @@ const columns = [
     size: 20,
   },
   {
+    accessorKey: 'name',
+    header: 'عنوان',
+    size: 200,
+  },
+  {
     accessorKey: 'category',
     header: ' دسته بندی',
     size: 60,
@@ -50,11 +55,6 @@ const columns = [
     accessorKey: 'parent',
     header: 'والد',
     size: 60,
-  },
-  {
-    accessorKey: 'name',
-    header: 'عنوان',
-    size: 200,
   },
   {
     accessorKey: 'location',

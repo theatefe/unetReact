@@ -4,6 +4,7 @@ const UpdatePmSchedulesApi = async (token:string,id:string, body:any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {

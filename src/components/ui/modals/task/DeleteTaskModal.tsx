@@ -43,12 +43,12 @@ const DeleteTaskModal = (props) => {
       //updated
       const deleted = await DeleteTaskApi(token, id);
       if (deleted.status === 200) {
-        toast.SuccessNotify('وظیفه مورد نظر با موفقیت حذف شد');
+        toast.SuccessNotify(deleted?.data?.message);
         handleCancel();
         setSending(false);
         list();
       } else {
-        toast.ErrorNotify('امکان حذف وظیفه موردنظر وجود ندارد');
+        toast.ErrorNotify(deleted?.data);
         handleCancel();
         setSending(false);
         list();
@@ -82,7 +82,7 @@ const DeleteTaskModal = (props) => {
   }, [id]);
   // RETURN ************************************************
   return (
-    <form id="submitForm" onSubmit={formik.handleSubmit}>
+    <form id="deleteTaskForm" onSubmit={formik.handleSubmit}>
       <ModalLayout
         open={openModal}
         loading={sending}
@@ -90,6 +90,7 @@ const DeleteTaskModal = (props) => {
         subtitle="با تایید این فرم اطلاعات الگوی وظیفه از سیستم حذف می شود."
         icon={<RemoveIcon />}
         submitText={"حذف الگوی وظیفه"}
+        formId={"deleteTaskForm"}
         onClose={handleCancel}
       >
         <Grid container spacing={2} columns={{ xs: 12, sm: 12, md: 12 }}>

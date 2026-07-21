@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
@@ -16,6 +16,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
 import { IconButton } from "@mui/material";
 // MUi Icon **************************************************
+import ManageSearchRoundedIcon from "@mui/icons-material/ManageSearchRounded";
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
@@ -36,14 +37,14 @@ const columns = [
     size: 20,
   },
   {
-    accessorKey: 'name',
-    header: 'علت خرابی',
-    size: 100,
-  },
-  {
     accessorKey: 'code',
     header: 'کد خرابی',
-    size: 60,
+    size: 30,
+  },
+  {
+    accessorKey: 'name',
+    header: ' خرابی',
+    size: 150,
   },
   {
     accessorKey: 'option',
@@ -56,6 +57,7 @@ const columns = [
 const ProblemCodeList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { classId } = useParams();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const permissions = auth?.permissions?.global;
@@ -88,6 +90,14 @@ const ProblemCodeList = () => {
   };
   // BUtton list Option ********************************
   const actions = [
+    permissions.includes('CauseCodes.userCauseCodeList') && {
+      title: "کدهای‌ علت خرابی ",
+      icon: <ManageSearchRoundedIcon/>,
+      color: "#4533b1",
+      action: (item) => {
+        navigate(`/causeCodes/${item.problemCodeId}`);
+      },
+    },
     permissions.includes('ProblemCodes.userProblemCodeUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
@@ -114,11 +124,7 @@ const ProblemCodeList = () => {
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
-        name: <Tooltip title={'کد خرابی: ' + item.code} arrow>
-          <span style={{ backgroundColor: '#cc210ac7' }} className='text-white fs-7 p-3 py-1 rounded-pill shadow-sm d-inline-block'>
-            {item.name}
-          </span>
-        </Tooltip>,
+        name: item.name,
         code: item?.code,
         option: (
           <Box
@@ -223,7 +229,7 @@ const ProblemCodeList = () => {
                   color: "#111844",
                 }}
               >
-                مدیریت کدهای اعلام خرابی :: کلاس {failureClass?.name}
+                مدیریت کدهای خرابی <span style={{ color:'#007979', marginLeft:'1'}}>{failureClass?.name}</span>
               </h3>
             </Box>
 

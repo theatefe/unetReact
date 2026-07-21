@@ -1,10 +1,12 @@
 import React from 'react';
+import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
 import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 // API **************************************************
 import GetAllRemedyCodesApi from '../../api/RemedyCode/GetAll';
+import GetCauseCodeApi from '../../api/CauseCode/GetOne';
 // TOAST ************************************************
 import * as toast from '../../ui/Toast';
 // MUI **************************************************
@@ -40,22 +42,12 @@ const columns = [
   {
     accessorKey: 'code',
     header: 'کد اصلاحی',
-    size: 60,
+    size: 30,
   },
   {
     accessorKey: 'name',
-    header: 'عنوان',
-    size: 100,
-  },
-  {
-    accessorKey: 'description',
-    header: 'توضیحات',
-    size: 100,
-  },
-  {
-    accessorKey: 'owner',
-    header: 'کاربر ایجادکننده',
-    size: 100,
+    header: 'اقدام اصلاحی',
+    size: 150,
   },
   {
     accessorKey: 'createdAt',
@@ -73,10 +65,12 @@ const columns = [
 const RemedyCodeList = () => {
   // REDUX *********************************************************
   const dispatch = useDispatch();
+  const { causeCodeId } = useParams();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
+  const [causeCode, setCauseCode] = React.useState(null);
   const [selectedCodeId, setSelectedCodeId] = React.useState(null);
   const [data, setData] = React.useState([]);
   const [isLoaded, setIsloaded] = React.useState(false);
@@ -118,7 +112,7 @@ const RemedyCodeList = () => {
   ];
   // Get Remedy Code List *********************************************************
   const getRemedyCodeList = async () => {
-    const list = await GetAllRemedyCodesApi(token);
+    const list = await GetAllRemedyCodesApi(token, causeCodeId);
     if (list.status === 403) {
       setTimeout(() => {
         window.location.href = '/';
@@ -130,10 +124,7 @@ const RemedyCodeList = () => {
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
         name: item?.name,
-        code:
-          <span style={{ backgroundColor: '#148543e1' }} className='text-white fs-7 p-3 py-1 rounded-pill shadow-sm d-inline-block'>
-            {item.code}
-          </span>,
+        code: item?.code,
         description: item?.description,
         owner: item?.createdByName + ' ' + item.createdByFamily,
         createdAt: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
@@ -146,7 +137,9 @@ const RemedyCodeList = () => {
             sx={{
               display: "flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: 1,
+              width: "100%",
             }}
           >
             {actions.map((act, index) => (
@@ -182,6 +175,19 @@ const RemedyCodeList = () => {
     dispatch(setIsLoading(false));
     setIsloaded(true)
   };
+  // GET CAUSE CODE ***********************************
+  const getCauseCode = async () => {
+    if (causeCodeId) {
+      try {
+        const causeCode = await GetCauseCodeApi(token, causeCodeId);
+        if (causeCode.status === 200) {
+          setCauseCode(causeCode.data);
+        }
+      } catch (error) {
+        console.error("Error loading causeCode:", error);
+      }
+    }
+  }
   // USE EFFECT *****************************************************
   React.useEffect(() => {
     dispatch(
@@ -190,6 +196,7 @@ const RemedyCodeList = () => {
         description: 'Remedy Codes Manage',
       }),
     );
+    getCauseCode();
     getRemedyCodeList();
   }, []);
   // RETURN **********************************************************
@@ -228,30 +235,30 @@ const RemedyCodeList = () => {
                   color: "#111844",
                 }}
               >
-                مدیریت کدهای اصلاحی
+                مدیریت کدهای اقدام اصلاحی <span style={{ color: '#007979', marginLeft: '1' }}>{causeCode?.name}</span>
               </h3>
             </Box>
 
             {/* ACTION */}
             {permissions.includes("RemedyCodes.userRemedyCodeCreate") && (
-                <Button
-                  onClick={() => setModal(true)}
-                  variant="contained"
-                  endIcon={<AddCircleOutlineIcon />}
-                  sx={{
-                    backgroundColor: "#36ADA3",
-                    borderRadius: 2,
-                    textTransform: "none",
-                    px: 2,
+              <Button
+                onClick={() => setModal(true)}
+                variant="contained"
+                endIcon={<AddCircleOutlineIcon />}
+                sx={{
+                  backgroundColor: "#36ADA3",
+                  borderRadius: 2,
+                  textTransform: "none",
+                  px: 2,
 
-                    "&:hover": {
-                      backgroundColor: "#007979",
-                    },
-                  }}
-                >
-                  ثبت کد اصلاحی جدید
-                </Button>
-              )}
+                  "&:hover": {
+                    backgroundColor: "#007979",
+                  },
+                }}
+              >
+                ثبت کد اصلاحی جدید
+              </Button>
+            )}
           </Box>
 
           {/* TABLE */}
@@ -272,6 +279,7 @@ const RemedyCodeList = () => {
             id={selectedCodeId}
             openModal={modal}
             setOpenModal={closeModal}
+            causeCodeId={causeCodeId}
           />
 
           <DeleteRemedyCodeModal

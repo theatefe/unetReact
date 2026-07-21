@@ -4,6 +4,7 @@ const UnassignAssetCategoryFromTaskGroup = async (token: string, groupId: string
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
 };
   try {

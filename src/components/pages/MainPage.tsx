@@ -11,19 +11,17 @@ import {
   InputBase,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
-
 import UserIcon from "@mui/icons-material/Person";
 import GroupIcon from "@mui/icons-material/Group";
 import SecurityIcon from "@mui/icons-material/Security";
 import ApartmentIcon from "@mui/icons-material/Apartment";
 import PublicIcon from "@mui/icons-material/Public";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
 import CategoryIcon from "@mui/icons-material/Category";
 import DevicesIcon from "@mui/icons-material/Devices";
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import BugReportIcon from "@mui/icons-material/BugReport";
-import ReportProblemIcon from "@mui/icons-material/ReportProblem";
+import AssignmentTurnedIcon from "@mui/icons-material/AssignmentTurnedInRounded";
 import BuildCircleIcon from "@mui/icons-material/BuildCircle";
 
 import { setIsLoading, setMetaData } from "../redux/reducers/page";
@@ -53,8 +51,8 @@ const MainPage = () => {
       title: "کاربران",
       items: [
         { title: "کاربران", desc: "مدیریت کاربران", icon: <UserIcon />, path: "/users", permission: "Users.userUsersList" },
-        { title: "گروه‌ها", desc: "سطح دسترسی", icon: <GroupIcon />, path: "/groups", permission: "Groups.userGroupList" },
         { title: "نقش‌ها", desc: "Role Management", icon: <SecurityIcon />, path: "/roles", permission: "Roles.userRoleList" },
+        { title: "گروه‌ها", desc: "سطح دسترسی", icon: <GroupIcon />, path: "/groups", permission: "Groups.userGroupList" },
         { title: "دپارتمان", desc: "ساختار سازمانی", icon: <ApartmentIcon />, path: "/departments", permission: "Departments.userDepartmentList" },
       ],
     },
@@ -62,7 +60,6 @@ const MainPage = () => {
       title: "دارایی‌ها",
       items: [
         { title: "سایت‌ها", desc: "محل‌ها", icon: <PublicIcon />, path: "/sites", permission: "Sites.userSiteList" },
-        { title: "لوکیشن‌ها", desc: "موقعیت تجهیزات", icon: <LocationOnIcon />, path: "/locations", permission: "Locations.userLocationList" },
         { title: "دسته‌بندی", desc: "Asset Category", icon: <CategoryIcon />, path: "/assetCats", permission: "AssetCategories.userAssetCategoryList" },
         { title: "تجهیزات", desc: "Assets", icon: <DevicesIcon />, path: "/assets", permission: "Asset.userAssetList" },
       ],
@@ -71,15 +68,19 @@ const MainPage = () => {
       title: "وظایف",
       items: [
         { title: "گروه وظایف", desc: "Task Groups", icon: <AssignmentTurnedInIcon />, path: "/taskGroups", permission: "TaskTemplateGroup.userTaskTemplateGroupList" },
-        { title: "تسک‌ها", desc: "Work Orders", icon: <AssignmentIcon />, path: "/tasks", permission: "TaskTemplate.userTaskTemplateList" },
+        { title: "تسک‌ها", desc: "Work Orders Task", icon: <AssignmentIcon />, path: "/tasks", permission: "TaskTemplate.userTaskTemplateList" },
+      ],
+    },
+    {
+      title: "اطلاعات پایه",
+      items: [
+        { title: "نوع درخواست کار", desc: "Work Order Type", icon: <AssignmentTurnedIcon />, path: "/workOrderTypes", permission: "WorkOrderTypes.userWorkOrderTypeList" },
       ],
     },
     {
       title: "خرابی‌ها",
       items: [
-        { title: "کلاس خرابی", desc: "Failure Type", icon: <BugReportIcon />, path: "/failureClasses", permission: "FailureClasses.userFailureClassList" },
-        { title: "علت‌ها", desc: "Root Cause", icon: <ReportProblemIcon />, path: "/causeCodes", permission: "CauseCodes.userCauseCodeList" },
-        { title: "تعمیرات", desc: "Remedy", icon: <BuildCircleIcon />, path: "/remedyCodes", permission: "RemedyCodes.userRemedyCodeList" },
+        { title: "کلاس کدهای خرابی، علت واصلاح", desc: "Failure Management", icon: <BugReportIcon />, path: "/failureClasses", permission: "FailureClasses.userFailureClassList" },
       ],
     },
   ];
