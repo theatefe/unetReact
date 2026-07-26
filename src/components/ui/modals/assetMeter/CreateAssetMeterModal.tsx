@@ -12,11 +12,18 @@ import TextField from '@mui/material/TextField';
 import Autocomplete from "@mui/material/Autocomplete";
 // MUi Icon **************************************************
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
+import TipsAndUpdatesRoundedIcon from "@mui/icons-material/TipsAndUpdatesRounded";
+import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 // MODAL LAYOUT ***********************************************
 import ModalLayout from '../../../modalLayout/ModalLayout';
+import {
+  Box, ButtonBase, Chip, Collapse, InputAdornment, Stack, Typography
+} from '@mui/material';
 // redux seters **********************************************
 
 const CreateAssetMeterModal = (props) => {
@@ -26,17 +33,22 @@ const CreateAssetMeterModal = (props) => {
   // HOOKS FORM **************************************************
   const [sending, setSending] = React.useState(false);
   const [types, setTypes] = React.useState([]);
+  const [showConverter, setShowConverter] = React.useState(false);
   // FORMIK *******************************************************
   const formik = useFormik({
     initialValues: {
       currentValue: 0,
       assetMeterTypeId: "",
+      maxUpdateValue: 0,
+      convertToHs: 0,
     },
     validationSchema: Yup.object({
-      initialValue: Yup.string(),
-      //.required("میزان اولیه الزامی است"),
+      currentValue: Yup.string()
+        .required("میزان کارکرد اولیه الزامی است"),
       assetMeterTypeId: Yup.mixed()
-        .required("انتخاب شاخص الزامی است"),
+        .required("نوع کارکرد الزامی است"),
+      maxUpdateValue: Yup.string()
+        .required(" فاصله زمانی بروزرسانی کارکرد الزامی است"),
     }),
     onSubmit: async (
       values,
@@ -60,8 +72,10 @@ const CreateAssetMeterModal = (props) => {
         const meter = await GetAssetMeterApi(token, assetId, id);
         if (meter.status === 200) {
           formik.setValues({
+            convertToHs: 0,
             currentValue: meter.data.currentValue || "",
             assetMeterTypeId: meter.data.assetMeterTypeId || "",
+            maxUpdateValue: meter.data.maxUpdateTimeHours || "",
           });
         } else {
           toast.ErrorNotify(meter.data.error);
@@ -96,7 +110,7 @@ const CreateAssetMeterModal = (props) => {
       //updated
       const updated = await AssetMeterUpdateApi(token, assetId, values.currentValue, id);
       if (updated.status === 200) {
-        toast.SuccessNotify('شاخص دارایی با موفقیت بروزرسانی شد');
+        toast.SuccessNotify('کارکرد تجهیز با موفقیت بروزرسانی شد');
         handleCancel();
         setSending(false);
         list()
@@ -108,7 +122,7 @@ const CreateAssetMeterModal = (props) => {
       // created
       const created = await AssetMeterCreateApi(token, assetId, body);
       if (created.status === 200) {
-        toast.SuccessNotify("شاخص جدید با موفقیت ثبت شد");
+        toast.SuccessNotify("کارکرد جدید با موفقیت ثبت شد");
         handleCancel();
         setSending(false);
         list();
@@ -136,10 +150,10 @@ const CreateAssetMeterModal = (props) => {
         loading={sending}
         title={
           id
-            ? "ویرایش شاخص دارایی"
-            : "ثبت شاخص دارایی جدید"
+            ? "ویرایش کارکرد تجهیز"
+            : "ثبت شاخص کارکرد تجهیز جدید"
         }
-        subtitle="اطلاعات شاخص دارایی را وارد نمایید."
+        subtitle="اطلاعات تعریف شاخص کارکرد تجهیز را وارد نمایید."
         icon={<AddRoundedIcon />}
         submitText={
           id
@@ -168,7 +182,7 @@ const CreateAssetMeterModal = (props) => {
                   type="text"
                   {...params}
                   size="small"
-                  label=" انتخاب شاخص *"
+                  label=" شاخص کارکرد تجهیز *"
                   error={formik.touched.assetMeterTypeId && Boolean(formik.errors.assetMeterTypeId)}
                   helperText={formik.touched.assetMeterTypeId && typeof formik.errors.assetMeterTypeId === 'string' ? formik.errors.assetMeterTypeId : undefined}
                 />
@@ -178,7 +192,7 @@ const CreateAssetMeterModal = (props) => {
           <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
             <TextField
               fullWidth
-              label={`میزان شاخص  *`}
+              label={`میزان کارکرد اولیه *`}
               variant="outlined"
               name="currentValue"
               value={formik.values.currentValue}
@@ -188,6 +202,98 @@ const CreateAssetMeterModal = (props) => {
               helperText={formik.touched.currentValue && formik.errors.currentValue}
               size="small"
             />
+          </Grid>
+          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+            <TextField
+              fullWidth
+              label={` حداکثر فاصله زمانی بروزرسانی کارکرد (واحد: ساعت) *`}
+              variant="outlined"
+              name="maxUpdateValue"
+              value={formik.values.maxUpdateValue}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.maxUpdateValue && Boolean(formik.errors.maxUpdateValue)}
+              helperText={formik.touched.maxUpdateValue && formik.errors.maxUpdateValue}
+              size="small"
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} sx={{ mx: "auto" }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1.5}
+              justifyContent="flex-end"
+            >
+              <ButtonBase
+                onClick={() => setShowConverter((prev) => !prev)}
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.75,
+
+                  px: 1.25,
+                  py: 0.6,
+
+                  borderRadius: 2,
+
+                  color: "#2563EB",
+
+                  transition: "all .2s",
+
+                  "&:hover": {
+                    bgcolor: "#EFF6FF",
+                  },
+                }}
+              >
+                <TipsAndUpdatesRoundedIcon fontSize="small" />
+
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  تبدیل روز به ساعت
+                </Typography>
+
+                {showConverter ? (
+                  <ExpandLessRoundedIcon fontSize="small" />
+                ) : (
+                  <ExpandMoreRoundedIcon fontSize="small" />
+                )}
+              </ButtonBase>
+
+              <Collapse
+                in={showConverter}
+                orientation="horizontal"
+              >
+                <TextField
+                  size="small"
+                  label="روز"
+                  type="number"
+                  name="convertToHs"
+                  value={formik.values.convertToHs}
+                  onChange={formik.handleChange}
+                  sx={{
+                    width: 210,
+                  }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <Chip
+                          icon={<AccessTimeRoundedIcon />}
+                          label={`${Number(formik.values.convertToHs || 0) * 24} ساعت`}
+                          size="small"
+                          color="primary"
+                          variant="outlined"
+                        />
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Collapse>
+            </Stack>
           </Grid>
         </Grid>
       </ModalLayout>

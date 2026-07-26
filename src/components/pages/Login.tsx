@@ -6,7 +6,6 @@ import Cookies from 'js-cookie';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import {
   Box,
-  Paper,
   Button,
   TextField,
   IconButton,
@@ -20,10 +19,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 import logo from '../../assets/image/logo.png';
 // Api***************************************************************
 import LoginApi from './../api/Login';
-import GetWorkOrderInbox from './../api/WorkOrderAssignment/Inbox';
 // redux seters *****************************************************
 import { setAuth } from '../redux/reducers/user';
-import { setSignal } from "../redux/reducers/signal";
 import { setMetaData, setIsLoading } from '../redux/reducers/page';
 
 const Wating = () => (
@@ -46,14 +43,6 @@ const Login = () => {
   const handleChangePassword = (e) => {
     setPassword(e.target.value);
   };
-  // get inbox count
-  const getInboxCount = async (token) => {
-    if (token) {
-      const result = await GetWorkOrderInbox(token);
-      const unseen = (result.data.filter((item) => item.isSeen === false));
-      dispatch(setSignal(unseen.length))
-    }
-  }
   //login function
   const loginHandler = async (event) => {
     event.preventDefault();
@@ -76,7 +65,6 @@ const Login = () => {
           isAuthenticated: true,
         }),
       );
-      getInboxCount(result.data.token);
     } else {
       setLoginBtnText("نام کاربری یا رمز عبور اشتباه است");
       setUsername('');

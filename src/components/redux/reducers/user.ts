@@ -3,7 +3,10 @@ import { createSlice } from "@reduxjs/toolkit";
 
 // initial state
 const initialState = {
-  auth: { token: null, refreshToken: null, userInfo: null, permissions: null, isAuthenticated: false },
+  auth: {
+    token: null, refreshToken: null, userInfo: null,
+    permissions: null, isAuthenticated: false
+  },
 };
 
 // ==============================|| SLICE - CUSTOMER ||============================== //

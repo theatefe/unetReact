@@ -146,7 +146,7 @@ const CreateAssetModal = (props) => {
       formData.append("AssetId", assetId);
       formData.append("WorkOrderId", "");
       formData.append("UploadedById", userId);
-      const result = await CreateMediaFileApi(token, formData);
+      await CreateMediaFileApi(token, formData);
     }
   };
   // SUBMIT **************************************************

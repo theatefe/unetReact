@@ -26,6 +26,7 @@ import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
 import CreateAssetModal from '../../ui/modals/asset/CreateAssetModal';
 import DeleteAssetModal from '../../ui/modals/asset/DeleteAssetModal';
+import DetailAssetModal from '../../ui/modals/asset/DetailAssetModal';
 // OTHER *******************************************************
 import {
   jalaliDate,
@@ -96,6 +97,7 @@ const AssetChildList = () => {
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
   const [modal, setModal] = React.useState(false);
+  const [infoModal, setInfoModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   // QUERY *********************************************************
   // ***************************************************************
@@ -103,6 +105,11 @@ const AssetChildList = () => {
   const openDeleteModal = (id: number) => {
     setSelectedCatId(id);
     setDeleteModal(true);
+  };
+  // open Info modal ************************************************
+  const openInfoModal = (id: string) => {
+    setSelectedCatId(id);
+    setInfoModal(true);
   };
   // open edit modal ************************************************
   const openEditModal = (id: number) => {
@@ -114,6 +121,7 @@ const AssetChildList = () => {
     setSelectedCatId(null);
     setDeleteModal(false);
     setModal(false);
+    setInfoModal(false);
   };
   // BUtton list Option ********************************
   const actions = [
@@ -121,7 +129,7 @@ const AssetChildList = () => {
       title: "نمایش جزئیات",
       icon: <IconInfo />,
       color: "#00a2ff",
-      action: (item) => openEditModal(item.assetId),
+      action: (item) => openInfoModal(item.assetId),
     },
     permissions.includes('AssetMeter.userAssetMeterListByAssetId') && {
       title: "شاخص دارایی",
@@ -323,6 +331,14 @@ const AssetChildList = () => {
             openModal={modal}
             setOpenModal={closeModal}
             assetList={assetList}
+          />
+
+          <DetailAssetModal
+            list={getAssetsList}
+            token={token}
+            id={selectedCatId}
+            openModal={infoModal}
+            setOpenModal={closeModal}
           />
 
           <DeleteAssetModal

@@ -371,7 +371,7 @@ const WorkOrderPage = () => {
                     {
                       icon: <PersonRounded />,
                       title: "ثبت کننده",
-                      value: data?.creatorName,
+                      value: data?.assignedByName + ' ' + data?.assignedByFamily,
                     },
                   ]}
                 />

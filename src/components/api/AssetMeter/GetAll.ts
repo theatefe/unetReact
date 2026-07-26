@@ -7,6 +7,7 @@ const GetAllAssetMeters = async (token: string, assetId: string) => {
       {
         headers: {
           Authorization: 'Bearer ' + token,
+          'Accept-Language': 'fa',
         },
       }
     );

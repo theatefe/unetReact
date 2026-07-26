@@ -4,9 +4,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   Grid,
   Box,
+  Typography,
 } from "@mui/material";
 // API *******************************************************
-import GetWorkOrdersforDepartmentApi from '../api/WorkOrder/GetAllForMyDepartment'
+import GetWorkOrdersforDepartmentApi from '../api/WorkOrder/GetAllForMyDepartment';
+import GetWorkOrderIssuedApi from '../api/WorkOrder/GetAll';
 // REDUX SETTER ***********************************************
 import { RootState } from './../redux/reducers';
 import { setIsLoading, setMetaData } from '../redux/reducers/page';
@@ -21,8 +23,12 @@ const Landing = () => {
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const token = auth.token;
+  const permissions = auth?.permissions?.global;
+  const hasAssignmentInboxPermission = permissions.includes(
+    "WorkOrderAssignments.userWorkOrderAssignmentInbox"
+  );
   // STATE *********************************************************
-  const [isLoaded, setIsLoaded] = React.useState(false);
+  const [isLoaded, setIsLoaded] = React.useState(true);
   // states
   const [typeData, setTypeData] = React.useState([]);
   const [stateData, setStateData] = React.useState([]);
@@ -39,9 +45,12 @@ const Landing = () => {
   // COMPONENTS *****************************************************
   // getAll workOrders for my department ****************************
   const getAllWorkOrdersFun = async () => {
-    const list = await GetWorkOrdersforDepartmentApi(token);
+    const list = hasAssignmentInboxPermission ?
+      await GetWorkOrdersforDepartmentApi(token) :
+      await GetWorkOrderIssuedApi(token);
     if (list.status == 200) {
       const workOrders = list.data;
+      if (workOrders && workOrders.length > 0) {
       // Types Report
       const pmCount = workOrders.filter(item => item.typeName === "PM").length;
       const cmCount = workOrders.filter(item => item.typeName === "CM").length;
@@ -50,41 +59,38 @@ const Landing = () => {
         { value: cmCount, name: "CM" },
       ]);
       // States Report
-      const stateData = states.map(state => ({
-        name: state,
-        value: list.data.filter(item => item.statusName === state).length,
-      }));
-      setStateData(stateData);
-      // Asset Report
-      const assetData = Object.values(
-        list.data.reduce((acc, item) => {
-          const asset = item.asset?.name || "نامشخص";
-          if (!acc[asset]) {
-            acc[asset] = {
-              name: asset,
-              value: 0,
-            };
-          }
-          acc[asset].value++;
-          return acc;
-        }, {} as Record<string, { name: string; value: number }>)
-      );
-      setAssetData(assetData);
+        const stateData = states.map(state => ({
+          name: state,
+          value: list.data.filter(item => item.statusName === state).length,
+        }));
+        setStateData(stateData);
+        // Asset Report
+        const assetData = Object.values(
+          list.data.reduce((acc, item) => {
+            const asset = item.asset?.name || "نامشخص";
+            if (!acc[asset]) {
+              acc[asset] = {
+                name: asset,
+                value: 0,
+              };
+            }
+            acc[asset].value++;
+            return acc;
+          }, {} as Record<string, { name: string; value: number }>)
+        );
+        setAssetData(assetData);
+      }
       // KPI Report
       const totalCount = list.data.length;
-
       const openCount = list.data.filter(item =>
         ["جدید", "در انتظار", "در حال انجام"].includes(item.statusName)
       ).length;
-
       const closedCount = list.data.filter(item =>
         ["تکمیل شده", "بسته شده"].includes(item.statusName)
       ).length;
-
       const rejectedCount = list.data.filter(
         item => item.statusName === "رد شده"
       ).length;
-
       setKpiData([
         {
           key: "total",
@@ -119,10 +125,10 @@ const Landing = () => {
         description: 'Dashboard Page',
       }),
     );
-    setIsLoaded(true);
+    setIsLoaded(false);
   }, []);
   // RETURN **********************************************************
-  return (
+  return !isLoaded ? (
     <Box
       sx={{
         bgcolor: "#f4f4f583",
@@ -149,7 +155,19 @@ const Landing = () => {
         />
       </Grid>
     </Box>
-  );
+  ) : (<>
+    <Box
+      sx={{
+        height: 250,
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <Typography color="text.secondary">
+        در حال دریافت اطلاعات...
+      </Typography>
+    </Box></>);
 };
 
 export default Landing;

@@ -131,6 +131,7 @@ const AssetMeterList = () => {
       return;
     }
     if (list.status === 200) {
+      console.log(list);
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
         typeName: < span style={{ backgroundColor: '#CBF1F5' }} className='fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block text-bold' >

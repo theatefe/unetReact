@@ -6,7 +6,7 @@ import GetOnePmApi from '../../../api/PmSchedule/GetOne';
 import AllTaskTemplatesApi from '../../../api/TaskTemplate/GetAll';
 import GetAllAssetsApi from '../../../api/Asset/GetAll';
 import GetAllDepartmentsApi from '../../../api/Department/GetAll';
-import GetAllPmMeterTypesApi from '../../../api/AssetMeterType/GetAll';
+import GetAllAssetMeterTypesApi from '../../../api/AssetMeter/GetAll';
 import GetAllWorkOrderPriority from '../../../api/WorkOrderPriority/GetAll';
 import GetAllWorkOrderTypesApi from '../../../api/WorkOrderType/GetAll';
 // TOAST ************************************************
@@ -21,6 +21,8 @@ import {
   TextField,
   Button,
   Divider,
+  Paper,
+  Avatar,
 } from "@mui/material";
 import LoadingButton from '@mui/lab/LoadingButton';
 import Autocomplete from "@mui/material/Autocomplete";
@@ -33,6 +35,10 @@ import LowPriorityIcon from "@mui/icons-material/LowPriority";
 import KeyboardDoubleArrowUpIcon from "@mui/icons-material/KeyboardDoubleArrowUp";
 import KeyboardDoubleArrowDownIcon from "@mui/icons-material/KeyboardDoubleArrowDown";
 import AddPmIcon from '@mui/icons-material/AddCircle';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
+import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -43,6 +49,23 @@ import { ToInt } from './../../../helpers/NumberTools';
 // modal header *********************************************
 import ModalHeader from "./../../../modalLayout/ModalHeader";
 // redux seters **********************************************
+
+const scheduleTypes = [
+  {
+    value: "calendar",
+    label: "دوره تناوب",
+    description: "برنامه براساس دوره تناوب و بازه تکرار",
+    icon: <CalendarMonthRoundedIcon />,
+    color: "#2563EB",
+  },
+  {
+    value: "runtime",
+    label: "کارکرد تجهیز",
+    description: "براساس کارکرد های تجهیز",
+    icon: <SpeedRoundedIcon />,
+    color: "#F59E0B",
+  },
+];
 
 const CreatePmWorkOrderModal = (props) => {
   const {
@@ -56,7 +79,7 @@ const CreatePmWorkOrderModal = (props) => {
   const [typeList, setTypeList] = React.useState([]);
   const [workorderTypeList, setWorkorderTypeList] = React.useState([]);
   const [priorities, setPriorities] = React.useState([]);
-  const [meterTypeList, setMeterTypeList] = React.useState([]);
+  const [assetMeterTypeList, setAssetMeterTypeList] = React.useState([]);
   const [sending, setSending] = React.useState(false);
   const [pmNextDueDate, setPmNextDueDate] = React.useState(null);
   const priorityIcons = {
@@ -79,6 +102,7 @@ const CreatePmWorkOrderModal = (props) => {
       frequencyInterval: "",
       pmMeterTypeId: "",
       pmMeterInterval: "",
+      pmType: null,
     },
     validationSchema: Yup.object({
       title: Yup.string()
@@ -89,12 +113,47 @@ const CreatePmWorkOrderModal = (props) => {
         .required("انتخاب دپارتمان الزامی است"),
       assetId: Yup.string()
         .required("انتخاب تجهیز الزامی است"),
-      pmNextDueDate: Yup.string()
-        .required("زمان شروع درخواست الزامی است"),
-      pmFrequencyType: Yup.string()
-        .required("انتخاب شاخص برنامه‌ریزی الزامی است"),
-      frequencyInterval: Yup.string()
-        .required("میزان کارکرد شاخص الزامی است"),
+
+      pmFrequencyType: Yup.string().when("pmType", {
+        is: "calendar",
+        then: (schema) =>
+          schema.required("دوره تناوب الزامی است"),
+        otherwise: (schema) =>
+          schema.notRequired(),
+      }),
+      frequencyInterval: Yup.number().when("pmType", {
+        is: "calendar",
+        then: (schema) =>
+          schema
+            .required("بازه تکرار الزامی است")
+            .min(1),
+        otherwise: (schema) =>
+          schema.notRequired(),
+      }),
+      pmNextDueDate: Yup.date().when("pmType", {
+        is: "calendar",
+        then: (schema) =>
+          schema.required("تاریخ انجام PM الزامی است"),
+        otherwise: (schema) =>
+          schema.nullable(),
+      }),
+
+      pmMeterTypeId: Yup.string().when("pmType", {
+        is: "runtime",
+        then: (schema) =>
+          schema.required("شاخص برنامه‌ریزی الزامی است"),
+        otherwise: (schema) =>
+          schema.notRequired(),
+      }),
+      pmMeterInterval: Yup.number().when("pmType", {
+        is: "runtime",
+        then: (schema) =>
+          schema
+            .required("میزان کارکرد الزامی است")
+            .min(1),
+        otherwise: (schema) =>
+          schema.notRequired(),
+      }),
     }),
     onSubmit: async (values, { setSubmitting, resetForm }) => {
       setSubmitting(true);
@@ -110,22 +169,22 @@ const CreatePmWorkOrderModal = (props) => {
   };
   // SUBMIT **************************************************
   const submitForm = async (values) => {
-    const workorderTypeId = workorderTypeList.find((type) => type.name == "PM");
+    const workorderType = workorderTypeList.find((type) => type.name == "PM");
     if (id) {
       //updated
       const body = {
         "assetId": values.assetId,
         "title": values.title,
         "description": values.description,
-        "workOrderTypeId": workorderTypeId, // PM
-        "frequencyType": values.pmFrequencyType,
-        "frequencyInterval": values.frequencyInterval,
-        "nextDueDate": values.pmNextDueDate ? georgianDateWithTime(ToInt(values.pmNextDueDate)) : pmNextDueDate,
+        "workOrderTypeId": workorderType?.typeId, // PM
+        "frequencyType": values.pmType == "calendar" ? values.pmFrequencyType : null,
+        "frequencyInterval": values.pmType == "calendar" ? Number(values.frequencyInterval) : null,
+        "nextDueDate": values.pmNextDueDateChanged ? georgianDateWithTime(ToInt(values.pmNextDueDate)) : pmNextDueDate,
         "defaultDepartmentId": values.departmentId,
-        "defaultPriorityId": "65555551-5555-5555-5555-555555555511",
-        "pmMeterTypeId": values.pmMeterTypeId,
-        "pmMeterInterval": values.pmMeterInterval,
+        "priorityCode": values.priorityCode,
         "taskTemplateIds": selectedTasks?.map((item) => item.value) ?? [],
+        "pmMeterTypeId": values.pmType == "runtime" ? values.pmMeterTypeId : null,
+        "pmMeterInterval": values.pmType == "runtime" ? Number(values.pmMeterInterval) : null,
       }
       const updated = await PmScheduleUpdateApi(token, id, body);
       if (updated.status === 200) {
@@ -141,18 +200,18 @@ const CreatePmWorkOrderModal = (props) => {
       // created
       const body = {
         "assetId": values.assetId,
-        "workOrderTypeId": workorderTypeId, // PM
+        "workOrderTypeId": workorderType?.typeId, // PM
         "departmentId": values.departmentId,
         "priorityCode": values.priorityCode,
         "description": values.description,
         "title": values.title,
         "isPreventiveMaintenance": true,
-        "pmFrequencyType": values.pmFrequencyType,
-        "frequencyInterval": Number(values.frequencyInterval),
+        "pmFrequencyType": values.pmType == "calendar" ? values.pmFrequencyType : null,
+        "frequencyInterval": values.pmType == "calendar" ? Number(values.frequencyInterval) : null,
         "pmNextDueDate": values.pmNextDueDate ? georgianDateWithTime(ToInt(values.pmNextDueDate)) : pmNextDueDate,
         "pmTaskTemplateIds": selectedTasks?.map((item) => item.value) ?? [],
-        "pmMeterTypeId": values.pmMeterTypeId,
-        "pmMeterInterval": Number(values.pmMeterInterval),
+        "pmMeterTypeId": values.pmType == "runtime" ? values.pmMeterTypeId : null,
+        "pmMeterInterval": values.pmType == "runtime" ? Number(values.pmMeterInterval) : null,
       }
       const created = await PmScheduleCreateApi(token, body);
       if (created.status === 200) {
@@ -185,6 +244,7 @@ const CreatePmWorkOrderModal = (props) => {
             frequencyInterval: pmItem.data.frequencyInterval,
             pmMeterTypeId: pmItem.data.pmMeterTypeId,
             pmMeterInterval: pmItem.data.pmMeterInterval,
+            pmType: pmItem.data.pmMeterTypeId == null ? "calendar" : "runtime",
           });
           if (pmItem.data.tasks.length > 0) {
             const list = pmItem.data.tasks.map((task) => ({
@@ -229,14 +289,14 @@ const CreatePmWorkOrderModal = (props) => {
     }
   }
   // GET METER TYPE ********************************************
-  const getMeterTypeList = async () => {
-    const list = await GetAllPmMeterTypesApi(token);
+  const getMeterTypeList = async (assetId) => {
+    const list = await GetAllAssetMeterTypesApi(token, assetId);
     if (list.status === 200) {
       const meters = list.data.map((item) => ({
-        label: item.name,
+        label: item.meterTypeName,
         value: item.assetMeterTypeId,
       }))
-      setMeterTypeList(meters);
+      setAssetMeterTypeList(meters);
     }
   }
   // GET WORK OREDR TYPE LIST ***********************************
@@ -248,43 +308,7 @@ const CreatePmWorkOrderModal = (props) => {
   }
   /*************************************************************/
   const getTypeList = () => {
-    // const types = [{
-    //   label: "None",
-    //   value: 0,
-    // },
-    // {
-    //   label: "Daily",
-    //   value: 1,
-    // }
-    //   , {
-    //   label: "Weekly",
-    //   value: 2,
-    // }
-    //   , {
-    //   label: "BiWeekly",
-    //   value: 3,
-    // }
-    //   , {
-    //   label: "Monthly",
-    //   value: 4,
-    // }
-    //   , {
-    //   label: "Quarterly",
-    //   value: 5,
-    // }
-    //   , {
-    //   label: "SemiAnnually",
-    //   value: 6,
-    // }
-    //   , {
-    //   label: "Annually",
-    //   value: 7,
-    // }]
     const types = [
-      {
-        label: "بدون تکرار",
-        value: 0,
-      },
       {
         label: "روزانه",
         value: 1,
@@ -352,7 +376,6 @@ const CreatePmWorkOrderModal = (props) => {
     getAssets();
     getTypeList();
     getPriorityList();
-    getMeterTypeList();
     GetTasks();
   }, [id]);
   // RETURN **************************************************
@@ -392,7 +415,7 @@ const CreatePmWorkOrderModal = (props) => {
           {/* ===== Form ===== */}
           <Box
             sx={{
-              width: "60%",
+              width: "70%",
               borderRadius: 3,
               bgcolor: "white",
               boxShadow: "0 8px 28px rgba(0,0,0,0.04)",
@@ -435,6 +458,7 @@ const CreatePmWorkOrderModal = (props) => {
                       isOptionEqualToValue={(option, value) => option.value === value.value}
                       onChange={(event, item) => {
                         formik.setFieldValue("assetId", item ? item.value : "");
+                        getMeterTypeList(item.value);
                       }}
                       renderInput={(params) => (
                         <TextField
@@ -489,47 +513,7 @@ const CreatePmWorkOrderModal = (props) => {
                       error={formik.touched.description && Boolean(formik.errors.description)}
                       helperText={formik.touched.description && formik.errors.description}
                       multiline
-                      rows={4}
-                    />
-                  </Grid>
-                  <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
-                    <Autocomplete
-                      disablePortal={false}
-                      fullWidth
-                      options={typeList}
-                      size="small"
-                      value={typeList.find((option) => option.value === formik.values.pmFrequencyType) || null}
-                      isOptionEqualToValue={(option, value) => option.value === value.value}
-                      onChange={(event, item) => {
-                        formik.setFieldValue("pmFrequencyType", item ? item.value : "");
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          fullWidth
-                          id="pmFrequencyType"
-                          name="pmFrequencyType"
-                          type="text"
-                          {...params}
-                          size="small"
-                          label="دوره تناوب *"
-                          error={formik.touched.pmFrequencyType && Boolean(formik.errors.pmFrequencyType)}
-                          helperText={formik.touched.pmFrequencyType && typeof formik.errors.pmFrequencyType === 'string' ? formik.errors.pmFrequencyType : undefined}
-                        />
-                      )}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={6} sx={{ mx: 'auto' }}>
-                    <TextField
-                      fullWidth
-                      label={`بازه تکرار *`}
-                      variant="outlined"
-                      name="frequencyInterval"
-                      value={formik.values.frequencyInterval}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={formik.touched.frequencyInterval && Boolean(formik.errors.frequencyInterval)}
-                      helperText={formik.touched.frequencyInterval && formik.errors.frequencyInterval}
-                      size="small"
+                      rows={2}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} sx={{ mx: 'auto' }}>
@@ -570,112 +554,377 @@ const CreatePmWorkOrderModal = (props) => {
                       </div>
                     )}
                   </Grid>
-                  <Grid item xs={12} md={4} sx={{ mx: 'auto' }}>
-                    <DatePickersInputWithTime
-                      setSelectedDate={(date: Date) => {
-                        formik.setFieldValue("pmNextDueDate", date);
-                        formik.setFieldValue("pmNextDueDateChange", true);
+                  <Grid item xs={12}>
+                    <Paper
+                      elevation={0}
+                      sx={{
+                        p: 2,
+                        borderRadius: 4,
+                        border: "1px solid #E5E7EB",
+                        bgcolor: "#fff",
                       }}
-                      selectedDate={formik.values.pmNextDueDate}
-                      fullWidth
-                      label={`تاریخ انجام PM `}
-                    />
-                    {formik.touched.pmNextDueDate && typeof formik.errors.pmNextDueDate === 'string' && (
-                      <div style={{ color: "red", fontSize: 10, marginTop: 4 }}>
-                        {formik.errors.pmNextDueDate}
-                      </div>
-                    )}
-                  </Grid>
-                  <Grid item xs={6} md={4} sx={{ mx: 'auto' }}>
-                    <Autocomplete
-                      disablePortal={false}
-                      fullWidth
-                      options={meterTypeList}
-                      size="small"
-                      value={meterTypeList.find((option) => option.value === formik.values.pmMeterTypeId) || null}
-                      isOptionEqualToValue={(option, value) => option.value === value.value}
-                      onChange={(event, item) => {
-                        formik.setFieldValue("pmMeterTypeId", item ? item.value : "");
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          fullWidth
-                          id="pmMeterTypeId"
-                          name="pmMeterTypeId"
-                          type="text"
-                          {...params}
-                          size="small"
-                          label="شاخص برنامه‌ریزی *"
-                          error={formik.touched.pmMeterTypeId && Boolean(formik.errors.pmMeterTypeId)}
-                          helperText={formik.touched.pmMeterTypeId && typeof formik.errors.pmMeterTypeId === 'string' ? formik.errors.pmMeterTypeId : undefined}
-                        />
-                      )}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={4} sx={{ mx: 'auto' }}>
-                    <TextField
-                      fullWidth
-                      label={`میزان کارکرد *`}
-                      variant="outlined"
-                      name="pmMeterInterval"
-                      value={formik.values.pmMeterInterval}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      error={formik.touched.pmMeterInterval && Boolean(formik.errors.pmMeterInterval)}
-                      helperText={formik.touched.pmMeterInterval && formik.errors.pmMeterInterval}
-                      size="small"
-                    />
-                  </Grid>
-                </Grid>
-                <Grid
-                  container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
-                >
-                  <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
-                    <hr />
-                  </Grid>
-                </Grid>
-                <Grid
-                  container
-                  direction="row"
-                  justifyContent="center"
-                  alignItems="center"
-                >
-                  <Grid item xs={6}>
-                    <LoadingButton
-                      size="medium"
-                      color="success"
-                      type="submit"
-                      startIcon={<SendIcon />}
-                      loading={sending}
-                      loadingPosition="start"
-                      variant="contained"
-                      disabled={sending}
                     >
-                      تایید
-                    </LoadingButton>
+                      {/* Header */}
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          mb: 2,
+                        }}
+                      >
+                        <Box>
+                          <Typography
+                            sx={{
+                              fontWeight: 700,
+                              fontSize: 16,
+                              color: "#111827",
+                            }}
+                          >
+                            تنظیمات زمان‌بندی PM
+                          </Typography>
+
+                          <Typography
+                            sx={{
+                              mt: .3,
+                              fontSize: 12,
+                              color: "#6B7280",
+                            }}
+                          >
+                            نحوه اجرای برنامه نگهداری پیشگیرانه را انتخاب کنید.
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      {/* Options */}
+                      <Grid container spacing={1.5}>
+                        {scheduleTypes.map((item) => {
+                          const active = formik.values.pmType === item.value;
+
+                          return (
+                            <Grid item xs={12} md={6} key={item.value}>
+                              <Box
+                                onClick={() =>
+                                  formik.setFieldValue("pmType", item.value)
+                                }
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 1.5,
+                                  p: 1.4,
+                                  borderRadius: 3,
+                                  cursor: "pointer",
+                                  transition: ".25s",
+                                  border: active
+                                    ? `2px solid ${item.color}`
+                                    : "1px solid #E5E7EB",
+                                  bgcolor: active ? `${item.color}10` : "#FAFAFA",
+
+                                  "&:hover": {
+                                    borderColor: item.color,
+                                    bgcolor: `${item.color}08`,
+                                  },
+                                }}
+                              >
+                                <Avatar
+                                  sx={{
+                                    width: 42,
+                                    height: 42,
+                                    bgcolor: active ? item.color : "#F1F5F9",
+                                    color: active ? "#fff" : "#64748B",
+                                  }}
+                                >
+                                  {item.icon}
+                                </Avatar>
+
+                                <Box flex={1}>
+                                  <Typography
+                                    sx={{
+                                      fontWeight: 700,
+                                      fontSize: 13.5,
+                                    }}
+                                  >
+                                    {item.label}
+                                  </Typography>
+
+                                  <Typography
+                                    sx={{
+                                      mt: .3,
+                                      color: "#64748B",
+                                      fontSize: 11.5,
+                                    }}
+                                  >
+                                    {item.description}
+                                  </Typography>
+                                </Box>
+
+                                <CheckCircleRoundedIcon
+                                  sx={{
+                                    fontSize: 22,
+                                    color: active ? item.color : "#D1D5DB",
+                                  }}
+                                />
+                              </Box>
+                            </Grid>
+                          );
+                        })}
+                      </Grid>
+                    </Paper>
+                  </Grid>
+                  {formik.values.pmType == "calendar" && (
+                    <Grid item xs={12}>
+                      <Typography
+                        sx={{
+                          mx: 1,
+                          mb: 1,
+                          fontWeight: 600,
+                          color: "#374151",
+                        }}
+                      >
+                        دوره تناوب
+                      </Typography>
+                      <Paper
+                        elevation={0}
+                        sx={{
+                          mt: 1,
+                          p: 2.5,
+                          borderRadius: 3,
+                          border: "1px solid #E5E7EB",
+                          bgcolor: "#FCFCFD",
+                        }}
+                      >
+                        <ToggleButtonGroup
+                          exclusive
+                          fullWidth
+                          value={formik.values.pmFrequencyType}
+                          onChange={(e, value) => {
+                            if (value !== null) {
+                              formik.setFieldValue(
+                                "pmFrequencyType",
+                                value
+                              );
+                            }
+                          }}
+                          sx={{
+                            bgcolor: "#f5f5f5d1",
+                            borderRadius: 3,
+                            p: .5,
+                            "& .MuiToggleButton-root": {
+                              border: 0,
+                              borderRadius: 2,
+                              py: 1.4,
+                              textTransform: "none",
+                              fontWeight: 600,
+                              color: "#929292",
+                              transition: ".25s",
+                              "&.Mui-selected": {
+                                bgcolor: "#2563EB",
+                                color: "#fff",
+                                boxShadow:
+                                  "0 8px 20px rgba(37,99,235,.25)",
+                                "&:hover": {
+                                  bgcolor: "#1D4ED8",
+                                }
+                              }
+                            }
+                          }}
+                        >
+                          {typeList.map((item) => (
+
+                            <ToggleButton
+                              key={item.value}
+                              value={item.value}
+                            >
+                              {item.label}
+                            </ToggleButton>
+
+                          ))}
+                        </ToggleButtonGroup>
+                        {formik.touched.pmFrequencyType &&
+                          formik.errors.pmFrequencyType && (
+                            <Typography
+                              color="error"
+                              fontSize={12}
+                              mt={1}
+                            >
+                              {formik.errors.pmFrequencyType}
+                            </Typography>
+                          )}
+                        <Typography
+                          sx={{
+                            fontWeight: 600,
+                            fontSize: 13,
+                            my: 2,
+                            color: "#374151",
+                          }}
+                        >
+                          تنظیمات اجرای برنامه
+                        </Typography>
+                        <Grid container spacing={2}>
+                          <Grid item xs={12} md={4} >
+                            <TextField
+                              fullWidth
+                              label="بازه تکرار"
+                              variant="outlined"
+                              name="frequencyInterval"
+                              value={formik.values.frequencyInterval}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                              error={
+                                formik.touched.frequencyInterval &&
+                                Boolean(formik.errors.frequencyInterval)
+                              }
+                              helperText={
+                                formik.touched.frequencyInterval &&
+                                formik.errors.frequencyInterval
+                              }
+                              size="small"
+                            />
+                          </Grid>
+                          <Grid item xs={12} md={8}>
+                            <DatePickersInputWithTime
+                              setSelectedDate={(date: Date) => {
+                                formik.setFieldValue("pmNextDueDate", date);
+                                formik.setFieldValue("pmNextDueDateChanged", true);
+                              }}
+                              selectedDate={formik.values.pmNextDueDate}
+                              fullWidth
+                              label={`تاریخ انجام PM `}
+                            />
+                            {formik.touched.pmNextDueDate && typeof formik.errors.pmNextDueDate === 'string' && (
+                              <div style={{ color: "red", fontSize: 10, marginTop: 4 }}>
+                                {formik.errors.pmNextDueDate}
+                              </div>
+                            )}
+                          </Grid>
+                        </Grid>
+                      </Paper>
+                    </Grid>
+                  )}
+                  {formik.values.pmType == "runtime" && (
+                    <Grid item xs={12}>
+                      <Typography
+                        sx={{
+                          mx: 1,
+                          mb: 1,
+                          fontWeight: 600,
+                          color: "#374151",
+                        }}
+                      >
+                        کارکرد تجهیز برنامه‌ریزی
+                      </Typography>
+                      <Paper
+                        elevation={0}
+                        sx={{
+                          mt: 1,
+                          p: 2.5,
+                          borderRadius: 3,
+                          border: "1px solid #E5E7EB",
+                          bgcolor: "#FCFCFD",
+                        }}
+                      >
+                        <Grid container spacing={2}>
+                          <Grid item xs={12} md={8}>
+                            <Autocomplete
+                              disablePortal={false}
+                              fullWidth
+                              options={assetMeterTypeList}
+                              size="small"
+                              value={assetMeterTypeList.find((option) => option.value === formik.values.pmMeterTypeId) || null}
+                              isOptionEqualToValue={(option, value) => option.value === value.value}
+                              onChange={(event, item) => {
+                                formik.setFieldValue("pmMeterTypeId", item ? item.value : "");
+                                getMeterTypeList(item.value);
+                              }}
+                              renderInput={(params) => (
+                                <TextField
+                                  fullWidth
+                                  id="pmMeterTypeId"
+                                  name="pmMeterTypeId"
+                                  type="text"
+                                  {...params}
+                                  size="small"
+                                  label="انتخاب کارکرد تجهیز"
+                                  error={formik.touched.pmMeterTypeId && Boolean(formik.errors.pmMeterTypeId)}
+                                  helperText={formik.touched.pmMeterTypeId && typeof formik.errors.pmMeterTypeId === 'string' ? formik.errors.pmMeterTypeId : undefined}
+                                />
+                              )}
+                            />
+                          </Grid>
+                          <Grid item xs={12} md={4} >
+                            <TextField
+                              fullWidth
+                              label="بازه تکرار"
+                              variant="outlined"
+                              name="pmMeterInterval"
+                              value={formik.values.pmMeterInterval}
+                              onChange={formik.handleChange}
+                              onBlur={formik.handleBlur}
+                              error={
+                                formik.touched.pmMeterInterval &&
+                                Boolean(formik.errors.pmMeterInterval)
+                              }
+                              helperText={
+                                formik.touched.pmMeterInterval &&
+                                formik.errors.pmMeterInterval
+                              }
+                              size="small"
+                            />
+                          </Grid>
+                        </Grid>
+                      </Paper>
+                    </Grid>
+                  )}
+                  <Grid
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
+                  >
+                    <Grid item xs={12} sx={{ mx: 'auto', p: 1 }}>
+                      <hr />
+                    </Grid>
                   </Grid>
                   <Grid
-                    item
-                    xs={6}
-                    display="flex"
-                    justifyContent="flex-end"
-                    alignItems="flex-end"
+                    container
+                    direction="row"
+                    justifyContent="center"
+                    alignItems="center"
                   >
-                    <Button
-                      className="float-left"
-                      variant="contained"
-                      endIcon={<CancelIcon />}
-                      color="error"
-                      onClick={() => {
-                        handleCancel();
-                        setSending(false);
-                      }}
+                    <Grid item xs={6}>
+                      <LoadingButton
+                        size="medium"
+                        color="success"
+                        type="submit"
+                        startIcon={<SendIcon />}
+                        loading={sending}
+                        loadingPosition="start"
+                        variant="contained"
+                        disabled={sending}
+                      >
+                        تایید
+                      </LoadingButton>
+                    </Grid>
+                    <Grid
+                      item
+                      xs={6}
+                      display="flex"
+                      justifyContent="flex-end"
+                      alignItems="flex-end"
                     >
-                      انصراف
-                    </Button>
+                      <Button
+                        className="float-left"
+                        variant="contained"
+                        endIcon={<CancelIcon />}
+                        color="error"
+                        onClick={() => {
+                          handleCancel();
+                          setSending(false);
+                        }}
+                      >
+                        انصراف
+                      </Button>
+                    </Grid>
                   </Grid>
                 </Grid>
               </form>
@@ -685,7 +934,7 @@ const CreatePmWorkOrderModal = (props) => {
           {/* ===== TASKS ===== */}
           <Box
             sx={{
-              width: "40%",
+              width: "30%",
               borderRadius: 3,
               bgcolor: "white",
               boxShadow: "0 8px 28px rgba(0,0,0,0.04)",
@@ -724,7 +973,11 @@ const CreatePmWorkOrderModal = (props) => {
                     )}
                   />
 
-                  <Divider sx={{ pt: 3 }}> وظایف انتخاب شده </Divider>
+                  <Divider sx={{ pt: 3 }}>
+                    <Typography sx={{ color: "text.secondary" }} variant="subtitle2">
+                      وظایف انتخاب شده
+                    </Typography>
+                  </Divider>
 
                   <Box sx={{ p: 1.5, overflowY: "auto", flex: 1 }}>
                     {selectedTasks?.length ? (
@@ -772,8 +1025,8 @@ const CreatePmWorkOrderModal = (props) => {
                         </Box>
                       ))
                     ) : (
-                      <Box sx={{ p: 3, textAlign: "center" }}>
-                        <Typography sx={{ color: "text.secondary" }}>
+                      <Box sx={{ p: 2, textAlign: "center" }}>
+                        <Typography sx={{ color: "text.secondary" }} variant="caption">
                           برای شروع، یک وظیفه جدید ثبت کنید.
                         </Typography>
                       </Box>
@@ -785,7 +1038,7 @@ const CreatePmWorkOrderModal = (props) => {
           </Box>
         </Box>
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 };
 export default CreatePmWorkOrderModal;

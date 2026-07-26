@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
@@ -11,7 +11,9 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
-import { IconButton, Paper, Stack, Typography } from "@mui/material";
+import {
+  Avatar, ButtonBase, Chip, IconButton, Paper, Stack, Typography
+} from "@mui/material";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
@@ -22,11 +24,11 @@ import IconClose from '../../ui/icon/IconArchive';
 import IconInfo from '../../ui/icon/IconInfoCircle';
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import FiberNewRoundedIcon from "@mui/icons-material/FiberNewRounded";
-import PendingActionsRoundedIcon from "@mui/icons-material/PendingActionsRounded";
-import BuildCircleRoundedIcon from "@mui/icons-material/BuildCircleRounded";
-import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
-import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
-import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
+import EngineeringRoundedIcon from "@mui/icons-material/EngineeringRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
+import BuildRoundedIcon from "@mui/icons-material/BuildRounded";
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
@@ -54,6 +56,11 @@ const columns = [
     size: 120,
   },
   {
+    accessorKey: 'typeName',
+    header: 'نوع درخواست',
+    size: 60,
+  },
+  {
     accessorKey: 'priority',
     header: 'الویت',
     size: 60,
@@ -64,8 +71,8 @@ const columns = [
     size: 60,
   },
   {
-    accessorKey: 'statusName',
-    header: 'وضعیت',
+    accessorKey: "statusLabel",
+    header: "وضعیت",
     size: 60,
   },
   {
@@ -89,65 +96,47 @@ const WorkOrderList = () => {
   const permissions = auth?.permissions?.global;
   const token = auth.token;
   // STATE *********************************************************
+  const [workOrderType, setWorkOrderType] = React.useState(null);
   const [selectedWorkOrderId, setSelectedWorkOrderId] = React.useState(null);
+  const [allData, setAllData] = React.useState([]);
   const [data, setData] = React.useState([]);
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
   const [modal, setModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [archiveModal, setArchiveModal] = React.useState(false);
-  const [tab, setTab] = React.useState(0);
-  let filteredData = [];
+  const [tab, setTab] = React.useState("همه");
   // QUERY *********************************************************
   const tabs = [
     {
-      id: 0,
+      id: "همه",
       label: "همه",
-      color: "#4F46E5",
-      icon: <AppsRoundedIcon fontSize="small" />,
-      count: data.length,
-    },
-    {
-      id: 1,
-      label: "جدید",
       color: "#2563EB",
-      icon: <FiberNewRoundedIcon fontSize="small" />,
-      count: data.filter(x => x.statusId === 1).length,
+      icon: <AppsRoundedIcon fontSize="small" />,
     },
     {
-      id: 2,
+      id: "جدید",
+      label: "جدید",
+      color: "#06B6D4",
+      icon: <FiberNewRoundedIcon fontSize="small" />,
+    },
+    {
+      id: "در انتظار",
       label: "در انتظار",
       color: "#F59E0B",
-      icon: <PendingActionsRoundedIcon fontSize="small" />,
-      count: data.filter(x => x.statusId === 2).length,
+      icon: <ScheduleRoundedIcon fontSize="small" />,
     },
     {
-      id: 3,
+      id: "در حال انجام",
       label: "در حال انجام",
-      color: "#06B6D4",
-      icon: <BuildCircleRoundedIcon fontSize="small" />,
-      count: data.filter(x => x.statusId === 3).length,
+      color: "#3B82F6",
+      icon: <EngineeringRoundedIcon fontSize="small" />,
     },
     {
-      id: 4,
+      id: "تکمیل شده",
       label: "تکمیل شده",
       color: "#10B981",
-      icon: <TaskAltRoundedIcon fontSize="small" />,
-      count: data.filter(x => x.statusId === 4).length,
-    },
-    {
-      id: 5,
-      label: "بسته شده",
-      color: "#64748B",
-      icon: <ArchiveRoundedIcon fontSize="small" />,
-      count: data.filter(x => x.statusId === 5).length,
-    },
-    {
-      id: 6,
-      label: "رد شده",
-      color: "#EF4444",
-      icon: <CancelRoundedIcon fontSize="small" />,
-      count: data.filter(x => x.statusId === 6).length,
+      icon: <CheckCircleRoundedIcon fontSize="small" />,
     },
   ];
   // ***************************************************************
@@ -190,32 +179,23 @@ const WorkOrderList = () => {
       color: "#4533b1",
       action: (item) => openCloseModal(item.workOrderId),
       // visible: (item) => ["Completed", "Rejected"].includes(item?.statusName),
-      visible: (item) => item?.statusName === "New",
+      visible: (item) => item?.statusName === "جدید",
     },
     permissions.includes('WorkOrders.userWorkOrderUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9800",
       action: (item) => openEditModal(item.workOrderId),
-      visible: (item) => item?.statusName === "New",
+      visible: (item) => item?.statusName === "جدید",
     },
     permissions.includes('WorkOrders.userWorkOrderDelete') && {
       title: "حذف",
       icon: <IconTrash />,
       color: "#d32f2f",
       action: (item) => openDeleteModal(item.workOrderId),
-      visible: (item) => item?.statusName === "New",
+      visible: (item) => item?.statusName === "جدید",
     },
   ];
-  // Status Style Map *********************************
-  const statusStyles = {
-    New: { text: "ارسال‌شده", class: "bg-primary text-white" },
-    Pending: { text: "درحال‌بررسی", class: "bg-warning text-dark" },
-    InProgress: { text: "درحال انجام", class: "bg-info text-dark" },
-    Completed: { text: "تکمیل شده", class: "bg-success text-white" },
-    Closed: { text: "بسته‌شده", class: "bg-secondary text-white" },
-    Rejected: { text: "رد شده", class: "bg-danger text-white" }
-  };
   // Get WOrkOrder List ********************************
   const getWorkOrderList = async () => {
     const list = await GetAllWorkOrderApi(token);
@@ -224,22 +204,19 @@ const WorkOrderList = () => {
         window.location.href = '/';
       }, 3400);
       toast.ErrorNotify('خطای دسترسی ! شما مجوز ورود به این بخش را ندارید');
-
       return;
     }
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => {
-        const style = statusStyles[item?.statusName];
         return {
           id: index + 1,
           title: item.title || "-",
           priority: item.priorityCode,
+          typeName: item.typeName === "PM" ? "نگهداری پیشگیرانه" : "تعمیرات اصلاحی",
           department: item?.departmentName,
-          statusName: (
-            <span className={`badge px-2 py-1 rounded shadow-sm ${style?.class || "bg-dark text-white"}`}>
-              {style?.text || "Unknown"}
-            </span>
-          ),
+          statusName: item.statusName || "نامشخص",
+          statusLabel: <span className={"badge px-2 py-1 rounded shadow-sm bg-primary text-white"}>
+            {item?.statusName || "Unknown"}</span>,
           date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
             <span>
               {jalaliDate(item.createdAt)}
@@ -286,11 +263,17 @@ const WorkOrderList = () => {
           ),
         }
       });
-      setData(arr);
+      setAllData(arr);
     }
     dispatch(setIsLoading(false));
     setIsloaded(true)
   };
+  // FILTER BY TYPE ************************************
+  const handleFilterByType = (type: string) => {
+    const typeName = type == "PM" ? "نگهداری پیشگیرانه" : "تعمیرات اصلاحی";
+    const filterList = allData.filter(f => f.typeName == typeName);
+    setData(filterList);
+  }
   // USE EFFECT *****************************************************
   React.useEffect(() => {
     dispatch(
@@ -300,11 +283,24 @@ const WorkOrderList = () => {
       }),
     );
     getWorkOrderList();
-    filteredData =
-      tab === 0
-        ? data
-        : data.filter((item) => item.statusId === tab);
   }, []);
+  React.useEffect(() => {
+    if (tab == "همه") {
+      setData(allData);
+      return;
+    }
+    setData(allData.filter(item => item.statusName === tab));
+  }, [tab, allData]);
+  const statusCounts = React.useMemo(() => {
+    const counts: Record<string, number> = {
+      همه: allData.length,
+    };
+
+    allData.forEach(item => {
+      counts[item.statusName] = (counts[item.statusName] || 0) + 1;
+    });
+    return counts;
+  }, [allData]);
   // RETURN **********************************************************
   return (
     <Box sx={{ flexGrow: 1, p: 2 }}>
@@ -324,39 +320,53 @@ const WorkOrderList = () => {
             {/* HEADER */}
             <Box
               sx={{
+                px: 3,
+                py: 1.5,
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
                 flexWrap: "wrap",
                 gap: 2,
-                mb: 2,
               }}
             >
               <Box>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: 18,
+                <Typography
+                  variant="h6"
+                  sx={{
                     fontWeight: 700,
-                    color: "#111844",
+                    color: "#1F2937",
                   }}
                 >
                   مدیریت درخواست‌ها
-                </h3>
+                </Typography>
+
+                <Typography
+                  sx={{
+                    mt: .5,
+                    fontSize: 13,
+                    color: "#7C8798",
+                  }}
+                >
+                  مشاهده، ایجاد و مدیریت تمامی درخواست‌های کاری
+                </Typography>
               </Box>
 
               {permissions.includes("WorkOrders.userWorkOrderCreate") && (
                 <Button
-                  onClick={() => setModal(true)}
                   variant="contained"
                   endIcon={<AddCircleOutlineIcon />}
+                  onClick={() => setModal(true)}
                   sx={{
-                    backgroundColor: "#36ADA3",
-                    borderRadius: 2,
-                    textTransform: "none",
+                    height: 40,
                     px: 2,
+                    borderRadius: 2.5,
+                    bgcolor: "#36ADA3",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    boxShadow: "0 8px 20px rgba(54,173,163,.18)",
+
                     "&:hover": {
-                      backgroundColor: "#007979",
+                      bgcolor: "#2B8D84",
                     },
                   }}
                 >
@@ -367,163 +377,219 @@ const WorkOrderList = () => {
             {/* TABS */}
             <Box
               sx={{
+                px: 2,
+                py: 1,
+                borderTop: "1px solid #EEF2F7",
+                borderBottom: "1px solid #EEF2F7",
                 display: "flex",
-                justifyContent: "space-between",
                 alignItems: "center",
-                width: "100%",
-                mb: 0,
-                pb: 1,
-                borderBottom: "1px solid #EDF2F7",
-                overflowX: "auto",
-
-                "&::-webkit-scrollbar": {
-                  display: "none",
-                },
+                justifyContent: "space-between",
+                gap: 3,
+                overflow: "hidden",
               }}
             >
-              {tabs.map((item) => {
-                const active = tab === item.id;
+              {/* ---------- Right : Status Tabs ---------- */}
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 1,
+                  overflowX: "auto",
+                  flex: 1,
 
-                return (
-                  <Box
-                    key={item.id}
-                    onClick={() => setTab(item.id)}
-                    sx={{
-                      position: "relative",
-                      cursor: "pointer",
-                      userSelect: "none",
+                  "&::-webkit-scrollbar": {
+                    display: "none",
+                  },
+                }}
+              >
+                {tabs.map((item) => {
+                  const active = tab === item.id;
 
-                      py: 1.5,
-                      px: 2,
+                  return (
+                    <ButtonBase
+                      key={item.id}
+                      onClick={() => setTab(item.id)}
+                      sx={{
+                        position: "relative",
 
-                      flexShrink: 0,
+                        px: 2,
+                        py: 1.6,
 
-                      transition: "all .45s cubic-bezier(.22,1,.36,1)",
+                        borderBottom: active
+                          ? `3px solid ${item.color}`
+                          : "3px solid transparent",
 
-                      "&:hover .label": {
-                        color: "#111844",
-                      },
+                        transition: ".25s",
 
-                      "&:hover .accent": {
-                        width: 18,
-                      },
-
-                      "&:hover .count": {
-                        bgcolor: "#EEF2FF",
-                        transform: "translateY(-1px)",
-                      },
-                    }}
-                  >
-                    {/* Header */}
-
-                    <Stack
-                      direction="row"
-                      spacing={1.2}
-                      alignItems="center"
+                        "&:hover": {
+                          bgcolor: "#F8FAFC",
+                        },
+                      }}
                     >
-                      {/* Accent */}
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                      >
+                        <Avatar
+                          sx={{
+                            width: 28,
+                            height: 28,
 
-                      {/* Title */}
+                            bgcolor: active
+                              ? `${item.color}20`
+                              : "#F1F5F9",
+
+                            color: active
+                              ? item.color
+                              : "#94A3B8",
+                          }}
+                        >
+                          {item.icon}
+                        </Avatar>
+
+                        <Typography
+                          sx={{
+                            fontSize: 14,
+                            fontWeight: active ? 700 : 500,
+                            color: active
+                              ? "#111827"
+                              : "#64748B",
+                          }}
+                        >
+                          {item.label}
+                        </Typography>
+
+                        <Chip
+                          label={statusCounts[item.id] || 0}
+                          size="small"
+                          sx={{
+                            height: 22,
+                            fontWeight: 700,
+
+                            bgcolor: active
+                              ? item.color
+                              : "#EEF2F7",
+
+                            color: active
+                              ? "#fff"
+                              : "#64748B",
+                          }}
+                        />
+                      </Stack>
+                    </ButtonBase>
+                  );
+                })}
+              </Box>
+              {/* ---------- Left : Type Filter ---------- */}
+
+              <Paper
+                elevation={0}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.5,
+                  p: 0.5,
+                  borderRadius: 100,
+                  bgcolor: "#F8FAFC",
+                  border: "1px solid #E2E8F0",
+                }}
+              >
+                {[
+                  {
+                    id: "PM",
+                    label: "نگهداری پیشگیرانه",
+                    icon: <SecurityRoundedIcon />,
+                    color: "#2563EB",
+                  },
+                  {
+                    id: "CM",
+                    label: "تعمیرات اصلاحی",
+                    icon: <BuildRoundedIcon />,
+                    color: "#F97316",
+                  },
+                ].map((item) => {
+                  const active = workOrderType === item.id;
+
+                  return (
+                    <ButtonBase
+                      key={item.id}
+                      onClick={() => {
+                        setWorkOrderType(item.id);
+                        handleFilterByType(item.id);
+                      }}
+                      sx={{
+                        px: 1.5,
+                        py: 1,
+                        borderRadius: 100,
+                        transition: ".25s",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.2,
+
+                        "&:hover": {
+                          bgcolor: "#fff",
+                        },
+                      }}
+                    >
+                      {/* Radio */}
+                      <Box
+                        sx={{
+                          width: 18,
+                          height: 18,
+                          borderRadius: "50%",
+                          border: `2px solid ${active ? item.color : "#CBD5E1"
+                            }`,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          transition: ".25s",
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: active ? 8 : 0,
+                            height: active ? 8 : 0,
+                            borderRadius: "50%",
+                            bgcolor: item.color,
+                            transition: ".25s",
+                          }}
+                        />
+                      </Box>
+
+                      {React.cloneElement(item.icon, {
+                        sx: {
+                          fontSize: 18,
+                          color: active ? item.color : "#7f7f80",
+                          transition: ".25s",
+                        },
+                      })}
 
                       <Typography
-                        className="label"
                         sx={{
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: active ? 700 : 500,
-                          color: active
-                            ? "#111844"
-                            : "#7D8798",
-
-                          transition: ".35s",
+                          color: active ? "#0F172A" : "#777c83",
+                          transition: ".25s",
                         }}
                       >
                         {item.label}
                       </Typography>
-
-                      {/* Count */}
-
-                      <Box
-                        className="count"
-                        sx={{
-                          minWidth: 30,
-
-                          px: 1,
-
-                          height: 24,
-
-                          borderRadius: 99,
-
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-
-                          bgcolor: active
-                            ? `${item.color}12`
-                            : "#F6F8FC",
-
-                          border: active
-                            ? `1px solid ${item.color}18`
-                            : "1px solid transparent",
-
-                          transition:
-                            "all .45s cubic-bezier(.22,1,.36,1)",
-                        }}
-                      >
-                        <Typography
-                          sx={{
-                            fontWeight: 800,
-                            fontSize: 12,
-                            color: active
-                              ? item.color
-                              : "#97A1B5",
-                          }}
-                        >
-                          {item.count}
-                        </Typography>
-                      </Box>
-                    </Stack>
-
-                    {/* Indicator */}
-
-                    <Box
-                      sx={{
-                        position: "absolute",
-
-                        left: "50%",
-
-                        bottom: -1,
-
-                        width: active ? "70%" : "0%",
-
-                        height: 2,
-
-                        transform: "translateX(-50%)",
-
-                        borderRadius: 99,
-
-                        background: `linear-gradient(
-                90deg,
-                transparent,
-                ${item.color},
-                transparent
-            )`,
-
-                        transition:
-                          "width .45s cubic-bezier(.22,1,.36,1), opacity .35s ease",
-
-                        opacity: active ? 1 : 0,
-                      }}
-                    />
-                  </Box>
-                );
-              })}
+                    </ButtonBase>
+                  );
+                })}
+              </Paper>
             </Box>
 
             {/* TABLE */}
-            <Box sx={{ overflowX: "auto" }}>
+            <Box
+              sx={{
+                p: 2,
+                bgcolor: "#fff",
+              }}
+            >
               <NewDataGrid
                 init={{
-                  data: filteredData,
+                  data,
                   columns,
                   header,
                 }}

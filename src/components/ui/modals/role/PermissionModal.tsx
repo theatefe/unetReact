@@ -118,6 +118,7 @@ const PermissionModal = (props) => {
     else {
       const response = await DeletePermissionApi(token, id, permissionId);
       if (response && response.status === 200) {
+        getRoleRoutes();
         // Update the state with the new status
         toast.WarnNotify(response?.data?.message);
       } else {

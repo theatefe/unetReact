@@ -273,7 +273,7 @@ const WorkorderAreaChart = ({ stateData }) => {
           </Box>
         </Box>
         {/* CHART WRAPPER (NEW IMPROVEMENT) */}
-        {stateData.length > 0 ? (
+        {stateData && stateData.length > 0 ? (
           <Box
             sx={{
               position: "relative",

@@ -1,8 +1,7 @@
 import React, { lazy } from 'react';
-import path from 'path';
-
-// project layouts
 import Loadable from '../helpers/Loadable';
+// project layouts
+
 import ProtectUserRoute from '../permissions/ProtectUserRoute';
 
 // render - pages

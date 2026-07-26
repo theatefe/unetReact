@@ -86,10 +86,10 @@ const CreateWorkOrderModal = (props) => {
   });
   // SUBMIT **************************************************
   const submitForm = async (values) => {
-    const workorderTypeId = workorderTypeList.find((type) => type.name == "CM");
+    const workorderType = workorderTypeList.find((type) => type.name == "CM");
     const body = {
       "assetId": values.assetId,
-      "workOrderTypeId": workorderTypeId, // CM
+      "workOrderTypeId": workorderType?.typeId, // CM
       "departmentId": values.departmentId,
       "priorityCode": values.priorityCode,
       "title": values.title,
@@ -132,7 +132,8 @@ const CreateWorkOrderModal = (props) => {
           formik.setValues({
             title: order.data.title || "",
             description: order.data.description || "",
-            priorityCode: order.data.priorityCode,
+            priorityCode:
+              priorities.find(f => f.value === order.data.priorityId)?.code ?? null,
             assetId: order.data.assetId,
             departmentId: order.data.departmentId,
             plannedStart: jalaliDateWithTime(order.data.plannedStart) || null,

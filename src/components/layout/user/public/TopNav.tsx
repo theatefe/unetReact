@@ -107,13 +107,12 @@ function TopNav(props: TopNavProps) {
     if (route === "/") return location.pathname === "/";
     return location.pathname.startsWith(route);
   };
-  // console.log(signal);
   const menuItems = [
     {
       label: "داشبورد",
       path: "/",
       icon: <DashboardIcon />,
-      permission: "PmSchedules.userPmScheduleList",
+      //permission: "PmSchedules.userPmScheduleList",
     },
     {
       label: "کارتابل من",
@@ -162,8 +161,9 @@ function TopNav(props: TopNavProps) {
       }}
     >
       {menuItems.map((item) => {
-        if (!permissions.includes(item.permission)) return null;
-
+        if (item.permission && !permissions.includes(item.permission)) {
+          return null;
+        }
         const active = isActiveRoute(item.path);
 
         return (

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 // REDUX SETTER *****************************************
 import { RootState } from '../../redux/reducers';
@@ -15,11 +16,14 @@ import { IconButton } from "@mui/material";
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import IconInfo from '../../ui/icon/IconInfoCircle';
 import IconEdit from '../../ui/icon/IconEdit';
+import IconTrash from '../../ui/icon/IconTrash';
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
 import CreatePmScheduleModal from '../../ui/modals/pmSchedule/CreatePmWorkOrderModal';
+import InfoPmWorkOrderModal from '../../ui/modals/pmSchedule/InfoPmWorkOrderModal';
 // OTHER *******************************************************
 import {
   jalaliDate,
@@ -27,7 +31,7 @@ import {
 } from '../../helpers/convertDate.helper';
 // COLUMNS FOR GRID *********************************************
 // GENERATE TABLE ***********************************************
-const header = ['ردیف', 'عنوان', 'تجهیز', 'دپارتمان', 'الویت', 'وضعیت', 'تاریخ ثبت'];
+const header = ['ردیف', 'عنوان', 'تجهیز', 'دپارتمان', 'نوع برنامه', 'الویت اجرا', 'زمان اولین اجرا'];
 // Generate fake data (e.g., 100 people)
 const columns = [
   {
@@ -38,7 +42,7 @@ const columns = [
   {
     accessorKey: 'title',
     header: 'عنوان',
-    size: 250,
+    size: 120,
   },
   {
     accessorKey: 'asset',
@@ -48,16 +52,21 @@ const columns = [
   {
     accessorKey: 'department',
     header: 'دپارتمان',
-    size: 150,
+    size: 60,
   },
   {
-    accessorKey: 'frequency',
-    header: 'دوره تناوب',
-    size: 100,
+    accessorKey: 'mode',
+    header: 'نوع برنامه',
+    size: 60,
+  },
+  {
+    accessorKey: 'prioretyCode',
+    header: 'الویت اجرا',
+    size: 60,
   },
   {
     accessorKey: 'nextDueDate',
-    header: ' سررسید بعدی',
+    header: 'زمان اولین اجرا',
     size: 100,
   },
   {
@@ -70,6 +79,7 @@ const columns = [
 
 const PmScheduleList = () => {
   // REDUX *********************************************************
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { auth } = useSelector((state: RootState) => state.userAuth);
   const permissions = auth?.permissions?.global;
@@ -80,8 +90,14 @@ const PmScheduleList = () => {
   const [isLoaded, setIsloaded] = React.useState(false);
   // modal *********************************************************
   const [modal, setModal] = React.useState(false);
+  const [infoModal, setInfoModal] = React.useState(false);
   // QUERY *********************************************************
   // ***************************************************************
+  // open edit modal ************************************************
+  const openInfoModal = (id: string) => {
+    setSelectedWorkOrderId(id);
+    setInfoModal(true);
+  };
   // open edit modal ************************************************
   const openEditModal = (id: string) => {
     setSelectedWorkOrderId(id);
@@ -91,13 +107,27 @@ const PmScheduleList = () => {
   const closeModals = () => {
     setSelectedWorkOrderId(null);
     setModal(false);
+    setInfoModal(false);
   };
   // BUtton list Option ********************************
   const actions = [
+    permissions.includes('PmSchedules.userPmScheduleGetById') && {
+      title: "جزئیات درخواست",
+      icon: <IconInfo />,
+      color: "#00a2ff",
+      action: (item) => openInfoModal(item.pmScheduleId),
+      visible: () => true,
+    },
     permissions.includes('PmSchedules.userPmScheduleUpdate') && {
       title: "ویرایش",
       icon: <IconEdit />,
       color: "#ff9100",
+      action: (item) => openEditModal(item.pmScheduleId),
+    },
+    permissions.includes('PmSchedules.userPmScheduleDelete') && {
+      title: "حذف",
+      icon: <IconTrash />,
+      color: "#d32f2f",
       action: (item) => openEditModal(item.pmScheduleId),
     },
   ];
@@ -118,7 +148,8 @@ const PmScheduleList = () => {
         title: item?.title || '-',
         asset: item?.assetName,
         department: item?.departmentName,
-        frequency: item?.frequencyInterval + '-' + item?.frequencyTypeName,
+        mode: item?.frequencyType == null ? "کارکرد تجهیز" : "دوره تناوب",
+        prioretyCode: item?.prioretyCode,
         nextDueDate:
           (<Tooltip title={jalaliDateWithTime(item.nextDueDate)} arrow>
             <span>
@@ -257,6 +288,13 @@ const PmScheduleList = () => {
             token={token}
             id={selectedWorkOrderId}
             openModal={modal}
+            setOpenModal={closeModals}
+          />
+          <InfoPmWorkOrderModal
+            list={getPmSchedulesList}
+            token={token}
+            id={selectedWorkOrderId}
+            openModal={infoModal}
             setOpenModal={closeModals}
           />
         </Box>
