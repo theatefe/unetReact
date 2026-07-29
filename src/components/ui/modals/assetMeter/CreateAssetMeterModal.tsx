@@ -1,6 +1,5 @@
 import React from 'react';
 // API *************************************************
-import AssetMeterUpdateApi from '../../../api/AssetMeter/Update';
 import AssetMeterCreateApi from '../../../api/AssetMeter/Add';
 import GetAssetMeterApi from '../../../api/AssetMeter/GetOne';
 import GetAllAssetMeterTypesApi from '../../../api/AssetMeterType/GetAll';
@@ -40,6 +39,7 @@ const CreateAssetMeterModal = (props) => {
       currentValue: 0,
       assetMeterTypeId: "",
       maxUpdateValue: 0,
+      warningTimeHours:0,
       convertToHs: 0,
     },
     validationSchema: Yup.object({
@@ -49,6 +49,8 @@ const CreateAssetMeterModal = (props) => {
         .required("نوع کارکرد الزامی است"),
       maxUpdateValue: Yup.string()
         .required(" فاصله زمانی بروزرسانی کارکرد الزامی است"),
+      warningTimeHours: Yup.string()
+        .required("مدت زمان برای اعلام هشدار را وارد نمایید"),
     }),
     onSubmit: async (
       values,
@@ -76,6 +78,7 @@ const CreateAssetMeterModal = (props) => {
             currentValue: meter.data.currentValue || "",
             assetMeterTypeId: meter.data.assetMeterTypeId || "",
             maxUpdateValue: meter.data.maxUpdateTimeHours || "",
+            warningTimeHours: meter.data.warningTimeHours || "",
           });
         } else {
           toast.ErrorNotify(meter.data.error);
@@ -105,21 +108,9 @@ const CreateAssetMeterModal = (props) => {
     const body = {
       "assetMeterTypeId": values.assetMeterTypeId,
       "initialValue": values.currentValue,
+      "maxUpdateTimeHours": values.maxUpdateValue,
+      "warningTimeHours": values.warningTimeHours,
     }
-    if (id) {
-      //updated
-      const updated = await AssetMeterUpdateApi(token, assetId, values.currentValue, id);
-      if (updated.status === 200) {
-        toast.SuccessNotify('کارکرد تجهیز با موفقیت بروزرسانی شد');
-        handleCancel();
-        setSending(false);
-        list()
-      } else {
-        toast.ErrorNotify(updated.data.error);
-        setSending(false);
-      }
-    } else {
-      // created
       const created = await AssetMeterCreateApi(token, assetId, body);
       if (created.status === 200) {
         toast.SuccessNotify("کارکرد جدید با موفقیت ثبت شد");
@@ -130,7 +121,6 @@ const CreateAssetMeterModal = (props) => {
         toast.ErrorNotify(created.data.error);
         setSending(false);
       }
-    }
   };
   // HANDLE CLOSE *****************************************
   const handleCancel = () => {
@@ -195,6 +185,7 @@ const CreateAssetMeterModal = (props) => {
               label={`میزان کارکرد اولیه *`}
               variant="outlined"
               name="currentValue"
+              type='number'
               value={formik.values.currentValue}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -209,6 +200,7 @@ const CreateAssetMeterModal = (props) => {
               label={` حداکثر فاصله زمانی بروزرسانی کارکرد (واحد: ساعت) *`}
               variant="outlined"
               name="maxUpdateValue"
+              type='number'
               value={formik.values.maxUpdateValue}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -217,7 +209,22 @@ const CreateAssetMeterModal = (props) => {
               size="small"
             />
           </Grid>
-          <Grid item xs={12} sm={6} sx={{ mx: "auto" }}>
+          <Grid item xs={12} sm={6} sx={{ mx: 'auto' }}>
+            <TextField
+              fullWidth
+              label={`  مدت زمان اعلام هشدار (واحد: ساعت) *`}
+              variant="outlined"
+              name="warningTimeHours"
+              type='number'
+              value={formik.values.warningTimeHours}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.warningTimeHours && Boolean(formik.errors.warningTimeHours)}
+              helperText={formik.touched.warningTimeHours && formik.errors.warningTimeHours}
+              size="small"
+            />
+          </Grid>
+          <Grid item xs={12} sm={12} sx={{ mx: "auto" }}>
             <Stack
               direction="row"
               alignItems="center"

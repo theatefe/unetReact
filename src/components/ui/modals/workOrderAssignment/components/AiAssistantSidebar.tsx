@@ -41,6 +41,8 @@ const AiAssistantComponent = (props: any) => {
   // HOOKS FORM *************************************
   const [recomendedClass, setRecomendedClass] =
     React.useState<RecommendedObject>({} as RecommendedObject);
+  const [recomendedCode, setRecomendedCode] =
+    React.useState<RecommendedObject>({} as RecommendedObject);
   const [recomendedTasks, setRecomendedTasks] = React.useState<RecommendedObject[]>([]);
   /* ************************************************/
   // FORMIK *****************************************
@@ -67,6 +69,10 @@ const AiAssistantComponent = (props: any) => {
       setRecomendedClass({
         id: analyzeClass.failureClassId,
         name: analyzeClass.failureClassName,
+      });
+      setRecomendedCode({
+        id: analyzeClass.problemCodeId,
+        name: analyzeClass.problemCodeDescription,
       });
     }
   }, [analyzeTasks, analyzeClass]);
@@ -97,7 +103,6 @@ const AiAssistantComponent = (props: any) => {
       }}
     >
       {/* Header */}
-
       <Box
         sx={{
           p: 2,
@@ -301,7 +306,7 @@ const AiAssistantComponent = (props: any) => {
                       fontSize={14}
                       mt={1}
                     >
-                      {recomendedClass.name}
+                      {recomendedClass.name} - کد {recomendedCode.name}
                     </Typography>
                   </Box>
                   <Typography
@@ -321,22 +326,6 @@ const AiAssistantComponent = (props: any) => {
                   در حال حاضر پیشنهادی برای کلاس خرابی در دسترس نیست.
                 </Typography>
               )}
-              {/* Actions */}
-              {recomendedClass.name !== null ? (
-                <>
-                  <Divider sx={{ my: 1.5 }} />
-                  <Stack direction="row" spacing={1}>
-                    <Button
-                      size="small"
-                      variant="contained"
-                      color="success"
-                      fullWidth
-                    >
-                      اعمال
-                    </Button>
-                  </Stack>
-                </>
-              ) : (<></>)}
             </CardContent>
           </Card>
           {/* ====================== کد خرابی ====================== */}
@@ -455,7 +444,7 @@ const AiAssistantComponent = (props: any) => {
           }}
         >
           <Alert severity="info" >
-            می‌توانید پیشنهادات مناسب را در فرم اعمال کنید.
+            پیشنهادات هوشمند براساس اطلاعات برای شما تولید شده است. می توانید از آن استفاده کنید و در غیراین‌صورت آنهارا نادیده بگیرید.
           </Alert>
         </Box>
       </>) : (<></>)}

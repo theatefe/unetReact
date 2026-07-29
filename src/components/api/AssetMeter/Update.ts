@@ -1,17 +1,15 @@
 import axios from 'axios';
 
-const UpdateAsset = async (token: string, assetId: string, currentValue: any, meterId: string) => {
+const UpdateAsset = async (token: string, assetId: string, meterId: string, body: any) => {
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
-  const body= {
-    currentValue,
-  }
   try {
     const { data, status } = await axios.put(
-      `${process.env.REACT_APP_HOST}api/Assets/${assetId}/meters/${meterId}`,
+      `${process.env.REACT_APP_HOST}api/assets/${assetId}/meters/${meterId}`,
       body,
       config,
     );

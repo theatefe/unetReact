@@ -3,6 +3,7 @@ import React from 'react';
 /* *************************************************/
 import TaskTemplateGroupListApi from '../../../../api/TaskGroup/GetAll';
 import GetWorkOrderTasksApi from '../../../../api/WorkOrderTask/GetAll';
+import AssignWorkOrderTaskApi from '../../../../api/WorkOrderTask/Add';
 import DeleteWorkOrderTaskApi from '../../../../api/WorkOrderTask/Delete';
 // TOAST *******************************************
 /* *************************************************/
@@ -10,7 +11,7 @@ import * as toast from '../../../../ui/Toast';
 // MUI *********************************************
 /* *************************************************/
 import {
-  Box, Grid, Typography, TextField, Autocomplete, Chip, Button, Divider, ChipProps
+  Box, Grid, Typography, TextField, Autocomplete, Button, Divider
 } from '@mui/material';
 // MUi Icon ****************************************
 import DoneIcon from '@mui/icons-material/TaskAltRounded';
@@ -22,7 +23,7 @@ import * as Yup from 'yup';
 
 //  COMPONENT //
 const AssignTasksComponent = (props: any) => {
-  const { token, workOrder, showAiSummary, analyzeTasks } = props;
+  const { token, workOrder } = props;
   // HOOKS FORM *************************************
   /* ************************************************/
   //options list
@@ -33,15 +34,9 @@ const AssignTasksComponent = (props: any) => {
   /* ************************************************/
   const formik = useFormik({
     initialValues: {
-      userId: "",
       description: "",
       taskGroupId: "",
       taskId: "",
-      sequenceNumber: "",
-      estimatedCost: "",
-      failureClassId: "",
-      problemCodeId: ""
-
     },
     validationSchema: Yup.object({
       description: Yup.string()
@@ -82,10 +77,10 @@ const AssignTasksComponent = (props: any) => {
       setTaskList([]);
       return;
     }
-
     const taskTemplates = selectedTaskGroup.taskTemplates.map(item => ({
       label: item.description,
       value: item.templateId,
+      estimatedCost: item.defaultEstimatedCost,
     }));
 
     setTaskList(taskTemplates);
@@ -94,7 +89,7 @@ const AssignTasksComponent = (props: any) => {
   const getWorkOrderTasks = async () => {
     if (!workOrder) return
     try {
-      const result = await GetWorkOrderTasksApi(token, workOrder.id);
+      const result = await GetWorkOrderTasksApi(token, workOrder.workOrderId);
       if (result.status === 200) {
         setWoTaskList(result.data)
       } else {
@@ -114,55 +109,27 @@ const AssignTasksComponent = (props: any) => {
       toast.ErrorNotify(deleted);
     }
   }
-  // CONFIDENCE
-  const getConfidenceStatus = (
-    analyzeTasks: any
-  ): {
-    label: string;
-    color: ChipProps["color"];
-  } => {
-    if (analyzeTasks.confidence >= 0.8) {
-      return {
-        label: "قابل اعتماد",
-        color: "success",
-      };
-    }
 
-    if (analyzeTasks.confidence >= 0.5) {
-      return {
-        label: "نسبتاً قابل اعتماد",
-        color: "warning",
-      };
-    }
-
-    return {
-      label: "نیازمند بررسی",
-      color: "error",
-    };
-  };
-  const confidenceStatus = getConfidenceStatus(analyzeTasks);
   // SUBMIT ******************************************
   /* ************************************************/
   const submitForm = async (values) => {
-    // const body = {
-    //   "workOrderId": workOrder.id,
-    //   "userId": values.userId,
-    //   "comment": values.description,
-    // }
-    // if (workOrder.id) {
-    //   //closed
-    //   const closed = await AssignWorkOrderApi(token, workOrder.id, body);
-    //   if (closed.status === 200) {
-    //     toast.SuccessNotify('دستورکار با موفقیت تخصیص داده شد');
-    //     handleCancel();
-    //     setSending(false);
-    //     list()
-    //   } else {
-    //     toast.ErrorNotify(closed.data);
-    //     handleCancel();
-    //     setSending(false);
-    //   }
-    // };
+    const task = taskList.find((task) => task.value === values.taskId);
+    const body = {
+      "workOrderId": workOrder?.workOrderId,
+      "templateId": values.taskId,
+      "description": values.description,
+      "sequenceNumber": 1,
+      "isChecklist": true,
+      "taskStatusCode": "NotStarted",
+      "estimatedCost": task?.estimatedCost,
+    }
+      const assigned = await AssignWorkOrderTaskApi(token, body);
+      if (assigned.status === 201) {
+        toast.SuccessNotify('با موفقیت اضافه شد');
+        getWorkOrderTasks();
+      } else {
+        toast.ErrorNotify(assigned.data);
+      }
   }
   // USE EFFECT **************************************
   /* ************************************************/
@@ -282,38 +249,6 @@ const AssignTasksComponent = (props: any) => {
                 )}
               />
             </Grid>
-            <Grid item xs={6}>
-              <TextField
-                fullWidth
-                label="الویت در لیست"
-                size="small"
-                name="sequenceNumber"
-                value={formik.values.sequenceNumber}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.sequenceNumber && Boolean(formik.errors.sequenceNumber)}
-                helperText={
-                  formik.touched.sequenceNumber ? formik.errors.sequenceNumber : ""
-                }
-              />
-            </Grid>
-
-            <Grid item xs={6}>
-              <TextField
-                fullWidth
-                label="هزینه تخمینی"
-                size="small"
-                name="estimatedCost"
-                value={formik.values.estimatedCost}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.estimatedCost && Boolean(formik.errors.estimatedCost)}
-                helperText={
-                  formik.touched.estimatedCost ? formik.errors.estimatedCost : ""
-                }
-              />
-            </Grid>
-
             <Grid item xs={12}>
               <TextField
                 fullWidth
@@ -346,13 +281,13 @@ const AssignTasksComponent = (props: any) => {
             }}
           >
             <Button
+              type="submit"
               size="medium"
               color="success"
               startIcon={<AddIcon />}
               variant="outlined"
               //disabled={sending}
               sx={{ borderRadius: 2 }}
-            //onSubmit={}
             >
               اضافه کردن به لیست
             </Button>
@@ -419,7 +354,7 @@ const AssignTasksComponent = (props: any) => {
                 }}
               >
                 <Typography sx={{ fontSize: "0.95rem", fontWeight: 650 }}>
-                  {index + 1} - {task.description}
+                  {index + 1} - {task.templateName}
                 </Typography>
 
                 <Button

@@ -6,7 +6,7 @@ import { RootState } from '../../redux/reducers';
 import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 // API **************************************************
 import GetAssetApi from '../../api/Asset/GetOne';
-import GetAllAssetMetersApi from '../../api/AssetMeter/GetAll';
+import GetAllAssetMetersApi from '../../api/AssetMeter/GetAllByAssetId';
 // MUI **************************************************
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -17,7 +17,6 @@ import { IconButton } from "@mui/material";
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
 // component ***************************************************
 import NewDataGrid from '../../ui/grid/NewDataGrid';
@@ -37,26 +36,30 @@ const columns = [
   },
   {
     accessorKey: 'typeName',
-    header: ' شاخص سلامت',
-    size: 100,
+    header: ' شاخص کارکرد',
+    size: 60,
   },
-  // {
-  //   accessorKey: 'unit',
-  //   header: 'واحد',
-  //   size: 60,
-  // },
   {
     accessorKey: 'currentValue',
-    header: ' امتیاز سلامت',
-    size: 100,
+    header: ' میزان کارکرد اولیه',
+    size: 40,
+  },
+  {
+    accessorKey: 'maxUpdateTimeHours',
+    header: 'چرخه بروزرسانی',
+    size: 40,
+  },
+  {
+    accessorKey: 'warningTimeHours',
+    header: 'مدت زمان اعلام هشدار تا ددلاین',
+    size: 40,
   },
   {
     accessorKey: 'option',
     header: 'عملیات',
-    size: 50,
+    size: 40,
   },
 ];
-
 
 const AssetMeterList = () => {
   // REDUX *********************************************************
@@ -80,11 +83,6 @@ const AssetMeterList = () => {
     setSelectedMeterId(id);
     setDeleteModal(true);
   };
-  // open edit modal ************************************************
-  const openEditModal = (id: number) => {
-    setSelectedMeterId(id);
-    setModal(true);
-  };
   // close modal ****************************************************
   const closeModal = () => {
     setSelectedMeterId(null);
@@ -93,12 +91,6 @@ const AssetMeterList = () => {
   };
   // BUtton list Option ********************************************
   const actions = [
-    permissions.includes('AssetMeter.userAssetMeterUpdate') && {
-      title: "ویرایش",
-      icon: <IconEdit />,
-      color: "#ff9800",
-      action: (item) => openEditModal(item.assetMeterId),
-    },
     permissions.includes('AssetMeter.userAssetMeterDelete') && {
       title: "حذف",
       icon: <IconTrash />,
@@ -131,16 +123,12 @@ const AssetMeterList = () => {
       return;
     }
     if (list.status === 200) {
-      console.log(list);
       const arr = list.data.map((item, index: number) => ({
         id: index + 1,
-        typeName: < span style={{ backgroundColor: '#CBF1F5' }} className='fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block text-bold' >
-          {item.meterTypeName}
-        </ span>,
-        unit: item.unit,
-        currentValue: < span style={{ backgroundColor: '#6a6ebf' }} className='text-white fs-7 p-2 py-1 rounded-pill shadow-sm d-inline-block' >
-          {item.currentValue ? item.currentValue : 0}
-        </ span >,
+        typeName: item.meterTypeName ,
+        currentValue: item.currentValue + ' (' + item.unit + ') ',
+        maxUpdateTimeHours: item.maxUpdateTimeHours + ' ساعت ',
+        warningTimeHours: item.warningTimeHours !== null ? item.warningTimeHours + 'ساعت قبل' : '-',
         option: (
           <Box
             sx={{

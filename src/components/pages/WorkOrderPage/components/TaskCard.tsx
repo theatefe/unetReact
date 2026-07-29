@@ -19,19 +19,9 @@ import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 
-interface TaskItem {
-  id: number;
-  title: string;
-  assignee: string;
-  deadline: string;
-  status: React.ReactNode;
-}
 
-interface Props {
-  items: TaskItem[];
-}
-
-const TaskListCard = ({ items }: Props) => {
+const TaskListCard = ({ items }) => {
+  console.log(items);
   return (
     <Paper
       elevation={0}
@@ -119,30 +109,6 @@ const TaskListCard = ({ items }: Props) => {
                     color: "#000000",
                   }}
                 >
-                  مسئول
-                </Typography>
-              </TableCell>
-
-              <TableCell align="center">
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: 14,
-                    color: "#000000",
-                  }}
-                >
-                  مهلت انجام
-                </Typography>
-              </TableCell>
-
-              <TableCell align="center">
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    fontSize: 14,
-                    color: "#000000",
-                  }}
-                >
                   وضعیت
                 </Typography>
               </TableCell>
@@ -193,7 +159,7 @@ const TaskListCard = ({ items }: Props) => {
                     <Typography
                       fontSize={14}
                     >
-                      {item.title}
+                      {item?.templateName}
                     </Typography>
                   </Box>
                 </TableCell>
@@ -202,36 +168,11 @@ const TaskListCard = ({ items }: Props) => {
                   <Typography
                     fontSize={14}
                   >
-                    {item.assignee}
+                    {item.taskStatusCode}
                   </Typography>
                 </TableCell>
 
                 <TableCell align="center">
-                  <Typography
-                    fontSize={14}
-                  >
-                    {item.deadline}
-                  </Typography>
-                </TableCell>
-
-                <TableCell align="center">
-                  <Typography
-                    fontSize={14}
-                  >
-                    {item.status}
-                  </Typography>
-                </TableCell>
-
-                <TableCell align="center">
-                  <IconButton
-                    size="small"
-                    sx={{ mr: .5 }}
-                  >
-                    <VisibilityOutlinedIcon
-                      fontSize="small"
-                    />
-                  </IconButton>
-
                   <IconButton size="small">
                     <MoreVertRoundedIcon
                       fontSize="small"

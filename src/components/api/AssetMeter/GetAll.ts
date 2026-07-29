@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-const GetAllAssetMeters = async (token: string, assetId: string) => {
+const GetAllAssetMeters = async (token: string) => {
   try {
     const { data, status } = await axios.get(
-      `${process.env.REACT_APP_HOST}api/assets/${assetId}/meters`,
+      `${process.env.REACT_APP_HOST}api/AssetMeter`,
       {
         headers: {
           Authorization: 'Bearer ' + token,

@@ -41,13 +41,13 @@ const Timeline = ({
 
   return (
     <Paper
-      elevation={1}
+      elevation={0}
       sx={{
         mt: 1,
         borderRadius: 2,
         border: "1px solid #E7EAF7",
         bgcolor: "#fff",
-        overflow: "auto",
+        overflow: "hidden",
       }}
     >
       {/* Header */}
@@ -75,7 +75,7 @@ const Timeline = ({
               justifyContent: "center",
             }}
           >
-            <AccessTimeRoundedIcon />
+            <AccessTimeRoundedIcon fontSize="small"/>
           </Box>
 
           <Typography
@@ -89,15 +89,14 @@ const Timeline = ({
           </Typography>
         </Stack>
       </Box>
-
       <Divider />
-
       {/* Timeline */}
       <Box sx={{ px: 2, py: 1.5 }}>
         {items.reverse().map((item, index) => (
           <Box
             key={item.id}
             sx={{
+              px: 2,
               display: "flex",
               alignItems: "flex-start",
               position: "relative",
@@ -113,7 +112,7 @@ const Timeline = ({
             >
               <Typography
                 sx={{
-                  fontWeight: 500,
+                  fontWeight: 600,
                   fontSize: 14,
                   color: "#000000",
                 }}
@@ -138,8 +137,8 @@ const Timeline = ({
 
                 <Typography
                   sx={{
-                    fontSize: 13,
-                    color: "#868686",
+                    fontSize: 14,
+                    color: "#4e4e4e",
                   }}
                 >
                   {item.user}
@@ -178,8 +177,8 @@ const Timeline = ({
 
                     <Typography
                       sx={{
-                        fontSize: 13,
-                        color: "#555B71",
+                        fontSize: 14,
+                        color: "#797979",
                         lineHeight: 1.5,
                       }}
                     >

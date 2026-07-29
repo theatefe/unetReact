@@ -11,7 +11,6 @@ export function jalaliDate(date) {
     const year = jalaliDate.format('YYYY');
     return `${day}-${month}-${year}`;
   } catch (err) {
-    // console.log(err);
     return '';
   }
 }

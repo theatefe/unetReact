@@ -6,12 +6,16 @@ import { RootState } from '../../redux/reducers';
 import { setIsLoading, setMetaData } from '../../redux/reducers/page';
 // API **************************************************
 import GetAllPmSchedulesApi from '../../api/PmSchedule/GetAll';
+import StratPmSchedulesApi from '../../api/PmSchedule/Start';
+import StopPmSchedulesApi from '../../api/PmSchedule/Stop';
 // MUI **************************************************
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
 import Button from '@mui/material/Button';
 import { IconButton } from "@mui/material";
+import IconStart from "@mui/icons-material/PlayCircleOutlined";
+import IconStop from "@mui/icons-material/PauseCircleOutline";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
@@ -37,7 +41,7 @@ const columns = [
   {
     accessorKey: 'id',
     header: 'ردیف',
-    size: 20,
+    size: 10,
   },
   {
     accessorKey: 'title',
@@ -57,17 +61,22 @@ const columns = [
   {
     accessorKey: 'mode',
     header: 'نوع برنامه',
-    size: 60,
+    size: 40,
   },
   {
     accessorKey: 'prioretyCode',
     header: 'الویت اجرا',
-    size: 60,
+    size: 40,
+  },
+  {
+    accessorKey: 'isActive',
+    header: 'وضعیت',
+    size: 40,
   },
   {
     accessorKey: 'nextDueDate',
     header: 'زمان اولین اجرا',
-    size: 100,
+    size: 60,
   },
   {
     accessorKey: 'option',
@@ -109,6 +118,33 @@ const PmScheduleList = () => {
     setModal(false);
     setInfoModal(false);
   };
+  // HANDLE CHANGE STATUS ******************************
+  const handleChangeStatus = async(pmScheduleId: any, isActive: boolean) => {
+    if (pmScheduleId) {
+      try {
+        if (isActive) {
+          const result = await StopPmSchedulesApi(token, pmScheduleId);
+          if (result.status == 200) {
+            toast.SuccessNotify('برنامه نگهداری پیشگیرانه مورد نظر متوقف شد.')
+            getPmSchedulesList();
+          } else {
+            toast.ErrorNotify('خطا! مشکلی در متوقف شدن برنامه پیشگیرانه رخ داده است')
+          }
+        } else {
+          const result = await StratPmSchedulesApi(token, pmScheduleId);
+          if (result.status == 200) {
+            toast.SuccessNotify('برنامه نگهداری پیشگیرانه مورد نظر مجدداً راه‌اندازی شد.')
+            getPmSchedulesList();
+          } else {
+            toast.ErrorNotify('خطا! مشکلی در راه‌اندازی مجدد برنامه رخ داده است')
+          }
+        }
+      } catch {
+        toast.ErrorNotify('خطای دسترسی ! شما مجوز ورود به این بخش را ندارید')
+      }
+    }
+  }
+
   // BUtton list Option ********************************
   const actions = [
     permissions.includes('PmSchedules.userPmScheduleGetById') && {
@@ -117,6 +153,14 @@ const PmScheduleList = () => {
       color: "#00a2ff",
       action: (item) => openInfoModal(item.pmScheduleId),
       visible: () => true,
+    },
+    permissions.includes("PmSchedules.userPmScheduleUpdate") && {
+      title: "وضعیت",
+      icon: (item) =>
+        item.isActive ? <IconStop /> : <IconStart />,
+      color: (item) =>
+        item.isActive ? "#5a5a5a" :"#2aa835" ,
+      action: (item) => handleChangeStatus(item.pmScheduleId, item.isActive),
     },
     permissions.includes('PmSchedules.userPmScheduleUpdate') && {
       title: "ویرایش",
@@ -150,6 +194,8 @@ const PmScheduleList = () => {
         department: item?.departmentName,
         mode: item?.frequencyType == null ? "کارکرد تجهیز" : "دوره تناوب",
         prioretyCode: item?.prioretyCode,
+        isActive: <span className={`badge px-2 py-1 rounded shadow-sm ${item.isActive ? 'bg-success' : 'bg-secondary' } text-white`}>
+          {item?.isActive ==true ? "فعال":"غیرفعال"}</span>,
         nextDueDate:
           (<Tooltip title={jalaliDateWithTime(item.nextDueDate)} arrow>
             <span>
@@ -164,31 +210,44 @@ const PmScheduleList = () => {
               gap: 1,
             }}
           >
-            {actions.map((act, index) => (
-              <Tooltip key={index} title={act.title} arrow>
-                <IconButton
-                  size="small"
-                  onClick={() => act.action(item)}
-                  sx={{
-                    width: 29,
-                    height: 29,
-                    borderRadius: 2.5,
-                    color: act.color,
-                    border: `1px solid ${act.color}33`,
-                    bgcolor: `${act.color}11`,
-                    transition: "0.2s",
-                    "&:hover": {
-                      bgcolor: act.color,
-                      color: "#fff",
-                      transform: "translateY(-2px)",
-                      boxShadow: `0 6px 16px ${act.color}55`,
-                    },
-                  }}
-                >
-                  {act.icon}
-                </IconButton>
-              </Tooltip>
-            ))}
+            {actions.map((act, index) => {
+              const color =
+                typeof act.color === "function"
+                  ? act.color(item)
+                  : act.color;
+
+              return (
+                <Tooltip key={index} title={act.title} arrow>
+                  <IconButton
+                    size="small"
+                    onClick={() => act.action(item)}
+                    sx={{
+                      width: 29,
+                      height: 29,
+                      borderRadius: 2.5,
+
+                      color,
+
+                      border: `1px solid ${color}33`,
+                      bgcolor: `${color}11`,
+
+                      transition: "0.2s",
+
+                      "&:hover": {
+                        bgcolor: color,
+                        color: "#fff",
+                        transform: "translateY(-2px)",
+                        boxShadow: `0 6px 16px ${color}55`,
+                      },
+                    }}
+                  >
+                    {typeof act.icon === "function"
+                      ? act.icon(item)
+                      : act.icon}
+                  </IconButton>
+                </Tooltip>
+              );
+            })}
           </Box>
         ),
       }));

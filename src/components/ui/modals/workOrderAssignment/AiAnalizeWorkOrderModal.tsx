@@ -36,7 +36,7 @@ const style = {
     sm: '70%',
     md: '70%',
   },
-  height: '88vh',
+  height: '82vh',
   overflowY: 'auto',
   bgcolor: 'background.paper',
   boxShadow: 24,
@@ -84,9 +84,11 @@ const AiAnalyzeWorkOrderModal = (props) => {
       try {
         const result = await AiAnalizeApi(token, id);
         if (result.status === 200) {
-          setAnalyzeSummary(result?.data?.results[0]);
-          setAnalyzeClass(result?.data?.results[2]);
-          setAnalyzeTasks(result?.data?.results[1]);
+          if (result?.data?.processingStatus == "Done") {
+            setAnalyzeSummary(result?.data?.results[0]);
+            setAnalyzeClass(result?.data?.results[2]);
+            setAnalyzeTasks(result?.data?.results[1]);
+          }
         } else {
           toast.ErrorNotify(result.data.error);
           setOpenModal(false);
@@ -204,14 +206,10 @@ const AiAnalyzeWorkOrderModal = (props) => {
             <AssignToPersonComponent
               token={token}
               workOrder={workOrder}
-              showAiSummary={showAiSummary}
-              analyzeClass={analyzeClass}
             />
             <AssignTasksComponent
               token={token}
               workOrder={workOrder}
-              showAiSummary={showAiSummary}
-              analyzeTasks={analyzeTasks}
             />
             <Divider
               sx={{

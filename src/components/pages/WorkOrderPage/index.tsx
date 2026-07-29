@@ -51,70 +51,6 @@ import PropertyGrid from './components/PropertyGrid';
 import Timeline from './components/Timeline';
 import ToolbarButton from './components/ToolbarButton';
 import AttachmentsCard from './components/AttachmentCard';
-const items = [
-  {
-    id: 1,
-    title: "خاموش کردن کمپرسور و ایمن‌سازی",
-    assignee: "علی رضایی",
-    deadline: "1403/04/22",
-    status: (
-      <Chip
-        label="تکمیل شده"
-        variant="outlined"
-        color="success"
-        size="small"
-      />
-    ),
-  },
-  {
-    id: 2,
-    title: "تعویض فیلتر هوای ورودی",
-    assignee: "مهدی احمدی",
-    deadline: "1403/04/22",
-    status: (
-      <Chip
-        label="در حال انجام"
-        variant="outlined"
-        color="primary"
-        size="small"
-      />
-    ),
-  },
-  {
-    id: 3,
-    title: "بررسی عملکرد و ثبت نتیجه",
-    assignee: "علی رضایی",
-    deadline: "1403/04/23",
-    status: (
-      <Chip
-        label="در انتظار"
-        variant="outlined"
-        color="warning"
-        size="small"
-      />
-    ),
-  },
-];
-const attachments = [
-  {
-    id: 1,
-    name: "گزارش سرویس دوره‌ای",
-    size: "2.4 MB",
-    type: "excel",
-  },
-  {
-    id: 2,
-    name: "راهنمای تعویض فیلتر",
-    size: "1.8 MB",
-    type: "excel",
-  },
-  {
-    id: 3,
-    name: "چک لیست ایمنی",
-    size: "0.9 MB",
-    type: "excel",
-  },
-];
 
 const WorkOrderPage = () => {
   // PARAMS ********************************************************
@@ -188,12 +124,6 @@ const WorkOrderPage = () => {
             { label: "شروع برنامه‌ریزی", value: jalaliDate(data.plannedStart) },
             { label: "پایان برنامه‌ریزی", value: jalaliDate(data.plannedEnd) },
           ]);
-          // Get WorkOrderTasks
-          if (data.workOrderTasks && data.workOrderTasks.length > 0) {
-            // const list = data?.workOrderTasks.map((item) => {
-            //   id: item.id,
-            // })
-          }
           // Get WOrkOredr Attachments
         } else {
           toast.ErrorNotify(workOrder.data.error);
@@ -383,9 +313,7 @@ const WorkOrderPage = () => {
                       items={workOrderInfo}
                     >
                     </PropertyGrid>
-                    {/* ================= TimeLine ================= */}
-                    <Timeline items={workflowsData}>
-                    </Timeline>
+                    
                   </Grid>
                   <Grid item xs={12} lg={9}>
                     {/* ================= TOOLBAR ================= */}
@@ -455,13 +383,16 @@ const WorkOrderPage = () => {
                     </SectionCard>
                     {/* ================= Task List ================= */}
                     <TaskListCard
-                      items={items}>
+                      items={tasks}>
                     </TaskListCard>
                     {/* ================= AttachmentCard ================= */}
-                    <AttachmentsCard
+                    {/* <AttachmentsCard
                       attachments={attachments} >
-
-                    </AttachmentsCard>
+                    </AttachmentsCard> */}
+                    {/* ================= TimeLine ================= */}
+                    <Timeline
+                      items={workflowsData}>
+                    </Timeline>
 
                   </Grid>
                 </Grid>

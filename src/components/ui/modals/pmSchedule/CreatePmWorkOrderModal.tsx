@@ -6,7 +6,7 @@ import GetOnePmApi from '../../../api/PmSchedule/GetOne';
 import AllTaskTemplatesApi from '../../../api/TaskTemplate/GetAll';
 import GetAllAssetsApi from '../../../api/Asset/GetAll';
 import GetAllDepartmentsApi from '../../../api/Department/GetAll';
-import GetAllAssetMeterTypesApi from '../../../api/AssetMeter/GetAll';
+import GetAllAssetMeterTypesApi from '../../../api/AssetMeter/GetAllByAssetId';
 import GetAllWorkOrderPriority from '../../../api/WorkOrderPriority/GetAll';
 import GetAllWorkOrderTypesApi from '../../../api/WorkOrderType/GetAll';
 // TOAST ************************************************

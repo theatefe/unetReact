@@ -13,6 +13,7 @@ import DashboardIcon from "@mui/icons-material/DashboardOutlined";
 import WorkOrderIcon from "@mui/icons-material/AssignmentOutlined";
 import PmIcon from "@mui/icons-material/ScheduleOutlined";
 import AssetIcon from "@mui/icons-material/Devices";
+import AssetMeterIcon from "@mui/icons-material/SpeedRounded";
 
 // Redux
 import { RootState } from "./../../../redux/reducers";
@@ -137,6 +138,12 @@ function TopNav(props: TopNavProps) {
       label: "تجهیزات",
       path: "/assetsDepartment",
       icon: <AssetIcon />,
+      permission: "Asset.userAssetList",
+    },
+    {
+      label: "کارکرد تجهیزات",
+      path: "/updateMeters",
+      icon: <AssetMeterIcon />,
       permission: "Asset.userAssetList",
     },
     {

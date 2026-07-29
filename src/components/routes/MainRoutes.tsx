@@ -82,6 +82,9 @@ const PmSchedule = Loadable(
 const WorkorderType = Loadable(
   lazy(() => import('../pages/WorkOrderType'))
 )
+const UpdateMeters = Loadable(
+  lazy(() => import('../pages/UpdateMeters'))
+)
 const MainPage = Loadable(
   lazy(() => import('../pages/MainPage'))
 )
@@ -198,6 +201,10 @@ const MainRoutes = {
         {
           path: '/workOrderTypes',
           element: <WorkorderType />,
+        },
+        {
+          path: '/updateMeters',
+          element: <UpdateMeters />,
         },
         {
           path: '/main',

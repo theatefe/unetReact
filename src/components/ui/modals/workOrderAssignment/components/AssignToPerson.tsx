@@ -7,7 +7,7 @@ import AssignWorkOrderApi from '../../../../api/WorkOrder/Assign';
 // MUI *********************************************
 /* *************************************************/
 import {
-  Box, Grid, Typography, TextField, Autocomplete, Chip, ChipProps
+  Box, Grid, Typography, TextField, Autocomplete,
 } from '@mui/material';
 import LoadingButton from '@mui/lab/LoadingButton';
 import SendIcon from '@mui/icons-material/Send';
@@ -19,9 +19,7 @@ import * as Yup from 'yup';
 
 //  COMPONENT //
 const AssignToPersonComponent = (props: any) => {
-  const {
-    token, workOrder, showAiSummary, analyzeClass
-  } = props;
+  const { token, workOrder } = props;
   // HOOKS FORM *************************************
   const [sending, setSending] = React.useState(false);
   /* ************************************************/
@@ -108,33 +106,6 @@ const AssignToPersonComponent = (props: any) => {
     }));
     setProblemList(problemCodes);
   }
-  // CONFIDENCE
-  const getConfidenceStatus = (
-    analyzeClass: any
-  ): {
-    label: string;
-    color: ChipProps["color"];
-  } => {
-    if (analyzeClass.confidence >= 0.8) {
-      return {
-        label: "قابل اعتماد",
-        color: "success",
-      };
-    }
-
-    if (analyzeClass.confidence >= 0.5) {
-      return {
-        label: "نسبتاً قابل اعتماد",
-        color: "warning",
-      };
-    }
-
-    return {
-      label: "نیازمند بررسی",
-      color: "error",
-    };
-  };
-  const confidenceStatus = getConfidenceStatus(analyzeClass);
   // SUBMIT ******************************************
   /* ************************************************/
   const submitForm = async (values) => {
@@ -152,8 +123,6 @@ const AssignToPersonComponent = (props: any) => {
         setIsSubmit(true);
         setButtonText('ثبت شد');
         setSending(false);
-      } else {
-       // handleCancel();
       }
     };
   }
@@ -211,7 +180,7 @@ const AssignToPersonComponent = (props: any) => {
       </Box>
       <Box component="form" onSubmit={formik.handleSubmit} sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
         <Grid container spacing={1.5}>
-          <Grid item xs={6}>
+          <Grid item xs={4}>
             <Autocomplete
               disablePortal
               fullWidth
@@ -246,7 +215,7 @@ const AssignToPersonComponent = (props: any) => {
               )}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid item xs={4}>
             <Autocomplete
               disablePortal
               fullWidth
@@ -282,7 +251,7 @@ const AssignToPersonComponent = (props: any) => {
               )}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid item xs={4}>
             <Autocomplete
               disablePortal
               fullWidth
