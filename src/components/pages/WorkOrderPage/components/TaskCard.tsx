@@ -1,9 +1,7 @@
-import React from "react";
+import React from 'react';
 import {
   Box,
-  Chip,
   Divider,
-  IconButton,
   Paper,
   Stack,
   Table,
@@ -14,14 +12,30 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-
+// MUI ICON ***********************************************************
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
-
+import CheckRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CloseRoundedIcon from "@mui/icons-material/CancelRounded";
+// UI ****************************************************************
+import AprroveTaskModal from '../../../ui/modals/WorkOrderTask/ApproveWorkOrderTaskModal';
+import RejectTaskModal from '../../../ui/modals/WorkOrderTask/RejectWorkOrderTaskModal';
 
 const TaskListCard = ({ items }) => {
-  console.log(items);
+  // USE STATES **********************
+  const [approveModal, setApproveModal] = React.useState(false);
+  const [rejectModal, setRejectModal] = React.useState(false);
+  const [selectedTask, setSelectedTask] = React.useState(false);
+  // HANDLE APPROVE FUNCTION *********
+  const handleApprove = (item: any) => {
+    setApproveModal(true);
+    setSelectedTask(item);
+  }
+  // HANDLE REJECT FUNCTION **********
+  const handleReject = (item: any) => {
+    setRejectModal(true);
+    setSelectedTask(item);
+  }
+  // RETURN **************************
   return (
     <Paper
       elevation={0}
@@ -126,7 +140,6 @@ const TaskListCard = ({ items }) => {
               </TableCell>
             </TableRow>
           </TableHead>
-
           <TableBody>
             {items.map((item) => (
               <TableRow
@@ -173,17 +186,53 @@ const TaskListCard = ({ items }) => {
                 </TableCell>
 
                 <TableCell align="center">
-                  <IconButton size="small">
-                    <MoreVertRoundedIcon
-                      fontSize="small"
+                  <Stack direction="row" spacing={1} justifyContent="center">
+                    <CheckRoundedIcon
+                      onClick={() => handleApprove(item)}
+                      sx={{
+                        fontSize: 19,
+                        color: "success.main",
+                        cursor: "pointer",
+                        transition: ".2s",
+                        "&:hover": {
+                          transform: "scale(1.15)",
+                        },
+                      }}
                     />
-                  </IconButton>
+
+                    <CloseRoundedIcon
+                      onClick={() => handleReject(item)}
+                      sx={{
+                        fontSize: 19,
+                        color: "error.main",
+                        cursor: "pointer",
+                        transition: ".2s",
+                        "&:hover": {
+                          transform: "scale(1.15)",
+                        },
+                      }}
+                    />
+                  </Stack>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </TableContainer>
+      <AprroveTaskModal
+        token={''}
+        task={selectedTask}
+        openModal={approveModal}
+        setOpenModal={setApproveModal}
+        list={items}
+      />
+      <RejectTaskModal
+        token={''}
+        task={selectedTask}
+        openModal={rejectModal}
+        setOpenModal={setRejectModal}
+        list={items}
+      />
     </Paper>
   );
 }

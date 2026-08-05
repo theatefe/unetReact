@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
-// MUi Icon **************************************************
+// MUi Icon ***************************************************
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import IconEdit from '../../ui/icon/IconEdit';
 import IconTrash from '../../ui/icon/IconTrash';
@@ -139,13 +139,13 @@ const WorkOrderList = () => {
       icon: <CheckCircleRoundedIcon fontSize="small" />,
     },
   ];
-  // ***************************************************************
-  // open delete modal ***********************************************
+  // ***********************************************************
+  // open delete modal *****************************************
   const openDeleteModal = (id: string) => {
     setSelectedWorkOrderId(id);
     setDeleteModal(true);
   };
-  // open edit modal ************************************************
+  // open edit modal *******************************************
   const openEditModal = (id: string) => {
     setSelectedWorkOrderId(id);
     setModal(true);
@@ -155,14 +155,14 @@ const WorkOrderList = () => {
     setSelectedWorkOrderId(id);
     setArchiveModal(true);
   };
-  // close modal ****************************************************
+  // close modal ***********************************************
   const closeModals = () => {
     setSelectedWorkOrderId(null);
     setArchiveModal(false);
     setDeleteModal(false);
     setModal(false);
   };
-  // BUtton list Option ********************************
+  // BUtton list Option ****************************************
   const actions = [
     permissions.includes('WorkOrders.userWorkOrderGetById') && {
       title: "جزئیات درخواست",
@@ -196,7 +196,7 @@ const WorkOrderList = () => {
       visible: (item) => item?.statusName === "جدید",
     },
   ];
-  // Get WOrkOrder List ********************************
+  // Get WOrkOrder List *****************************************
   const getWorkOrderList = async () => {
     const list = await GetAllWorkOrderApi(token);
     if (list.status === 403) {

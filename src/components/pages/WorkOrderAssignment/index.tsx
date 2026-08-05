@@ -22,7 +22,6 @@ import IconInfo from '../../ui/icon/IconInfoCircle';
 import NewDataGrid from '../../ui/grid/NewDataGrid';
 // MODELS ******************************************************
 import RejectWorkOrderModal from '../../ui/modals/workOrderAssignment/RejectWorkOrderModal';
-import AssignTaskModal from '../../ui/modals/WorkOrderTask/AssignWorkOrderTaskModal';
 import AnalizeWorkOrderModal from '../../ui/modals/workOrderAssignment/AiAnalizeWorkOrderModal';
 // OTHER *******************************************************
 import {
@@ -377,14 +376,6 @@ const WorkOrderAssignmentList = () => {
               token={token}
               id={selectedWorkOrderId}
               openModal={rejectModal}
-              setOpenModal={closeModals}
-            />
-            <AssignTaskModal
-              list={getWorkOrderList}
-              name={workOrderName}
-              token={token}
-              id={selectedWorkOrderId}
-              openModal={tasksModal}
               setOpenModal={closeModals}
             />
             <AnalizeWorkOrderModal
