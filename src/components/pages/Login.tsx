@@ -35,15 +35,15 @@ const Login = () => {
   const [showPass, setShowPass] = useState(false);
   // redux
   const dispatch = useDispatch();
-  // handle change username
+  // handle change username *****************************************************
   const handleChangeUsername = (e) => {
     setUsername(e.target.value);
   };
-  // handle change password
+  // handle change password ******************************************************
   const handleChangePassword = (e) => {
     setPassword(e.target.value);
   };
-  //login function
+  //login function **************************************************************
   const loginHandler = async (event) => {
     event.preventDefault();
     if (password.length < 3 || username.length < 3) {
@@ -73,6 +73,7 @@ const Login = () => {
       setTimeout(() => setLoginBtnText('ورود'), 1500);
     }
   };
+  // Use Effect *****************************************************************
   React.useEffect(() => {
     dispatch(
       setMetaData({
@@ -82,7 +83,7 @@ const Login = () => {
     );
     setTimeout(() => dispatch(setIsLoading(false)), 300);
   }, []);
-  // return
+  // return **********************************************************************
   return (
     <ThemeProvider theme={theme}>
       <Box
@@ -131,7 +132,6 @@ const Login = () => {
               }}
             >
               {/* لوگو */}
-
               <Box
                 sx={{
                   display: "flex",
@@ -145,22 +145,18 @@ const Login = () => {
                     width: 60,
                     height: 60,
                     borderRadius: 3,
-
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-
-                    bgcolor: "#eff2fc",
-
+                    bgcolor: "#f5f6f8",
                     border: "1px solid #D6DAFF",
                   }}
                 >
                   <img
                     src={logo}
-                    width={34}
+                    width={50}
                   />
                 </Box>
-
                 <Box>
                   <Typography
                     sx={{
