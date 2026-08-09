@@ -15,7 +15,7 @@ import ModalLayout from '../../../modalLayout/ModalLayout';
 // redux seters **********************************************
 
 const ApproveWorkOrderTaskModal = (props) => {
-  const { token, id, openModal, setOpenModal, list } = props;
+  const { token, task, openModal, setOpenModal } = props;
   // HOOKS FORM **********************************************
   const [sending, setSending] = React.useState(false);
   // FORMIK **************************************************
@@ -30,24 +30,18 @@ const ApproveWorkOrderTaskModal = (props) => {
       resetForm();
     },
   });
-  // HANDLE CLOSE ********************************************
-  const handleCancel = () => {
-    formik.resetForm();
-    setOpenModal(false);
-  };
   // SUBMIT **************************************************
   const submitForm = async (values) => {
     const body = {
       "taskStatusCode": "Done",
       "actualCost": values.actualCost,
     }
-    if (id) {
-      const updated = await UpdateStatusWorkOrderTaskApi(token, id, body);
-      if (updated.status === 200) {
+    if (task.taskId) {
+      const updated = await UpdateStatusWorkOrderTaskApi(token, task.taskId, body);
+      if (updated.status === 204) {
         toast.SuccessNotify('وظیفه موردنظر با موفقیت تکمیل شد');
         handleCancel();
         setSending(false);
-        list()
       } else {
         toast.ErrorNotify(updated.data);
         handleCancel();
@@ -55,9 +49,14 @@ const ApproveWorkOrderTaskModal = (props) => {
       }
     };
   }
+  // HANDLE CLOSE ********************************************
+  const handleCancel = () => {
+    formik.resetForm();
+    setOpenModal(false);
+  };
   // USE EFFECT **********************************************
   React.useEffect(() => {
-  }, [id]);
+  }, [task]);
   // RETURN **************************************************
   return (
     <form id="approveWorkorderTask" onSubmit={formik.handleSubmit}>

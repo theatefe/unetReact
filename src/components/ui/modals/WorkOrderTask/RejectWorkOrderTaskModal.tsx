@@ -15,7 +15,7 @@ import { Typography } from '@mui/material';
 // redux seters **********************************************
 
 const RejectWorkOrderTaskModal = (props) => {
-  const { token, id, openModal, setOpenModal, list } = props;
+  const { token, task, openModal, setOpenModal } = props;
   // HOOKS FORM **********************************************
   const [sending, setSending] = React.useState(false);
   // FORMIK **************************************************
@@ -39,13 +39,12 @@ const RejectWorkOrderTaskModal = (props) => {
     const body = {
       "taskStatusCode": "Skipped",
     }
-    if (id) {
-      const updated = await UpdateStatusWorkOrderTaskApi(token, id, body);
-      if (updated.status === 200) {
+    if (task.taskId) {
+      const updated = await UpdateStatusWorkOrderTaskApi(token, task.taskId, body);
+      if (updated.status === 204) {
         toast.SuccessNotify('عدم انجام وظیفه مورد نظر ثبت شد');
         handleCancel();
         setSending(false);
-        list()
       } else {
         toast.ErrorNotify(updated.data);
         handleCancel();
@@ -55,7 +54,7 @@ const RejectWorkOrderTaskModal = (props) => {
   }
   // USE EFFECT **********************************************
   React.useEffect(() => {
-  }, [id]);
+  }, [task]);
   // RETURN **************************************************
   return (
     <form id="rejectWorkorderTask" onSubmit={formik.handleSubmit}>

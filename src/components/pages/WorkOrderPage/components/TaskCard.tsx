@@ -20,7 +20,7 @@ import CloseRoundedIcon from "@mui/icons-material/CancelRounded";
 import AprroveTaskModal from '../../../ui/modals/WorkOrderTask/ApproveWorkOrderTaskModal';
 import RejectTaskModal from '../../../ui/modals/WorkOrderTask/RejectWorkOrderTaskModal';
 
-const TaskListCard = ({ items }) => {
+const TaskListCard = ({ token, items }) => {
   // USE STATES **********************
   const [approveModal, setApproveModal] = React.useState(false);
   const [rejectModal, setRejectModal] = React.useState(false);
@@ -220,14 +220,14 @@ const TaskListCard = ({ items }) => {
         </Table>
       </TableContainer>
       <AprroveTaskModal
-        token={''}
+        token={token}
         task={selectedTask}
         openModal={approveModal}
         setOpenModal={setApproveModal}
         list={items}
       />
       <RejectTaskModal
-        token={''}
+        token={token}
         task={selectedTask}
         openModal={rejectModal}
         setOpenModal={setRejectModal}

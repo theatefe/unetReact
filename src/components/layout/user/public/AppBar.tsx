@@ -5,18 +5,30 @@ import {
   Box,
   IconButton,
   Typography,
+  Avatar,
   Menu,
   MenuItem,
+  Divider,
+  Badge,
+  Stack,
+  Breadcrumbs,
   useTheme,
 } from "@mui/material";
 
 import MenuIcon from "@mui/icons-material/Menu";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import LanguageIcon from "@mui/icons-material/Language";
+
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import VpnKeyIcon from "@mui/icons-material/VpnKey";
-import ExitToAppIcon from "@mui/icons-material/ExitToApp";
+
+import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
+import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import NavigateNextRoundedIcon from "@mui/icons-material/NavigateNextRounded";
+import EngineeringRoundedIcon from "@mui/icons-material/EngineeringRounded";
+
+import VpnKeyRoundedIcon from "@mui/icons-material/VpnKeyRounded";
+import ExitToAppRoundedIcon from "@mui/icons-material/ExitToAppRounded";
 
 import i18n from "../../../../i18n";
 
@@ -47,148 +59,426 @@ export default function DashboardAppBar({
   userInfo,
 }: Props) {
   const theme = useTheme();
+
   const isRtl = theme.direction === "rtl";
+
   const fullName = React.useMemo(() => {
     return [userInfo?.name, userInfo?.lastName]
       .filter(Boolean)
       .join(" ");
-  }, [userInfo?.name, userInfo?.lastName]);
+  }, [userInfo]);
 
-  // ✅ language menu state
   const [langAnchor, setLangAnchor] =
-    React.useState<null | HTMLElement>(null);
+    React.useState<HTMLElement | null>(null);
 
-  const openLangMenu = Boolean(langAnchor);
-
-  const handleLangOpen = (
-    e: React.MouseEvent<HTMLElement>
-  ) => setLangAnchor(e.currentTarget);
-
-  const handleLangClose = () =>
-    setLangAnchor(null);
+  const openLang = Boolean(langAnchor);
 
   const changeLanguage = (lang: string) => {
     i18n.changeLanguage(lang);
-    handleLangClose();
+    setLangAnchor(null);
   };
 
   return (
-    <AppBar
-      position="fixed"
-      elevation={0}
-      sx={{
-        backgroundColor: "#F8FAFC",
-        borderBottom: "1px solid #3f3f8c",
-        color: "#111827",
-        width: "100%",
-
-        ...(open && {
-          width: `calc(100% - ${drawerWidth}px)`,
-          ...(isRtl
-            ? { marginRight: `${drawerWidth}px` }
-            : { marginLeft: `${drawerWidth}px` }),
-        }),
-      }}
-    >
-      <Toolbar
+    <>
+      <AppBar
+        position="fixed"
+        elevation={0}
         sx={{
-          minHeight: 60,
-          display: "flex",
-          justifyContent: "space-between",
-          px: 2,
+          background:
+            "linear-gradient(135deg, rgba(248, 249, 252, 0.849), rgba(241,245,249,.88))",
+          backdropFilter:
+            "blur(18px)",
+          color: "#0F172A",
+          borderBottom:
+            "1px solid rgba(148,163,184,.25)",
+
+          boxShadow:
+            "0 8px 30px rgba(15,23,42,.06)",
+
+          transition: "all .3s",
+
+          ...(open && {
+            width: `calc(100% - ${drawerWidth}px)`,
+
+            ...(isRtl
+              ? {
+                mr: `${drawerWidth}px`
+              }
+              :
+              {
+                ml: `${drawerWidth}px`
+              })
+          })
         }}
       >
-        {/* LEFT SIDE */}
-        <Box
+
+        <Toolbar
           sx={{
+            height: 65,
+            px: 3,
             display: "flex",
-            alignItems: "center",
-            gap: 2,
+            justifyContent: "space-between",
           }}
         >
-          <IconButton
-            onClick={handleMenuOpen}
-            sx={{
-              color: "#111844",
-              fontSize: 14,
-            }}
+          {/* RIGHT SIDE */}
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1}
           >
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
-              {fullName}
-            </Typography>
-            <ArrowDropDownIcon />
-          </IconButton>
-        </Box>
+            {/* User */}
+            <Box
+              onClick={handleMenuOpen}
 
-        {/* RIGHT SIDE */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <Typography
-            sx={{
-              fontSize: 14,
-              fontWeight: 600,
-              color: "#2c2c5c",
-            }}
-          >
-            اکسیرپویان
-          </Typography>
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
 
-          <IconButton
-            onClick={toggleDrawer}
-            size="small"
-            sx={{ color: "#3f3f8c" }}
+                cursor: "pointer",
+
+                px: 1,
+
+                py: .5,
+
+                borderRadius: 2,
+
+                "&:hover": {
+                  background: "#F8FAFC"
+                }
+              }}
+            >
+
+
+              <Avatar
+                sx={{
+                  width: 38,
+                  height: 38,
+
+                  bgcolor: "#3F3F8C",
+
+                  fontSize: 14,
+
+                  fontWeight: 700
+                }}
+              >
+
+                {
+                  fullName?.charAt(0)
+                  ||
+                  "U"
+                }
+
+              </Avatar>
+
+
+
+
+              <Box
+                sx={{
+                  display: {
+                    xs: "none",
+                    md: "block"
+                  }
+                }}
+              >
+
+                <Typography
+                  fontSize={13}
+                  fontWeight={700}
+                >
+
+                  {fullName}
+
+                </Typography>
+
+
+                <Typography
+                  fontSize={11}
+                  color="#64748B"
+                >
+
+                  مدیر سیستم
+
+                </Typography>
+
+
+              </Box>
+
+
+
+              <ArrowDropDownIcon
+                fontSize="small"
+              />
+
+
+            </Box>
+
+            {/* Notification */}
+            {/* <IconButton
+              sx={{
+                width: 40,
+                height: 40,
+
+                borderRadius: 2,
+
+                color: "#475569",
+
+                "&:hover": {
+                  background: "#F8FAFC"
+                }
+              }}
+            >
+
+              <Badge
+                badgeContent={3}
+                color="error"
+              >
+
+                <NotificationsNoneRoundedIcon />
+
+              </Badge>
+
+            </IconButton> */}
+
+
+            {/* Language */}
+            <IconButton
+              onClick={(e) =>
+                setLangAnchor(e.currentTarget)
+              }
+
+              sx={{
+                width: 40,
+                height: 40,
+
+                borderRadius: 2,
+
+                color: "#475569",
+
+                "&:hover": {
+                  background: "#F8FAFC"
+                }
+              }}
+            >
+
+              <LanguageRoundedIcon />
+
+            </IconButton>
+
+
+          </Stack>
+
+
+          {/* LEFT SIDE */}
+          <Stack
+            direction="row"
+            alignItems="center"
           >
-            {open ? (
-              isRtl ? (
-                <ChevronLeftIcon />
-              ) : (
-                <ChevronRightIcon />
-              )
-            ) : (
-              <MenuIcon />
-            )}
-          </IconButton>
-        </Box>
-      </Toolbar>
+            {/* Brand */}
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1.5}
+            >
+
+              <Box>
+                <Typography
+                  fontWeight={700}
+                  fontSize={15}
+                >
+                  اکسیرپویان
+                </Typography>
+
+              </Box>
+            </Stack>
+            {/* Drawer Button */}
+            <IconButton
+              onClick={toggleDrawer}
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: 2,
+                color: "#334155",
+
+                "&:hover": {
+                  background: "#F1F5F9"
+                }
+              }}
+            >
+
+              {
+                open
+                  ?
+                  (
+                    isRtl
+                      ?
+                      <ChevronLeftIcon />
+                      :
+
+                      <ChevronRightIcon />
+                  )
+                  :
+                  <MenuIcon />
+              }
+
+            </IconButton>
+          </Stack>
+
+        </Toolbar>
+
+      </AppBar>
+
+
+
+
 
       {/* USER MENU */}
+
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
+
         anchorOrigin={{
           vertical: "bottom",
-          horizontal: "center",
+          horizontal: isRtl ? "left" : "right"
         }}
+
         transformOrigin={{
           vertical: "top",
-          horizontal: "center",
+          horizontal: isRtl ? "left" : "right"
+        }}
+
+        PaperProps={{
+          sx: {
+            mt: 1,
+
+            minWidth: 220,
+
+            borderRadius: 2,
+
+            border:
+              "1px solid #E2E8F0",
+
+            boxShadow:
+              "0 12px 30px rgba(15,23,42,.12)"
+          }
         }}
       >
-        <MenuItem onClick={handleOpenModal}>
-          <VpnKeyIcon
+
+
+        <Box
+          sx={{
+            px: 2,
+            py: 1.5
+          }}
+        >
+
+          <Typography
+            fontWeight={700}
+            fontSize={14}
+          >
+            {fullName}
+          </Typography>
+
+
+          <Typography
+            fontSize={12}
+            color="#64748B"
+          >
+            Administrator
+          </Typography>
+
+
+        </Box>
+
+
+        <Divider />
+
+
+        <MenuItem
+          onClick={handleOpenModal}
+          sx={{
+            gap: 1.5,
+            py: 1.3
+          }}
+        >
+
+          <VpnKeyRoundedIcon
             fontSize="small"
-            style={{ marginInlineEnd: 8 }}
           />
+
           تغییر رمز عبور
+
         </MenuItem>
+
+
 
         <MenuItem
           onClick={logOut}
-          sx={{ color: "error.main" }}
+
+          sx={{
+            gap: 1.5,
+            py: 1.3,
+            color: "error.main"
+          }}
         >
-          <ExitToAppIcon
+
+          <ExitToAppRoundedIcon
             fontSize="small"
-            style={{ marginInlineEnd: 8 }}
           />
+
           خروج
+
         </MenuItem>
+
+
       </Menu>
-    </AppBar>
+
+      {/* LANGUAGE MENU */}
+
+      <Menu
+        anchorEl={langAnchor}
+        open={Boolean(langAnchor)}
+        onClose={() =>
+          setLangAnchor(null)
+        }
+
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left"
+        }}
+
+        PaperProps={{
+          sx: {
+            mt: 1,
+            borderRadius: 2,
+            minWidth: 130
+          }
+        }}
+      >
+
+        <MenuItem
+          onClick={() => {
+            changeLanguage("fa")
+          }}
+        >
+          فارسی
+        </MenuItem>
+
+
+        <MenuItem
+          onClick={() => {
+            changeLanguage("en")
+          }}
+        >
+          English
+        </MenuItem>
+
+
+      </Menu>
+
+    </>
   );
 }

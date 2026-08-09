@@ -83,7 +83,7 @@ const Login = () => {
     );
     setTimeout(() => dispatch(setIsLoading(false)), 300);
   }, []);
-  // return **********************************************************************
+  // return *********************************************************************
   return (
     <ThemeProvider theme={theme}>
       <Box

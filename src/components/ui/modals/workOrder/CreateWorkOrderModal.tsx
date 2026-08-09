@@ -24,8 +24,8 @@ import KeyboardDoubleArrowDownIcon from "@mui/icons-material/KeyboardDoubleArrow
 // Formik & yup **********************************************
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
-// UI ******************************************************
-import DatePickersInputWithTime from '../../formElement/DatePickerInputWithTime';
+// UI ********************************************************
+import DatePickersInput from '../../formElement/DatePickerInput';
 import { georgianDateWithTime, jalaliDateWithTime } from './../../../helpers/convertDate.helper';
 import { ToInt } from './../../../helpers/NumberTools';
 // MODAL LAYOUT ***********************************************
@@ -245,39 +245,7 @@ const CreateWorkOrderModal = (props) => {
               size="small"
             />
           </Grid>
-          <Grid item xs={12} md={3} sx={{ mx: 'auto' }}>
-            <DatePickersInputWithTime
-              setSelectedDate={(date: Date) => {
-                formik.setFieldValue("plannedStart", date);
-                formik.setFieldValue("plannedStartChanged", true);
-              }}
-              selectedDate={formik.values.plannedStart}
-              fullWidth
-              label={`تاریخ شروع`}
-            />
-            {formik.touched.plannedStart && typeof formik.errors.plannedStart === 'string' && (
-              <div style={{ color: "red", fontSize: 10, marginTop: 4 }}>
-                {formik.errors.plannedStart}
-              </div>
-            )}
-          </Grid>
-          <Grid item xs={12} md={3} sx={{ mx: 'auto' }}>
-            <DatePickersInputWithTime
-              setSelectedDate={(date: Date) => {
-                formik.setFieldValue("plannedEnd", date);
-                formik.setFieldValue("plannedEndChanged", true);
-              }}
-              selectedDate={formik.values.plannedEnd}
-              fullWidth
-              label={`تاریخ پایان`}
-            />
-            {formik.touched.plannedEnd && typeof formik.errors.plannedEnd === 'string' && (
-              <div style={{ color: "red", fontSize: 10, marginTop: 4 }}>
-                {formik.errors.plannedEnd}
-              </div>
-            )}
-          </Grid>
-          <Grid item xs={12} md={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={12} md={12} sx={{ mx: 'auto' }}>
             <Box sx={{ mx: "auto" }}>
               <ToggleButtonGroup
                 color="primary"
@@ -315,7 +283,39 @@ const CreateWorkOrderModal = (props) => {
               </div>
             )}
           </Grid>
-          <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={12} md={5} sx={{ mx: 'auto' }}>
+            <DatePickersInput
+              setSelectedDate={(date: Date) => {
+                formik.setFieldValue("plannedStart", date);
+                formik.setFieldValue("plannedStartChanged", true);
+              }}
+              selectedDate={formik.values.plannedStart}
+              fullWidth
+              label={`تاریخ شروع`}
+            />
+            {formik.touched.plannedStart && typeof formik.errors.plannedStart === 'string' && (
+              <div style={{ color: "red", fontSize: 10, marginTop: 4 }}>
+                {formik.errors.plannedStart}
+              </div>
+            )}
+          </Grid>
+          <Grid item xs={12} md={7} sx={{ mx: 'auto' }}>
+            <DatePickersInput
+              setSelectedDate={(date: Date) => {
+                formik.setFieldValue("plannedEnd", date);
+                formik.setFieldValue("plannedEndChanged", true);
+              }}
+              selectedDate={formik.values.plannedEnd}
+              fullWidth
+              label={`تاریخ پایان`}
+            />
+            {formik.touched.plannedEnd && typeof formik.errors.plannedEnd === 'string' && (
+              <div style={{ color: "red", fontSize: 10, marginTop: 4 }}>
+                {formik.errors.plannedEnd}
+              </div>
+            )}
+          </Grid>
+          <Grid item xs={6} md={8} sx={{ mx: 'auto' }}>
             <Autocomplete
               disablePortal={false}
               fullWidth
@@ -341,7 +341,7 @@ const CreateWorkOrderModal = (props) => {
               )}
             />
           </Grid>
-          <Grid item xs={6} md={6} sx={{ mx: 'auto' }}>
+          <Grid item xs={6} md={4} sx={{ mx: 'auto' }}>
             <Autocomplete
               disablePortal={false}
               fullWidth

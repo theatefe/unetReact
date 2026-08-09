@@ -4,10 +4,11 @@ const UpdateStatusWorkOrderTask = async (token:string,taskId:string, body:any) =
   const config = {
     headers: {
       Authorization: 'Bearer ' + token,
+      'Accept-Language': 'fa',
     },
   };
   try {
-    const { data, status } = await axios.put(
+    const { data, status } = await axios.patch(
       `${process.env.REACT_APP_HOST}api/WorkOrderTasks/${taskId}`,
       body,
       config,

@@ -74,9 +74,6 @@ const WorkOrderPage = () => {
   const [startModal, setStartModal] = React.useState(false);
   const [finishModal, setFinishModal] = React.useState(false);
   const [returnModal, setReturnModal] = React.useState(false);
-  const [sending, setSending] = React.useState(false);
-  const [selectedTask, setSelectedTask] = React.useState();
-  const [openSubmitModal, setOpenSubmitModal] = React.useState(false);
   // QUERY *********************************************************
   // ***************************************************************
   // GET WorkOrder ********************************************
@@ -161,11 +158,6 @@ const WorkOrderPage = () => {
     dispatch(setIsLoading(false));
     setIsloaded(true)
   }
-  // HANDLE SUBMIT TASK *************************************
-  const openSubmitTaskModal = (task: any) => {
-    setSelectedTask(task);
-    setOpenSubmitModal(true);
-  }
   // open tasks modal  ******************************************
   const openAiModal = () => {
     setAnalyzeModal(true);
@@ -186,24 +178,6 @@ const WorkOrderPage = () => {
   const openReturnModal = () => {
     setReturnModal(true);
   };
-  // HANDLE SKIPPED TASK ***********************************
-  const handleSkippedTask = async (task: any) => {
-    const body = {
-      "workOrderId": id,
-      "templateId": task.templateId,
-      "description": task.description,
-      "sequenceNumber": task.sequenceNumber,
-      "isChecklist": true,
-      "taskStatusCode": "Skipped",
-      "estimatedCost": 0
-    }
-    const skipped = await UpdateStatusWorkOrderTaskApi(token, task.taskId, body);
-    if (skipped.status === 204) {
-      toast.SuccessNotify("وضعیت تسک با موفقیت بروزرسانی شد");
-      setSending(false);
-      getWorkOrder();
-    }
-  }
   // close modal ************************************************
   const closeModals = () => {
     setForwardModal(false);
@@ -212,13 +186,6 @@ const WorkOrderPage = () => {
     setFinishModal(false);
     setReturnModal(false);
     setAnalyzeModal(false);
-  };
-  // formData time ***********************************************
-  const formatDateTime = (dateString: string) => {
-    return new Intl.DateTimeFormat("fa-IR", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(dateString));
   };
   // Seen Workorder ************************************************
   const seenWorkOrder = async () => {
@@ -313,7 +280,6 @@ const WorkOrderPage = () => {
                       items={workOrderInfo}
                     >
                     </PropertyGrid>
-                    
                   </Grid>
                   <Grid item xs={12} lg={9}>
                     {/* ================= TOOLBAR ================= */}
@@ -383,6 +349,7 @@ const WorkOrderPage = () => {
                     </SectionCard>
                     {/* ================= Task List ================= */}
                     <TaskListCard
+                      token={token}
                       items={tasks}>
                     </TaskListCard>
                     {/* ================= AttachmentCard ================= */}
