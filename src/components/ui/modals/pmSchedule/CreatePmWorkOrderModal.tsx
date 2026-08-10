@@ -38,7 +38,6 @@ import AddPmIcon from '@mui/icons-material/AddCircle';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 // Formik & yup **********************************************
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -102,6 +101,7 @@ const CreatePmWorkOrderModal = (props) => {
       frequencyInterval: "",
       pmMeterTypeId: "",
       pmMeterInterval: "",
+      durationDays: "",
       pmType: null,
     },
     validationSchema: Yup.object({
@@ -113,7 +113,8 @@ const CreatePmWorkOrderModal = (props) => {
         .required("انتخاب دپارتمان الزامی است"),
       assetId: Yup.string()
         .required("انتخاب تجهیز الزامی است"),
-
+      durationDays: Yup.number()
+        .required("مهلت زمان انجام کار الزامی است"),
       pmFrequencyType: Yup.string().when("pmType", {
         is: "calendar",
         then: (schema) =>
@@ -129,13 +130,6 @@ const CreatePmWorkOrderModal = (props) => {
             .min(1),
         otherwise: (schema) =>
           schema.notRequired(),
-      }),
-      pmNextDueDate: Yup.date().when("pmType", {
-        is: "calendar",
-        then: (schema) =>
-          schema.required("تاریخ انجام PM الزامی است"),
-        otherwise: (schema) =>
-          schema.nullable(),
       }),
 
       pmMeterTypeId: Yup.string().when("pmType", {
@@ -185,6 +179,7 @@ const CreatePmWorkOrderModal = (props) => {
         "taskTemplateIds": selectedTasks?.map((item) => item.value) ?? [],
         "pmMeterTypeId": values.pmType == "runtime" ? values.pmMeterTypeId : null,
         "pmMeterInterval": values.pmType == "runtime" ? Number(values.pmMeterInterval) : null,
+        "workOrderDurationDays": Number(values.durationDays),
       }
       const updated = await PmScheduleUpdateApi(token, id, body);
       if (updated.status === 200) {
@@ -209,6 +204,7 @@ const CreatePmWorkOrderModal = (props) => {
         "pmFrequencyType": values.pmType == "calendar" ? values.pmFrequencyType : null,
         "frequencyInterval": values.pmType == "calendar" ? Number(values.frequencyInterval) : null,
         "pmNextDueDate": values.pmNextDueDate ? georgianDateWithTime(ToInt(values.pmNextDueDate)) : pmNextDueDate,
+        "workOrderDurationDays": Number(values.durationDays),
         "pmTaskTemplateIds": selectedTasks?.map((item) => item.value) ?? [],
         "pmMeterTypeId": values.pmType == "runtime" ? values.pmMeterTypeId : null,
         "pmMeterInterval": values.pmType == "runtime" ? Number(values.pmMeterInterval) : null,
@@ -245,6 +241,7 @@ const CreatePmWorkOrderModal = (props) => {
             pmMeterTypeId: pmItem.data.pmMeterTypeId,
             pmMeterInterval: pmItem.data.pmMeterInterval,
             pmType: pmItem.data.pmMeterTypeId == null ? "calendar" : "runtime",
+            durationDays: pmItem.data.durationDays,
           });
           if (pmItem.data.tasks.length > 0) {
             const list = pmItem.data.tasks.map((task) => ({
@@ -516,7 +513,7 @@ const CreatePmWorkOrderModal = (props) => {
                       rows={2}
                     />
                   </Grid>
-                  <Grid item xs={12} md={12} sx={{ mx: 'auto' }}>
+                  <Grid item xs={12} md={7} sx={{ mx: 'auto' }}>
                     <Box sx={{ mx: "auto" }}>
                       <ToggleButtonGroup
                         color="primary"
@@ -553,6 +550,21 @@ const CreatePmWorkOrderModal = (props) => {
                         {formik.errors.priorityCode}
                       </div>
                     )}
+                  </Grid>
+                  <Grid item xs={12} md={5} sx={{ mx: 'auto' }}>
+                    <TextField
+                      fullWidth
+                      label={'مهلت انجام کار (روز) *'}
+                      variant="outlined"
+                      type="number"
+                      name="durationDays"
+                      value={formik.values.durationDays}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={formik.touched.durationDays && Boolean(formik.errors.durationDays)}
+                      helperText={formik.touched.durationDays && formik.errors.durationDays}
+                      size="small"
+                    />
                   </Grid>
                   <Grid item xs={12}>
                     <Paper

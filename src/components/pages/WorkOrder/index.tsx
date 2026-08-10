@@ -61,11 +61,6 @@ const columns = [
     size: 60,
   },
   {
-    accessorKey: 'priority',
-    header: 'الویت',
-    size: 60,
-  },
-  {
     accessorKey: 'department',
     header: 'ارسال‌شده به',
     size: 60,
@@ -73,6 +68,11 @@ const columns = [
   {
     accessorKey: "statusLabel",
     header: "وضعیت",
+    size: 60,
+  },
+  {
+    accessorKey: 'timeStatus',
+    header: 'روند پیگیری',
     size: 60,
   },
   {
@@ -140,6 +140,15 @@ const WorkOrderList = () => {
     },
   ];
   // ***********************************************************
+  // Status Style Map ******************************************
+  const statusStyles = {
+    New: { text: "جدید", class: "bg-primary text-white" },
+    Pending: { text: "درحال‌بررسی", class: "bg-warning text-dark" },
+    InProgress: { text: "درحال انجام", class: "bg-info text-dark" },
+    Completed: { text: "تکمیل شده", class: "bg-success text-white" },
+    Closed: { text: "بسته شده", class: "bg-secondary text-white" },
+    Rejected: { text: "رد شده", class: "bg-danger text-white" }
+  };
   // open delete modal *****************************************
   const openDeleteModal = (id: string) => {
     setSelectedWorkOrderId(id);
@@ -208,15 +217,22 @@ const WorkOrderList = () => {
     }
     if (list.status === 200) {
       const arr = list.data.map((item, index: number) => {
+        const goal = item.statusName;
+        const style = Object.entries(statusStyles)
+          .map(([key, value]) => ({ key, ...value }))
+          .find((status) => status.text === goal);
         return {
           id: index + 1,
           title: item.title || "-",
-          priority: item.priorityCode,
+          timeStatus: item.timeStatus,
           typeName: item.typeName === "PM" ? "نگهداری پیشگیرانه" : "تعمیرات اصلاحی",
           department: item?.departmentName,
           statusName: item.statusName || "نامشخص",
-          statusLabel: <span className={"badge px-2 py-1 rounded shadow-sm bg-primary text-white"}>
-            {item?.statusName || "Unknown"}</span>,
+          statusLabel: (
+            <span className={`badge px-2 py-1 rounded shadow-sm ${style?.class || "bg-dark text-white"}`}>
+              {style?.text || "Unknown"}
+            </span>
+          ),
           date: <Tooltip title={jalaliDateWithTime(item.createdAt)} arrow>
             <span>
               {jalaliDate(item.createdAt)}

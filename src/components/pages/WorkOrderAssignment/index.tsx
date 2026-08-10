@@ -11,8 +11,7 @@ import GetWorkOrderAvrageScoreApi from '../../api/WorkOrder/GetWorkOrderAvrageSc
 import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import Skeleton from '@mui/material/Skeleton';
-import { Chip, IconButton, Typography } from "@mui/material";
-import { Badge} from "@mui/material";
+import {IconButton, Typography } from "@mui/material";
 // TOAST ******************************************************
 import * as toast from '../../ui/Toast';
 // MUi Icon **************************************************
@@ -100,12 +99,17 @@ const columns = [
   {
     accessorKey: "description",
     header: "عنوان درخواست",
-    size: 200,
+    size: 250,
   },
   {
     accessorKey: 'assignedByUserName',
     header: 'کاربر تخصیص دهنده',
     size: 40,
+  },
+  {
+    accessorKey: 'timeStatus',
+    header: 'روند پیگیری',
+    size: 60,
   },
   {
     accessorKey: 'workOrderStatusName',
@@ -120,7 +124,7 @@ const columns = [
   {
     accessorKey: 'option',
     header: 'عملیات',
-    size: 260,
+    size: 200,
   },
 ];
 
@@ -186,7 +190,7 @@ const WorkOrderAssignmentList = () => {
   };
   // Get WOrkOrder List ********************************
   const getWorkOrderList = async () => {
-    const list = await GetWorkOrderInboxApi(token);
+  const list = await GetWorkOrderInboxApi(token);
     if (list.status === 403) {
       setTimeout(() => {
         window.location.href = '/';
@@ -200,6 +204,7 @@ const WorkOrderAssignmentList = () => {
         return {
           id: index + 1,
           isSeen: item.isSeen,
+          timeStatus: item.timeStatus,
           description: item.title || "-",
           workOrderStatusName: (
             <span className={`badge px-2 py-1 rounded shadow-sm ${style?.class || "bg-dark text-white"}`}>
