@@ -81,6 +81,7 @@ const WorkOrderPage = () => {
     if (id) {
       try {
         const workOrder = await GetWorkOrderApi(token, id);
+        console.log(workOrder);
         if (workOrder.status === 200) {
           const data = workOrder.data;
           setData(data);
@@ -91,6 +92,8 @@ const WorkOrderPage = () => {
           // Get WorkOrder Info
           setWorkOrderInfo([
             { label: "شماره دستورکار", value: data.woNumber },
+            { label: "روند پیگیری", value: data.timeStatus },
+            { label: "مهلت انجام", value: jalaliDate(data.plannedEnd) },
             { label: "درخواست‌دهنده", value: data.assignedByName + ' ' + data.assignedByFamily },
             { label: "دپارتمان", value: data.department?.name },
             { label: "سایت", value: data.site?.name },
